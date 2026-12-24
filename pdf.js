@@ -18,6 +18,8 @@ async function build({range,bg,bleed,progress}){
   const dark=p.sl===2,pc=pgc(g),c=pc||(dark?G.dkbg:G.paper);if(pc||p.id&&(dark||bg)||!p.id&&bg)box(P.get(g),-BL,-BL,G.W+2*BL,G.H+2*BL,{c:rgb(c),a:1})}
  function gs(q,a){if(a>=.995)return null;const k=a.toFixed(2);if(!q.o.has(k))q.o.set(k,q.pg.node.newExtGState('GS',doc.context.obj({Type:'ExtGState',ca:+k,CA:+k})));return q.o.get(k)}
  function rr(X,Y,W,H,r){r=Math.min(r,W/2,H/2);if(!(r>.1))return[L.rectangle(X,Y,W,H)];const k=r*.5523,b=L.appendBezierCurve;return[L.moveTo(X+r,Y),L.lineTo(X+W-r,Y),b(X+W-r+k,Y,X+W,Y+r-k,X+W,Y+r),L.lineTo(X+W,Y+H-r),b(X+W,Y+H-r+k,X+W-r+k,Y+H,X+W-r,Y+H),L.lineTo(X+r,Y+H),b(X+r-k,Y+H,X,Y+H-r+k,X,Y+H-r),L.lineTo(X,Y+r),b(X,Y+r-k,X+r-k,Y,X+r,Y),L.closePath()]}
+ /* 단 사이에 걸친 요소는 getBoundingClientRect가 여러 단을 합친 큰 상자가 되므로, 첫 조각의 위치와 원래 크기를 쓴다 */
+ function box1(e){const R=e.getClientRects()[0];return R?{left:R.left,top:R.top,width:e.offsetWidth,height:e.offsetHeight}:{left:0,top:0,width:0,height:0}}
  function box(q,x,y,w,h,col){if(!col.a)return;const s=gs(q,col.a),o=[L.pushGraphicsState()];if(s)o.push(L.setGraphicsState(s));o.push(L.setFillingRgbColor(...col.c.map(v=>v/255)),...rr((x+BL)*K,PH-(y+h+BL)*K,w*K,h*K,(col.rad||0)*K),L.fill(),L.popGraphicsState());q.pg.pushOperators(...o)}
  // x,y는 기준선 왼쪽 끝(px)
  function text(q,f,str,x,y,size,col,{bold,ital,ls=0,rot=0}={}){if(!col.a)return;let k=q.f.get(f);if(!k)q.f.set(f,k=q.pg.node.newFontDictionary(f.name,f.ref));
@@ -51,8 +53,8 @@ async function build({range,bg,bleed,progress}){
   const at=r=>{const c=Math.max(0,Math.floor((r.left-o.left+2)/G.P)),g=g0+c,q=P.get(g);return q&&{q,x:r.left-o.left-c*G.P+(g%2?G.mo:G.mi),y:r.top-o.top+G.mt}};
   const cc=new Map(),css=e=>{let v=cc.get(e);if(!v){const s=getComputedStyle(e);let a=1;for(let p=e;p&&p!==f;p=p.parentElement){const x=+getComputedStyle(p).opacity;if(x<1)a*=x}v={fontFamily:s.fontFamily,fontSize:s.fontSize,fontWeight:s.fontWeight,size:parseFloat(s.fontSize),col:parseCol(s.color),bold:+s.fontWeight>=600,ital:s.fontStyle==='italic',ls:parseFloat(s.letterSpacing)||0,op:a,disp:s.display,bg:parseCol(s.backgroundColor),s,fam:s.fontFamily.split(',')[0].replace(/["' ]/g,'')};cc.set(e,v)}return v};
   // 바탕, 선, 이미지
-  for(const e of f.querySelectorAll('*')){const v=css(e);if(e.tagName==='IMG'){const a=D.assets[e.dataset.a],r=e.getBoundingClientRect(),p=a&&r.width&&at(r);if(p)await img(p,r.width,r.height,e.dataset.a);continue}
-   if(e.className==='av'){if(v.disp!=='none'&&v.s.visibility!=='hidden'||v.disp!=='none'){const k=[...e.parentElement.classList].find(c=>c.startsWith('s-'))?.slice(2),a=D.sp[k]?.a,r=e.getBoundingClientRect(),p=a&&D.assets[a]&&r.width&&at(r);if(p)await img(p,r.width,r.height,a)}continue}
+  for(const e of f.querySelectorAll('*')){const v=css(e);if(e.tagName==='IMG'){const a=D.assets[e.dataset.a],r=box1(e),p=a&&r.width&&at(r);if(p)await img(p,r.width,r.height,e.dataset.a);continue}
+   if(e.className==='av'){if(v.disp!=='none'&&v.s.visibility!=='hidden'||v.disp!=='none'){const k=[...e.parentElement.classList].find(c=>c.startsWith('s-'))?.slice(2),a=D.sp[k]?.a,r=box1(e),p=a&&D.assets[a]&&r.width&&at(r);if(p)await img(p,r.width,r.height,a)}continue}
    const bt=parseFloat(v.s.borderTopWidth),bb=parseFloat(v.s.borderBottomWidth);if(v.bg.a||bt||bb)for(const r of e.getClientRects()){const p=at(r);if(!p)continue;if(v.bg.a)box(p.q,p.x,p.y,r.width,r.height,{c:v.bg.c,a:v.bg.a*v.op,rad:parseFloat(v.s.borderTopLeftRadius)||0});
     if(bt)box(p.q,p.x,p.y,r.width,.6,parseCol(v.s.borderTopColor));if(bb){const c=parseCol(v.s.borderBottomColor),y=p.y+r.height;if(v.s.borderBottomStyle==='dotted'){const yy=y-v.size*.25;for(let x=p.x;x<p.x+r.width;x+=3)box(p.q,x,yy,1,1,c)}else box(p.q,p.x,y-.6,r.width,.6,c)}}
   }
