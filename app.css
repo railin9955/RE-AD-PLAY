@@ -267,3 +267,4 @@ details[open]>summary::after{transform:rotate(180deg)}
 .xp .tp p{transform:translateX(-50%)!important}
 /* 스탠딩이 있는 줄은 쪽 사이에서 나누지 않고 통째로 다음 쪽으로 (한 쪽보다 길면 브라우저가 어쩔 수 없이 나눔) */
 .avs .flow .l:not(.c){break-inside:avoid}
+#f-size{width:78px;height:34px;padding:0 4px 0 8px;font-variant-numeric:tabular-nums}

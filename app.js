@@ -182,7 +182,7 @@ function follow(){const s=getSelection();if(!s.rangeCount||!flowOf(s.anchorNode)
 $('#in').addEventListener('input',e=>{const f=flowOf(e.target);if(f){sync(f);settle()}});
 $('#in').addEventListener('paste',e=>{e.preventDefault();const im=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'));if(im)return addImage(im);document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))});
 $('#in').addEventListener('keyup',e=>{if(/Arrow|Page|Home|End/.test(e.key))follow()});
-document.addEventListener('selectionchange',()=>{const s=getSelection();if(!s.rangeCount||!flowOf(s.anchorNode))return;lastR=s.getRangeAt(0).cloneRange();
+document.addEventListener('selectionchange',()=>{const s=getSelection();if(!s.rangeCount||!flowOf(s.anchorNode))return;lastR=s.getRangeAt(0).cloneRange();fsShow();
  const b=blockOf(s.anchorNode);if(b)$('#f-kind').value=b.tagName==='P'?['r','o','l','n'].find(k=>b.classList.contains(k))||'n':b.tagName==='FIGURE'?'n':b.tagName.toLowerCase();
  for(const[i,c]of[['bold','bold'],['italic','italic'],['under','underline']])$('#b-'+i).classList.toggle('on',document.queryCommandState(c))});
 function sel(){if(!lastR||!flowOf(lastR.startContainer)){toast('책 본문에서 글을 먼저 선택해 주세요');return null}const f=flowOf(lastR.startContainer);f.focus({preventScroll:true});const s=getSelection();s.removeAllRanges();s.addRange(lastR);return f}
@@ -216,7 +216,9 @@ $('#f-kind').onchange=e=>{const k=e.target.value,f=sel();if(!f)return;const a=bl
 fontUI();$('#fontf').onchange=e=>{const f=e.target.files[0];e.target.value='';fontFile(f)};{const d=$('#fdrop');d.ondragover=e=>{e.preventDefault();d.classList.add('over')};d.ondragleave=()=>d.classList.remove('over');d.ondrop=e=>{e.preventDefault();d.classList.remove('over');fontFile(e.dataTransfer.files[0])}}$('#d-font').addEventListener('close',()=>upSel=null);
 $('#ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.fup!=null){upSel=null;$('#d-font').showModal()}if(b.dataset.fdel){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='정말 지우기';b.classList.add('on');return}dropFont(b.dataset.fdel)}});
 $('#f-font').onchange=e=>{const v=e.target.value;styled(s=>s.fontFamily=v?v+',GB,JP':'')};
-$('#f-size').onchange=e=>{const v=e.target.value;styled(s=>s.fontSize=v&&v!=='1'?v+'em':'');e.target.value=''};
+$('#f-size').onchange=e=>{const v=parseFloat(e.target.value);styled(s=>s.fontSize=v>0?Math.min(72,Math.max(4,v))+'pt':'');fsShow()};
+/* 선택한 글의 지금 크기를 pt로 보여 줌 */
+const fsShow=()=>{const i=$('#f-size');if(!i||document.activeElement===i||!lastR)return;let n=lastR.startContainer;if(n.nodeType===1)n=n.childNodes[lastR.startOffset]||n;const e=n.nodeType===1?n:n.parentElement;i.value=e?Math.round(parseFloat(getComputedStyle(e).fontSize)*7.5)/10:''};
 const on=(i,f)=>$('#b-'+i).onclick=f;$('#bar').addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});$$('.pop').forEach(p=>p.addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()}));
 on('bold',()=>cmd('bold'));on('italic',()=>cmd('italic'));on('under',()=>cmd('underline'));
 const align=v=>{const f=sel();if(!f)return;let b=blockOf(lastR.startContainer);const z=blockOf(lastR.endContainer)||b;for(;b;b=b.nextElementSibling){b.style.textAlign=b.style.textAlign===v?'':v;if(b===z)break}sync(f);settle()};
