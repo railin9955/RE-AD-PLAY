@@ -76,7 +76,7 @@ function vars(){const s=A(),[,w,h]=SIZES[s.size],mo=Math.min(s.mo,s.mi*2);
  let css='.bk{'+Object.entries(v).map(([k,x])=>`--${k}:${x}`).join(';')+'}';
  for(const[k,x]of Object.entries(D.sp)){if(s.nc)css+=`.flow .s-${k} .nm{color:${readable(okHex(x.c),paper)}}`;const a=x.a&&url(x.a);if(a)css+=`.s-${k} .av{background-image:url(${a})}`;else css+=`.flow .s-${k} .av{visibility:hidden}`}
  $('#vars').textContent=css;
- const c='bk '+s.dl+(s.rep?' rep':'')+(s.avs?' avs':'')+(s.ava==='mid'?' avm':'')+(s.ra==='c'?' rac':'')+' r'+s.rm;$('#stage').className=c;$('#meas').className=c;nwFit(s)}
+ const c='bk '+s.dl+(s.rep?' rep':'')+(s.avs?' avs':'')+(s.ava==='mid'?' avm':'')+(s.ra==='c'?' rac':'')+' r'+s.rm;$('#stage').className=c;$('#meas').className=c;nwFit(s);tpFix()}
 const urls={};const url=id=>{const a=D.assets[id];return a?urls[id]||=URL.createObjectURL(a.b):''};
 const hydrate=el=>{for(const i of $$('img[data-a]',el)){const u=url(i.dataset.a);if(u)i.src=u}};
 
@@ -98,6 +98,10 @@ function paginate(){for(const c of D.ch)if(M.get(c.id)?.html!==c.html)measure(c.
  for(const c of D.ch){pad();c.g=pages.length;add(c.id,M.get(c.id).n)}
  measure('_c',tocHtml(entries()));fronts={_t:M.get('_t').html,_c:M.get('_c').html}}
 let fronts={};
+/* 속표지: 부제가 제목 아래쪽에 있을 때 제목 영역 맨 아래에서 20px 위로는 못 올라가게, 지은이도 그 위 글에 같은 규칙 */
+function tpFix(root=document){for(const tp of root.querySelectorAll('.tp')){const ps=['tt','ts','ta'].map(c=>tp.querySelector('.'+c));ps.forEach(p=>p&&(p.style.top=''));
+ let prev=ps[0];for(const p of ps.slice(1)){if(!p||!prev)continue;if(!p.textContent.trim())continue;if(!prev.textContent.trim()){prev=p;continue}
+  const lim=prev.offsetTop+prev.offsetHeight+20;if(p.offsetTop>=prev.offsetTop&&p.offsetTop<lim)p.style.top=Math.max(p.offsetTop,Math.min(lim,tp.offsetHeight-p.offsetHeight))+'px';prev=p}}}
 function relay(){const at=pages[cur()[0]]??pages[cur()[1]],old=at&&{...at};vars();M.clear();paginate();if(old?.id){const g=pages.findIndex(p=>p.id===old.id&&p.c===Math.min(old.c,(M.get(old.id)?.n||1)-1));if(g>=0)ui.k=kOf(g)}draw();toc()}
 function furn(g){const s=A(),p=pages[g];if(!p||!p.id||p.id[0]==='_'||p.sl)return[];const left=g%2===1,o=[],num=g+s.st,h=M.get(p.id).heads,first=h.some(x=>x.l===1&&x.c===p.c),d=s.pd*MM,hf={...HF0,...D.hf};
  const pos=z=>z==='c'?{x:(left?G.mo:G.mi)+G.tw/2,a:'c'}:(z==='out')===left?{x:left?G.mo:G.mi,a:'l'}:{x:left?G.W-G.mi:G.W-G.mo,a:'r'};
@@ -120,7 +124,7 @@ function draw(){const cv=isCov();for(const[q,h]of[['#stage',cv],['#bar',cv],['#c
  for(const[id,f]of flows)if(!need.has(id)){f.remove();flows.delete(id)}
  for(const[id,g]of need){let f=flows.get(id);const html=fronts[id]??D.ch.find(c=>c.id===id).html;
   if(!f){f=document.createElement('div');f.className='flow';f.dataset.id=id;f.spellcheck=false;if(id[0]!=='_'){f.contentEditable='true';f.setAttribute('role','textbox');f.setAttribute('aria-label','본문')}flows.set(id,f);inn.append(f)}
-  if(f._h!==html){f.innerHTML=html;hydrate(f);$$('.msg',f).forEach(e=>e.contentEditable='false');$$('figure',f).forEach(e=>{e.contentEditable='false';const c=e.querySelector('figcaption');if(c)c.contentEditable='true'});f._h=html}
+  if(f._h!==html){f.innerHTML=html;hydrate(f);$$('.msg',f).forEach(e=>e.contentEditable='false');$$('figure',f).forEach(e=>{e.contentEditable='false';const c=e.querySelector('figcaption');if(c)c.contentEditable='true'});f._h=html}tpFix(f);
   f.style.top=G.mt+'px';f.style.left=(right(g)?G.W+G.mi:G.mo)-pages[g].c*G.P+'px'}
  const vp=$('#vp'),tw=n?G.W:G.W*2,z=+ui.zoom||Math.min((vp.clientWidth-40)/tw,(vp.clientHeight-40)/G.H,2.2);G.z=z;
  const st=$('#stage').style;st.width=tw+'px';st.height=G.H+'px';st.transform=`scale(${z})`;$('#sizer').style.cssText=`position:relative;width:${tw*z}px;height:${G.H*z}px`;
