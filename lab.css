@@ -1,0 +1,11 @@
+/* 시안 조정 패널 (개발용) */
+#lab{position:fixed;right:16px;top:112px;z-index:40;width:300px;max-width:calc(100vw - 24px);max-height:calc(100dvh - 210px);display:flex;flex-direction:column;background:var(--pan);color:var(--tx);border:1px solid var(--ln);border-radius:8px;box-shadow:0 12px 32px #0004;font-size:14px}
+#lab header{display:flex;align-items:center;padding:6px 6px 6px 14px;font-weight:600;cursor:move;touch-action:none}#lab header span{flex:1}
+#lab .b{overflow-y:auto;scrollbar-width:thin;padding-bottom:8px}
+#lab .cmp{margin:0 14px 10px}
+#lab .prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:0 14px 8px}
+#lab details{border-top:1px solid var(--ln)}#lab summary{padding:9px 14px;font-weight:600;cursor:pointer}
+#lab .g{display:grid;gap:7px;padding:0 14px 12px}
+#lab .ct{grid-template-columns:98px minmax(0,1fr) 54px}#lab .ct input[type=number]{width:54px}
+#lab.off details,#lab.off .prow{opacity:.45;pointer-events:none}
+#lab button{min-height:34px}
