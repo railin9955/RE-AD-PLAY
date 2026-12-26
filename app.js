@@ -30,7 +30,7 @@ const HPOS=[['out','바깥쪽'],['c','가운데'],['in','안쪽']],HF0={hl:'{책
 const GROUPS=[
 ['판형과 여백',[['size','판형','s',Object.entries(SIZES).map(([k,v])=>[k,v[0]])],['mt','위쪽',5,45,.5,'mm'],['mb','아래쪽',5,45,.5,'mm'],['mi','안쪽(제본)',8,40,.5,'mm'],['mo','바깥쪽',5,40,.5,'mm'],['sr','장은 오른쪽에서 시작','b']]],
 ['본문 글자',[['fb','글꼴','s',fontOpt],['fs','크기',6,18,.1,'pt'],['lh','줄 간격',1.1,2.6,.05,'배'],['ls','자간',-.1,.2,.005,'em'],['pg','문단 간격',0,8,.1,'mm'],['ti','지문 들여쓰기',0,3,.1,'자'],['al','맞춤','s',[['justify','양끝'],['left','왼쪽']]]]],
-['대사와 캐릭터',[['dl','이름 위치','s',[['above','대사 위'],['play','대사 왼쪽'],['inl','대사 앞에 이어서'],['none','이름 없이']]],['fn','이름 글꼴','s',fontOpt],['nw','이름 칸 너비',10,45,.5,'mm'],['lnm','긴 이름','s',[['wrap','칸 안에서 줄바꿈'],['fit','가장 긴 이름에 맞춰 칸 넓히기']]],['ng','이름과 대사 간격',0,12,.5,'mm'],['nms','이름 크기',.6,1.5,.05,'배'],['nb','이름 굵게','b'],['nc','로그 색 쓰기','b'],['cg','이어진 대사 간격',0,6,.1,'mm'],['rep','같은 캐릭터 이름 생략','b'],['avs','스탠딩 이미지','b'],['avz','스탠딩 크기',5,25,.5,'mm'],['ava','스탠딩 옆 글 맞춤','s',[['top','위'],['mid','가운데']]],['rm','판정 모양','s',[['box','바탕색 상자'],['line','위아래 선'],['plain','글자만'],['hide','숨기기']]],['ra','판정 정렬','s',[['name','이름에 맞춤'],['c','가운데']]],['rs','판정 크기',.6,1.2,.05,'배']]],
+['대사와 캐릭터',[['dl','이름 위치','s',[['above','대사 위'],['play','대사 왼쪽'],['inl','대사 앞에 이어서'],['none','이름 없이']]],['fn','이름 글꼴','s',fontOpt],['nw','이름 칸 너비',10,45,.5,'mm'],['ng','이름과 대사 간격',0,12,.5,'mm'],['nb','이름 굵게','b'],['nc','로그 색 쓰기','b'],['cg','이어진 대사 간격',0,6,.1,'mm'],['rep','같은 캐릭터 이름 생략','b'],['avs','스탠딩 이미지','b'],['avz','스탠딩 크기',5,25,.5,'mm'],['ava','스탠딩 옆 글 맞춤','s',[['top','위'],['mid','가운데']]],['rm','판정 모양','s',[['box','바탕색 상자'],['line','위아래 선'],['plain','글자만'],['hide','숨기기']]],['ra','판정 정렬','s',[['name','이름에 맞춤'],['c','가운데']]],['rs','판정 크기',.6,1.2,.05,'배']]],
 ['장 제목과 소제목',[['fh','글꼴','s',fontOpt],['hb','굵게','b'],['h1','장 제목 크기',10,40,.5,'pt'],['h1t','장 제목 위 여백',0,90,1,'mm'],['h1b','장 제목 아래 여백',0,60,1,'mm'],['h2','소제목 크기',8,26,.5,'pt'],['hal','맞춤','s',[['left','왼쪽'],['center','가운데'],['right','오른쪽']]]]],
 ['머리글, 꼬리글, 쪽수',[['rh','머리글 표시','b'],['hz','머리글 위치','s',HPOS],['ft','꼬리글 표시','b'],['fz','꼬리글 위치','s',HPOS],['pn','쪽수 표시','b'],['pp','쪽수 위치','s',[['bo','아래 바깥쪽'],['bc','아래 가운데'],['to','위 바깥쪽']]],['ps','쪽수 모양','s',[['n','12'],['d','- 12 -'],['k','12쪽']]],['pns','크기',5,14,.5,'pt'],['pd','재단선에서 거리',3,20,.5,'mm'],['st','시작 번호',0,50,1,'']]],
 ['종이와 색',[['pc','종이색','c'],['ic','글자색','c'],['ac','강조색','c']]],
@@ -40,6 +40,9 @@ const DEF={lnm:'wrap',ra:'name',ng:2,hz:'out',ft:false,fz:'in',ava:'top',ttx:50,
 const PRE={'신국판 단행본':{},'로그 원본':{size:'a5',mt:12,mb:14,mi:14,mo:12,sr:false,fb:'NG',fn:'NG',fh:'NG',hb:true,fs:9,lh:1.5,ls:0,pg:1.2,ti:0,al:'left',dl:'inl',cg:1.2,rep:false,rm:'plain',rs:1,h1:13,h1t:0,h1b:5,h2:10.5,rh:false,pp:'bc'},'소설처럼':{size:'p46',mt:20,mb:22,mi:20,mo:16,fb:'NM',fn:'NM',fh:'NM',hb:true,fs:9.2,lh:1.85,dl:'inl',nc:false,rm:'line',hal:'center',h1:17,h1t:44,h1b:22,pg:.6,cg:.2,pp:'bc',nms:.9},'밤의 문고':{size:'b6',mt:18,mb:20,mi:18,mo:15,fb:'GD',fn:'BH',nb:false,nms:.9,fh:'BH',h1:22,dl:'above',fs:9,lh:1.8,pg:2.6,cg:.5,ac:'#ff8465'}};
 
 let D,ui={k:0,one:false,zoom:0,theme:'',presets:{}},cmp=false,M=new Map(),pages=[],flows=new Map(),lastR=null,G={};
+/* 캐릭터 이름 크기(pt)와 긴 이름 처리: '캐릭터와 스탠딩'에서 모든 이름에 한꺼번에 적용. 예전 책은 nms(본문 대비 배수)에서 계산 */
+const NM_SZ=['nz','이름 크기',5,14,.1,'pt'],NM_LONG=['lnm','긴 이름','s',[['wrap','띄어쓰기 기준 줄바꿈'],['shrink','한 줄로, 글자 줄이기'],['fit','이름 칸 넓히기']]];
+const nzOf=s=>s.nz??Math.round(s.fs*s.nms*10)/10;
 const A=()=>cmp?D.base:D.S,mk=(o={})=>({...DEF,...o});
 
 /* ── 저장소: 이 브라우저의 IndexedDB ── */
@@ -71,12 +74,12 @@ function vars(){const s=A(),[,w,h]=SIZES[s.size],mo=Math.min(s.mo,s.mi*2);
  const paper=s.pc,ink=s.ic,p=rgb(paper),i=rgb(ink);
  G={W:w*MM,H:h*MM,mt:s.mt*MM,mi:s.mi*MM,mo:mo*MM,tw:(w-s.mi-mo)*MM,th:(h-s.mt-s.mb)*MM,P:(w+s.mi-mo)*MM,paper,ink,sub:hex(mix(i,p,.32)),dkbg:'#17131a',w,h};
  const v={W:G.W+'px',H:G.H+'px',tw:G.tw+'px',th:G.th+'px',cg:(G.P-G.tw)+'px',paper,ink,sub:G.sub,dkbg:G.dkbg,dkink:'#f1eaee',tint:hex(mix(p,i,.07)),rule:hex(mix(p,i,.35)),acc:readable(s.ac,paper),
- fb:s.fb,fn:s.fn,fh:s.fh,fs:s.fs+'pt',lh:s.lh,ls:s.ls+'em',al:s.al,ti:s.ti+'em',pg:s.pg+'mm',cgp:s.cg+'mm',nw:s.nw+'mm',nms:s.nms+'em',nmw:s.nb?700:400,avs:s.avz+'mm',rs:s.rs+'em',rl:s.fs*s.rs*s.lh+'pt',
+ fb:s.fb,fn:s.fn,fh:s.fh,fs:s.fs+'pt',lh:s.lh,ls:s.ls+'em',al:s.al,ti:s.ti+'em',pg:s.pg+'mm',cgp:s.cg+'mm',nw:s.nw+'mm',nms:nzOf(s)/s.fs+'em',nmw:s.nb?700:400,avs:s.avz+'mm',rs:s.rs+'em',rl:s.fs*s.rs*s.lh+'pt',
  h1:s.h1+'pt',h1t:s.h1t+'mm',h1b:s.h1b+'mm',h2:s.h2+'pt',hal:s.hal,hw:s.hb?700:400,pns:s.pns+'pt',jit:s.jit,wav:s.wav,fad:s.fad,blr:s.blr,gli:s.gli,trk:s.trk,big:s.big,sml:s.sml,ng:s.ng+'mm',ttx:s.ttx+'%',tty:s.tty+'%',tsx:s.tsx+'%',tsy:s.tsy+'%',tax:s.tax+'%',tay:s.tay+'%'};
  let css='.bk{'+Object.entries(v).map(([k,x])=>`--${k}:${x}`).join(';')+'}';
  for(const[k,x]of Object.entries(D.sp)){if(s.nc)css+=`.flow .s-${k} .nm{color:${readable(okHex(x.c),paper)}}`;const a=x.a&&url(x.a);if(a)css+=`.s-${k} .av{background-image:url(${a})}`;else css+=`.flow .s-${k} .av{visibility:hidden}`}
  $('#vars').textContent=css;
- const c='bk '+s.dl+(s.rep?' rep':'')+(s.avs?' avs':'')+(s.ava==='mid'?' avm':'')+(s.ra==='c'?' rac':'')+' r'+s.rm;$('#stage').className=c;$('#meas').className=c;nwFit(s);tpFix()}
+ const c='bk '+s.dl+(s.rep?' rep':'')+(s.avs?' avs':'')+(s.ava==='mid'?' avm':'')+(s.ra==='c'?' rac':'')+' r'+s.rm;$('#stage').className=c+(s.lnm==='shrink'?' nshr':'');$('#meas').className=c+(s.lnm==='shrink'?' nshr':'');nwFit(s);tpFix()}
 const urls={};const url=id=>{const a=D.assets[id];return a?urls[id]||=URL.createObjectURL(a.b):''};
 const hydrate=el=>{for(const i of $$('img[data-a]',el)){const u=url(i.dataset.a);if(u)i.src=u}};
 
@@ -454,8 +457,8 @@ $('#in').addEventListener('click',e=>{const m=e.target.closest('.msg');if(m){hid
 const PERSON='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#dcdfe4"/><circle cx="32" cy="25" r="11" fill="#a4aab4"/><path d="M10 64c0-13 10-21 22-21s22 8 22 21z" fill="#a4aab4"/></svg>';
 let personA=null,spK=null;
 async function personAsset(){return personA||=await shrink(new Blob([PERSON],{type:'image/svg+xml'}),256)}
-function spUI(){const e=$('#spl');if(!e)return;const on=A().avs;
- e.innerHTML=Object.entries(D.sp).map(([k,x])=>{const u=x.a&&url(x.a);return`<div class="spr"><button class="spa" data-spa="${k}" title="스탠딩 바꾸기" aria-label="${esc(x.n)} 스탠딩 바꾸기"${u?` style="background-image:url(${u})"`:''}>${u?'':icon('image')}</button><input type="text" data-spn="${k}" value="${esc(x.n)}" aria-label="캐릭터 이름"><input type="color" data-spc="${k}" value="${okHex(x.c)}" aria-label="${esc(x.n)} 이름 색"><button data-spx="${k}" title="${x.a?'스탠딩 지우기':'기본 인물 그림 넣기'}" aria-label="${esc(x.n)} ${x.a?'스탠딩 지우기':'기본 인물 그림 넣기'}">${icon(x.a?'x':'plus')}</button></div>`}).join('')+
+function spUI(){const e=$('#spl');if(!e)return;const s=A(),on=s.avs;
+ e.innerHTML=`<p class="lh">모든 캐릭터 이름에 한꺼번에</p>${ctlRow(NM_SZ,nzOf(s),'s-')}${ctlRow(NM_LONG,s.lnm,'s-')}<p class="lh">캐릭터별</p>`+Object.entries(D.sp).map(([k,x])=>{const u=x.a&&url(x.a);return`<div class="spr"><button class="spa" data-spa="${k}" title="스탠딩 바꾸기" aria-label="${esc(x.n)} 스탠딩 바꾸기"${u?` style="background-image:url(${u})"`:''}>${u?'':icon('image')}</button><input type="text" data-spn="${k}" value="${esc(x.n)}" aria-label="캐릭터 이름"><input type="color" data-spc="${k}" value="${okHex(x.c)}" aria-label="${esc(x.n)} 이름 색"><button data-spx="${k}" title="${x.a?'스탠딩 지우기':'기본 인물 그림 넣기'}" aria-label="${esc(x.n)} ${x.a?'스탠딩 지우기':'기본 인물 그림 넣기'}">${icon(x.a?'x':'plus')}</button></div>`}).join('')+
  `<p class="hint">스탠딩은 코코포리아 로그에 든 그림을 가져와요. 동그란 그림을 누르면 다른 그림으로 바꿀 수 있고, 이름을 고치면 책 속 이름도 모두 바뀌어요.${on?'':' 지금은 스탠딩이 꺼져 있어요. \'대사와 캐릭터\'의 \'스탠딩 이미지\'를 켜면 보여요.'}</p><input type="file" id="avf" accept="image/*" hidden>`}
 const spDone=()=>{vars();paginate();draw();spUI();pushSoon();saveSoon()};
 function spRename(k,n){n=n.trim().slice(0,40);const o=D.sp[k];if(!n||n===o.n)return spUI();o.n=n;
@@ -481,7 +484,12 @@ function frAll(){const q=$('#fr-q').value,r=$('#fr-r').value;if(!q)return toast(
  for(const c of D.ch)c.html=frTx(c.html,n=>{if(n.data.includes(q))n.data=n.data.split(q).join(r)});flows.forEach(f=>f._h=null);paginate();draw();toc();pushSoon();saveSoon();frFind();toast(`${cnt}곳을 바꿨어요. 되돌리기로 취소할 수 있어요`)}
 
 /* 긴 이름: 가장 긴 이름에 맞춰 이름 칸을 넓힌다 (글자 크기는 그대로) */
-function nwFit(s){const st=[$('#stage'),$('#meas')];st.forEach(e=>e.style.removeProperty('--nw'));if(s.lnm!=='fit'||s.dl!=='play'||!D?.sp)return;
+/* 긴 이름 '한 줄로, 긴 이름만 글자 줄이기': 이름 칸보다 긴 이름만 캐릭터별로 글자를 줄인다 */
+function nmShrink(s){const y=document.getElementById('nmfit')||document.head.appendChild(Object.assign(document.createElement('style'),{id:'nmfit'}));y.textContent='';
+ if(s.lnm!=='shrink'||s.dl!=='play'||!D?.sp)return;const t=document.createElement('div');t.className='flow';t.style.cssText='position:absolute;visibility:hidden;left:0;top:0;width:max-content;height:auto;columns:auto';
+ const ks=Object.keys(D.sp);t.innerHTML=ks.map(k=>`<b class="nm" style="float:none;display:inline-block;width:auto;margin:0;white-space:nowrap">${esc(D.sp[k].n)}</b>`).join('<br>');$('#meas').append(t);
+ const av=(s.nw-s.ng)*MM;let css='';t.querySelectorAll('b').forEach((b,i)=>{const w=b.getBoundingClientRect().width;if(w>av)css+=`.flow .s-${ks[i]} .nm{font-size:calc(var(--nms)*${Math.max(.55,av/w*.98).toFixed(3)})}`});t.remove();y.textContent=css}
+function nwFit(s){const st=[$('#stage'),$('#meas')];st.forEach(e=>e.style.removeProperty('--nw'));nmShrink(s);if(s.lnm!=='fit'||s.dl!=='play'||!D?.sp)return;
  const t=document.createElement('div');t.className='flow';t.style.cssText='position:absolute;visibility:hidden;left:0;top:0;width:max-content;height:auto;columns:auto';
  t.innerHTML=Object.values(D.sp).map(x=>`<b class="nm" style="float:none;display:inline-block;width:auto;margin:0;white-space:nowrap">${esc(x.n)}</b>`).join('<br>');$('#meas').append(t);
  let w=0;for(const b of t.querySelectorAll('b'))w=Math.max(w,b.getBoundingClientRect().width);t.remove();
