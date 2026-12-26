@@ -5,15 +5,15 @@ const root=document.documentElement,KEY='renew-lab';
 /* [키, 이름, 최소, 최대, 간격, 단위] / 'b'는 켜고 끄기, 'c'는 색 */
 const G0=[
 ['작업대',[['rulerOn','눈금자','b'],['ruler','눈금자 진하기',.2,1,.05,''],['guide','판면 안내선 늘 보기','b'],['blue','안내선 색','c'],['shadow','책 그림자',0,.6,.02,''],['stack','책장 두께',0,16,1,'px'],['gutter','책등 쪽 음영',0,.35,.01,'']]],
-['쪽 이동 막대',[['edge','막대 높이',6,48,1,'px'],['ribbon','가름끈 너비',4,24,1,'px'],['chs','장 이름 보기','b'],['zoomOn','긴 책에서 장 확대','b'],['zoomW','확대한 장의 최소 폭',30,80,5,'%']]],
+['쪽 이동 막대',[['edge','막대 영역 높이',16,48,1,'px'],['track','막대 두께',2,12,1,'px'],['thumb','손잡이 크기',10,28,1,'px'],['ribbon','가름끈 너비',4,16,1,'px'],['chs','장 이름 보기','b'],['zoomOn','긴 책에서 장 확대','b'],['zoomW','확대한 장의 최소 폭',30,80,5,'%']]],
 ['글자와 밀도',[['fs','화면 글자',13,17,.5,'px'],['toc','차례 글자',13,20,.5,'px'],['ctl','버튼 높이',28,44,1,'px'],['side','패널 너비',280,400,2,'px'],['rad','모서리',0,14,1,'px']]],
 ['움직임',[['ms','전환 시간',0,400,10,'ms'],['zms','확대 움직임 시간',0,800,20,'ms']]]];
-const BASE={rulerOn:true,ruler:.9,guide:false,blue:'#2f7fa8',shadow:.28,stack:8,gutter:.13,edge:16,ribbon:12,chs:true,zoomOn:true,zoomW:50,fs:14,toc:16,ctl:32,side:314,rad:4,ms:140,zms:320};
-const PRES={'교정지 (기본)':{},'촘촘하게':{fs:13,toc:14,ctl:28,side:288,rad:2,edge:10,ribbon:8},'큼직하게':{fs:16,toc:18,ctl:44,side:368,rad:8,edge:24,ribbon:16},'책만 또렷하게':{rulerOn:false,chs:false,edge:8,ribbon:8,stack:12,shadow:.42}};
+const BASE={rulerOn:true,ruler:.9,guide:false,blue:'#2f7fa8',shadow:.28,stack:8,gutter:.13,edge:24,track:4,thumb:16,ribbon:8,chs:true,zoomOn:true,zoomW:50,fs:14,toc:16,ctl:32,side:314,rad:4,ms:140,zms:320};
+const PRES={'교정지 (기본)':{},'촘촘하게':{fs:13,toc:14,ctl:28,side:288,rad:2,edge:20,track:3,thumb:14,ribbon:6},'큼직하게':{fs:16,toc:18,ctl:44,side:368,rad:8,edge:32,track:6,thumb:22,ribbon:12},'책만 또렷하게':{rulerOn:false,chs:false,edge:20,ribbon:6,stack:12,shadow:.42}};
 let st={v:{...BASE},p:{}};try{const s=JSON.parse(localStorage.getItem(KEY));if(s)st={v:{...BASE,...s.v},p:s.p||{}}}catch{}
 let on=true;const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
 const UNIT={shadow:'',ruler:'',gutter:'',ms:'ms'};
-function apply(){const v=st.v,s=root.style;for(const k of['ruler','shadow','stack','gutter','edge','ribbon','fs','toc','ctl','side','rad','ms'])s.setProperty('--rn-'+k,v[k]+(UNIT[k]??'px'));s.setProperty('--shade',v.shadow);s.setProperty('--dur-zoom',v.zms+'ms');
+function apply(){const v=st.v,s=root.style;for(const k of['ruler','shadow','stack','gutter','edge','track','thumb','ribbon','fs','toc','ctl','side','rad','ms'])s.setProperty('--rn-'+k,v[k]+(UNIT[k]??'px'));s.setProperty('--shade',v.shadow);s.setProperty('--dur-zoom',v.zms+'ms');
  if(!v.rulerOn)s.setProperty('--rn-ruler',0);v.blue===BASE.blue?s.removeProperty('--rn-blue'):s.setProperty('--rn-blue',v.blue);
  const c=$('#chs');if(c)c.hidden=!v.chs;if(window.RN){RN.zoomOn=v.zoomOn;RN.zoomW=v.zoomW/100}
  if(v.guide&&on){root.dataset.guide=root.dataset.guideOn='1'}else{delete root.dataset.guideOn;delete root.dataset.guide}}

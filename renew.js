@@ -76,7 +76,9 @@ function after(){
  if(zm)blk._lz=Z;blk._z=Z;
  put(zm?full(Z):lin(blk._lz));
  /* 장 표시는 장마다 하나씩 두고 위치만 바꿔서, 확대할 때 미끄러지듯 움직인다 */
- mk0();blk._m.forEach((e,i)=>e.style.left=pos(st[i])*100+'%');
+ mk0();blk._m.forEach((e,i)=>{e.style.left=pos(st[i])*100+'%';e.classList.toggle('cur',i===cur)});
+ /* 슬라이더의 채운 부분: 지금 쪽까지 */
+ (blk._f||=el('u','fill',blk)).style.width=pos(ui.k+.5)*100+'%';
  /* 확대한 장 안의 소제목 */
  for(const e of blk.querySelectorAll('i.s'))e.remove();
  if(zm){const c=D.ch[Z];for(const h of M.get(c.id).heads)if(h.l>1)el('i','s',blk).style.left=pos(kOf(c.g+h.c))*100+'%'}
