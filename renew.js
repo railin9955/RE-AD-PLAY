@@ -17,8 +17,10 @@ window.RN={zoomOn:true,zoomW:.5};
 let Z=null,dense=false,drag=false,N=1,st=[];
 const end=i=>i+1<st.length?st[i+1]:N;
 /* 막대 위치 p(0~1)와 쪽 위치 k(0~N, 연속값)를 잇는 구간들 [p0,p1,k0,k1]. 앞이나 뒤에 쪽이 없으면 그 몫은 가운데가 가져간다 */
-function segs(){if(Z==null||!st.length)return[[0,1,0,N]];const a=st[Z],b=end(Z),side=(1-RN.zoomW)/2,lw=a>0?side:0,rw=b<N?side:0;
- return[[0,lw,0,a],[lw,1-rw,a,b],[1-rw,1,b,N]].filter(x=>x[1]>x[0])}
+/* 확대한 모습(full)과 같은 장을 확대하기 전 모습(lin)을 늘 세 구간으로 둔다. 두 모습 사이를 옮겨 가며 움직인다 */
+function lin(z){if(z==null||!st[z]&&st[z]!==0)return[[0,1,0,N],[1,1,N,N],[1,1,N,N]];const a=st[z],b=end(z);return[[0,a/N,0,a],[a/N,b/N,a,b],[b/N,1,b,N]]}
+function full(z){if(z==null)return lin(null);const a=st[z],b=end(z),side=(1-RN.zoomW)/2,lw=a>0?side:0,rw=b<N?side:0;return[[0,lw,0,a],[lw,1-rw,a,b],[1-rw,1,b,N]]}
+const segs=()=>full(Z).filter(x=>x[1]>x[0]);
 const pos=k=>{for(const[p0,p1,k0,k1]of segs())if(k<=k1)return p0+(p1-p0)*(k1>k0?(k-k0)/(k1-k0):0);return 1};
 const inv=p=>{for(const[p0,p1,k0,k1]of segs())if(p<=p1)return Math.min(N-1,Math.max(0,Math.floor(k0+(k1-k0)*(p1>p0?(p-p0)/(p1-p0):0))));return N-1};
 const zoom=i=>{Z=i;chs._k='';draw()};
@@ -43,6 +45,8 @@ function ruler(e,mm,z){const px=z*MM,step=[10,20,50,100].find(s=>s*px>=38)||100;
 function after(){
  if(!root.dataset.renew||!D)return;const cv=isCov();edge.hidden=cv;sl.hidden=sr.hidden=cv;
  if(cv){const g=geo(CV()),v=ui.cv&&g.p[ui.cv]?g.p[ui.cv]:{w:g.tw};ruler(rx,v.w,G.cz);ruler(ry,g.h,G.cz);return}
+ /* 장 표시: 장마다 하나 */
+ function mk0(){const mk=blk._m||=[];while(mk.length<st.length)mk.push(el('i','',blk));while(mk.length>st.length)mk.pop().remove()}
  N=+rng.max+1;const n=narrow(),one=n?1:2,at=N>1?ui.k/(N-1):0;
  ruler(rx,G.w*one,G.z);ruler(ry,G.h,G.z);
  sl.style.setProperty('--f',at);sr.style.setProperty('--f',1-at);
@@ -62,10 +66,14 @@ function after(){
  /* 책장 줄무늬: 구간마다 따로 그린다 */
  const sg=segs(),r=blk._r||=[];
  while(r.length<3)r.push(el('b','zr',blk));
- r.forEach((e,j)=>{const g=sg[j];e.hidden=!g;if(!g)return;const pw=(g[1]-g[0])*w,n=g[3]-g[2];e.style.left=g[0]*100+'%';e.style.width=(g[1]-g[0])*100+'%';e.style.setProperty('--cell',Math.max(3,n?pw/n:pw)+'px');e.classList.toggle('mid',zm&&g[2]===st[Z])});
+ const put=G3=>r.forEach((e,j)=>{const g=G3[j],pw=(g[1]-g[0])*w,n=g[3]-g[2];e.style.left=g[0]*100+'%';e.style.width=(g[1]-g[0])*100+'%';e.style.setProperty('--cell',Math.max(3,n?pw/n:3)+'px');e.classList.toggle('mid',j===1&&zm)});
+ if(blk._lz>=st.length)blk._lz=null;
+ /* 확대를 켤 때: 먼저 확대 전 모습으로 맞춘 뒤(움직임 없이) 확대한 모습으로 옮긴다 */
+ if(zm&&blk._z==null){blk.classList.add('snap');put(lin(Z));mk0();blk.offsetWidth;blk.classList.remove('snap')}
+ if(zm)blk._lz=Z;blk._z=Z;
+ put(zm?full(Z):lin(blk._lz));
  /* 장 표시는 장마다 하나씩 두고 위치만 바꿔서, 확대할 때 미끄러지듯 움직인다 */
- const mk=blk._m||=[];while(mk.length<st.length)mk.push(el('i','',blk));while(mk.length>st.length)mk.pop().remove();
- mk.forEach((e,i)=>e.style.left=pos(st[i])*100+'%');
+ mk0();blk._m.forEach((e,i)=>e.style.left=pos(st[i])*100+'%');
  /* 확대한 장 안의 소제목 */
  for(const e of blk.querySelectorAll('i.s'))e.remove();
  if(zm){const c=D.ch[Z];for(const h of M.get(c.id).heads)if(h.l>1)el('i','s',blk).style.left=pos(kOf(c.g+h.c))*100+'%'}
