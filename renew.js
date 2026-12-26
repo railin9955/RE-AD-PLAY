@@ -3,10 +3,12 @@
 {
 const root=document.documentElement,el=(t,c,p)=>{const e=document.createElement(t);if(c)e.className=c;p?.append(e);return e};
 
-/* 화면 색: 색을 정확히 보도록 작업대를 무채색에 가깝게. 기존 색은 '자두'로 남긴다 */
+/* 화면 색: 기본은 tokens.css의 '배색 · 풀잎'. 전에 기본이던 무채색 작업대는 '교정지', 그 전 색은 '자두'로 남긴다 */
+const PROOF={light:{red:'#c4301a',desk:'#bcc4c6',pan:'#ffffff',tx:'#1b2224',mut:'#566266',ln:'#d5dbdc'},
+ dark:{red:'#ff7d62',desk:'#15191b',pan:'#22282a',tx:'#e8edee',mut:'#a3afb3',ln:'#3a4346'}};
 const OLD=structuredClone(UID),css=getComputedStyle(root),NEW=Object.fromEntries(['light','dark'].map(m=>[m,Object.fromEntries(UIK.map(([k])=>[k,css.getPropertyValue(`--c-${k}-${m}`).trim()]))]));
-const rest={...UIP};delete rest['자두 (기본)'];
-function names(on){for(const k in UIP)delete UIP[k];Object.assign(UIP,on?{'교정지 (기본)':{light:{},dark:{}},'자두':OLD}:{'자두 (기본)':{light:{},dark:{}}},rest)}
+const rest={...UIP};delete rest['자두 (기본)'];delete rest['배색 · 풀잎'];
+function names(on){for(const k in UIP)delete UIP[k];Object.assign(UIP,on?{'배색 · 풀잎 (기본)':{light:{},dark:{}},'교정지':PROOF,'자두':OLD}:{'자두 (기본)':{light:{},dark:{}}},rest)}
 
 /* 책배 막대 */
 const edge=el('div');edge.id='edge';const chs=el('div','',edge);chs.id='chs';chs.setAttribute('role','group');chs.setAttribute('aria-label','장으로 이동');

@@ -20,8 +20,9 @@
  /* 공간이 바뀌는 움직임(쪽 이동 막대의 장 확대)은 무엇이 어디로 갔는지 보이도록 조금 길게 */
  --dur-zoom:320ms;--ease-zoom:cubic-bezier(.2,.8,.2,1);
  /* 색: 사용자가 '화면 색'에서 바꿀 수 있어 renew.js가 이 값을 읽어 --red, --desk 등으로 넣는다 */
- --c-red-light:#c4301a;--c-desk-light:#bcc4c6;--c-pan-light:#ffffff;--c-tx-light:#1b2224;--c-mut-light:#566266;--c-ln-light:#d5dbdc;
- --c-red-dark:#ff7d62;--c-desk-dark:#15191b;--c-pan-dark:#22282a;--c-tx-dark:#e8edee;--c-mut-dark:#a3afb3;--c-ln-dark:#3a4346;
+ /* 기본은 '배색 · 풀잎' */
+ --c-red-light:#6c9457;--c-desk-light:#063104;--c-pan-light:#f7f6f3;--c-tx-light:#183017;--c-mut-light:#557854;--c-ln-light:#d7ddd4;
+ --c-red-dark:#9ac383;--c-desk-dark:#0d1d0c;--c-pan-dark:#1a2e19;--c-tx-dark:#ecefeb;--c-mut-dark:#a6b6a5;--c-ln-dark:#315030;
  --c-guide:light-dark(#2f7fa8,#7cc0e4);--c-scrim:rgb(20 26 28/.5);
  /* 종이와 책장: 화면 모드와 상관없이 같은 색 */
  --c-paper:#f4f4f1;--c-paper-edge:#a5abac;--c-paper-mark:#4a5356;--c-paper-line:#5d666a}
