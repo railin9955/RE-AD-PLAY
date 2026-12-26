@@ -27,19 +27,21 @@
 [data-skin=press].zoom #blk .zr.mid,[data-skin=press] .zoom #blk .zr.mid{background:color-mix(in srgb,var(--acc) 30%,var(--pan));box-shadow:0 0 0 1px var(--acc)}
 
 /* ── 고요한 원고: 선 하나로 나누고, 책 말고는 모두 물러난다 ── */
-[data-skin=quiet]{--rn-ruler:.45;--rn-shadow:.12;--rn-track:2px;--rn-thumb:var(--sp-12);--rn-ribbon:1px}
+/* 활판 공방의 가름끈과 마름모 손잡이를 얹었다 (린 12-26) */
+[data-skin=quiet]{--rn-ruler:.45;--rn-shadow:.12;--rn-track:2px;--rn-thumb:var(--sp-12);--rn-ribbon:var(--sp-6)}
 [data-skin=quiet] #top{border-bottom:1px solid var(--ln)}
 [data-skin=quiet] #top button.main{background:var(--tx);color:var(--pan)}
 [data-skin=quiet] #desk{background:var(--desk)}
 [data-skin=quiet] .stack{opacity:.5}
 [data-skin=quiet] #app:not(.noside) #rail [aria-selected=true]{background:none;color:var(--tx)}
-[data-skin=quiet] #toast{background:var(--acc);color:var(--pan)}
+[data-skin=quiet] #toast{background:var(--tx);color:var(--pan)}
 [data-skin=quiet] :focus-visible{outline-color:var(--acc)}
-/* 쪽 이동 막대: 2px 선, 작은 먹색 점, 장 시작은 가는 눈금 */
+/* 쪽 이동 막대: 2px 선, 먹색 마름모 손잡이, 장 시작마다 진홍 가름끈 */
 [data-skin=quiet] #blk .zr{background:var(--ln)}
 [data-skin=quiet] #blk .fill{background:var(--tx)}
-[data-skin=quiet] #blk i{clip-path:none;height:calc(var(--rn-track) + var(--sp-12));top:calc(50% - var(--rn-track)/2 - var(--sp-6));background:var(--mut)}
-[data-skin=quiet] #blk i.cur{background:var(--tx);width:2px} /* ds-ok: 지금 장 눈금 굵기 */
-[data-skin=quiet] #edge #rng::-webkit-slider-thumb{border:0;background:var(--tx);box-shadow:none}
-[data-skin=quiet] #edge #rng::-moz-range-thumb{border:0;background:var(--tx);box-shadow:none}
+[data-skin=quiet] #blk i{background:color-mix(in srgb,var(--acc) 45%,var(--desk))}
+[data-skin=quiet] #blk i.cur{background:var(--acc)}
+[data-skin=quiet] #blk i.s{background:var(--mut)}
+[data-skin=quiet] #edge #rng::-webkit-slider-thumb{border:2px solid var(--pan);border-radius:0;rotate:45deg;background:var(--tx);box-shadow:0 0 0 1px var(--tx)}
+[data-skin=quiet] #edge #rng::-moz-range-thumb{border:2px solid var(--pan);border-radius:0;rotate:45deg;background:var(--tx);box-shadow:0 0 0 1px var(--tx)}
 [data-skin=quiet] .zoom #blk .zr.mid{background:var(--pan);box-shadow:0 0 0 1px var(--ln)}

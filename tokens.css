@@ -31,8 +31,8 @@
 [data-skin=press]{
  --c-red-light:#8a2f2b;--c-desk-light:#d9d1c1;--c-pan-light:#efe9dc;--c-tx-light:#1e2a3a;--c-mut-light:#5a6372;--c-ln-light:#c2b69f;--c-acc-light:#a8823f;
  --c-red-dark:#e07a6e;--c-desk-dark:#17202b;--c-pan-dark:#1f2a37;--c-tx-dark:#ece6d8;--c-mut-dark:#a9a596;--c-ln-dark:#34414f;--c-acc-dark:#d4b06a}
-/* 고요한 원고: 흰 회색과 먹색, 알림에만 파랑(acc) */
+/* 고요한 원고: 흰 회색과 먹색. 활판 공방에서 가져온 진홍 가름끈만 색(acc) */
 [data-skin=quiet]{
- --c-red-light:#202326;--c-desk-light:#efefec;--c-pan-light:#ffffff;--c-tx-light:#202326;--c-mut-light:#6b7075;--c-ln-light:#e4e4e0;--c-acc-light:#2457d6;
- --c-red-dark:#ececea;--c-desk-dark:#151617;--c-pan-dark:#1d1f21;--c-tx-dark:#ececea;--c-mut-dark:#9a9fa3;--c-ln-dark:#2e3133;--c-acc-dark:#7ea2ff;
+ --c-red-light:#202326;--c-desk-light:#efefec;--c-pan-light:#ffffff;--c-tx-light:#202326;--c-mut-light:#6b7075;--c-ln-light:#e4e4e0;--c-acc-light:#9a3430;
+ --c-red-dark:#ececea;--c-desk-dark:#151617;--c-pan-dark:#1d1f21;--c-tx-dark:#ececea;--c-mut-dark:#9a9fa3;--c-ln-dark:#2e3133;--c-acc-dark:#e3857a;
  --dur-zoom:200ms}
