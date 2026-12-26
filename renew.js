@@ -11,7 +11,28 @@ function names(on){for(const k in UIP)delete UIP[k];Object.assign(UIP,on?{'교�
 /* 책배 막대 */
 const edge=el('div');edge.id='edge';const chs=el('div','',edge);chs.id='chs';chs.setAttribute('role','group');chs.setAttribute('aria-label','장으로 이동');
 const blk=el('div','',edge);blk.id='blk';const rng=$('#rng');
-chs.onclick=e=>{const b=e.target.closest('button');if(b)goto(+b.dataset.g)};
+/* 장 확대: 쪽이 빽빽한 긴 책에서 장 이름을 누르면, 막대 가운데(기본 50%)에 그 장을 크게 펼치고
+   양옆(각 25%)에는 앞뒤의 나머지 쪽을 줄여서 둔다. RN 값은 시안 조정 패널이 바꾼다. */
+window.RN={zoomOn:true,zoomW:.5};
+let Z=null,dense=false,drag=false,N=1,st=[];
+const end=i=>i+1<st.length?st[i+1]:N;
+/* 막대 위치 p(0~1)와 쪽 위치 k(0~N, 연속값)를 잇는 구간들 [p0,p1,k0,k1]. 앞이나 뒤에 쪽이 없으면 그 몫은 가운데가 가져간다 */
+function segs(){if(Z==null||!st.length)return[[0,1,0,N]];const a=st[Z],b=end(Z),side=(1-RN.zoomW)/2,lw=a>0?side:0,rw=b<N?side:0;
+ return[[0,lw,0,a],[lw,1-rw,a,b],[1-rw,1,b,N]].filter(x=>x[1]>x[0])}
+const pos=k=>{for(const[p0,p1,k0,k1]of segs())if(k<=k1)return p0+(p1-p0)*(k1>k0?(k-k0)/(k1-k0):0);return 1};
+const inv=p=>{for(const[p0,p1,k0,k1]of segs())if(p<=p1)return Math.min(N-1,Math.max(0,Math.floor(k0+(k1-k0)*(p1>p0?(p-p0)/(p1-p0):0))));return N-1};
+const zoom=i=>{Z=i;chs._k='';draw()};
+chs.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.z==='out')return zoom(null);
+ if(b.dataset.z){const i=+b.dataset.z;Z=i;chs._k='';return goto(D.ch[i].g)}
+ const i=+b.dataset.i;if(dense&&RN.zoomOn&&Z!==i){Z=i;chs._k=''}goto(+b.dataset.g)};
+/* 확대 중에는 막대 값(0~1000)을 쪽으로 바꿔서 넘긴다. 키보드는 한 번에 한 쪽씩 */
+rng.addEventListener('input',e=>{if(Z==null)return;e.stopImmediatePropagation();const k=inv(+rng.value/1000);if(k!==ui.k){ui.k=k;hidePops();draw()}else rng.value=Math.round(pos(ui.k+.5)*1000)},true);
+rng.addEventListener('keydown',e=>{if(Z==null)return;const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1,PageUp:-10,PageDown:10}[e.key];
+ if(e.key==='Escape'){e.preventDefault();return zoom(null)}
+ if(e.key==='Home'||e.key==='End'){e.preventDefault();ui.k=e.key==='Home'?0:N-1;draw();return}
+ if(d){e.preventDefault();e.stopPropagation();ui.k=Math.max(0,Math.min(N-1,ui.k+d));draw()}});
+rng.addEventListener('pointerdown',()=>{drag=true;addEventListener('pointerup',()=>{drag=false;draw()},{once:true})});
 
 /* 작업대: 책장 두께와 눈금자 */
 const sz=$('#sizer'),sl=el('div','stack l'),sr=el('div','stack r'),rx=el('div','ruler x'),ry=el('div','ruler y');
@@ -22,24 +43,43 @@ function ruler(e,mm,z){const px=z*MM,step=[10,20,50,100].find(s=>s*px>=38)||100;
 function after(){
  if(!root.dataset.renew||!D)return;const cv=isCov();edge.hidden=cv;sl.hidden=sr.hidden=cv;
  if(cv){const g=geo(CV()),v=ui.cv&&g.p[ui.cv]?g.p[ui.cv]:{w:g.tw};ruler(rx,v.w,G.cz);ruler(ry,g.h,G.cz);return}
- const n=narrow(),one=n?1:2,N=+rng.max+1,at=N>1?ui.k/(N-1):0;
+ N=+rng.max+1;const n=narrow(),one=n?1:2,at=N>1?ui.k/(N-1):0;
  ruler(rx,G.w*one,G.z);ruler(ry,G.h,G.z);
  sl.style.setProperty('--f',at);sr.style.setProperty('--f',1-at);
  /* 맞쪽 보기에서 한쪽이 비면(첫 쪽, 마지막 쪽) 빈 쪽 옆에는 책장을 그리지 않는다 */
  sl.hidden=!n&&!pages[ui.k*2-1];sr.hidden=!n&&!pages[ui.k*2];
  const s=$('#in').style;s.setProperty('--gt',G.mt+'px');s.setProperty('--gb',G.H-G.mt-G.th+'px');s.setProperty('--gi',G.mi+'px');s.setProperty('--go',G.mo+'px');
- edge.style.setProperty('--n',N);const w=blk.clientWidth||600;edge.style.setProperty('--cell',Math.max(3,w/N)+'px');
- const st=D.ch.map(c=>kOf(c.g));let cur=-1;st.forEach((k,i)=>{if(k<=ui.k)cur=i});
- rng.setAttribute('aria-valuetext',`${$('#pgn').value}쪽${cur>=0?', '+(M.get(D.ch[cur].id).heads.find(h=>h.l===1)?.t||cur+1+'번째 장'):''}`);
- /* 장이 많아 이름이 들어갈 자리가 없으면 지금 보는 장의 이름만 보여 준다 */
- const end=i=>i+1<st.length?st[i+1]:N,one1=st.some((k,i)=>(end(i)-k)/N*w<52);
+ N=+rng.max+1;const w=blk.clientWidth||600;st=D.ch.map(c=>kOf(c.g));let cur=-1;st.forEach((k,i)=>{if(k<=ui.k)cur=i});
  const name=i=>M.get(D.ch[i].id).heads.find(h=>h.l===1)?.t||`${i+1}번째 장`;
- const key=JSON.stringify([st,N,Math.round(w),D.ch.map((c,i)=>name(i)),one1&&cur]);
- if(key!==chs._k){chs._k=key;chs.innerHTML='';chs.classList.toggle('one',one1);blk.querySelectorAll('i').forEach(i=>i.remove());
-  st.forEach((k,i)=>{el('i','',blk).style.left=k/N*100+'%';if(one1&&i!==cur)return;
-   const q=el('button','',chs);q.type='button';q.dataset.g=D.ch[i].g;q.dataset.i=i;q.title=name(i);q.setAttribute('aria-label',name(i)+' 장으로 이동');el('span','',q).textContent=name(i);
-   if(one1)q.style.left=Math.max(0,Math.min(k/N*w,w-q.offsetWidth))+'px';else{q.style.left=k/N*100+'%';q.style.width=(end(i)-k)/N*100+'%'}})}
- for(const b of chs.children){const on=+b.dataset.i===cur;b.classList.toggle('cur',on);on?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current')}}
+ /* 장 하나라도 이름이 들어갈 자리(52px)가 없으면 빽빽한 책으로 본다 */
+ dense=st.some((k,i)=>(end(i)-k)/N*w<52);
+ if(!dense||!RN.zoomOn||Z>=st.length)Z=null;
+ /* 확대 중에 버튼이나 키보드로 다른 장에 가면 확대도 따라간다 (막대를 끄는 중에는 그대로) */
+ if(Z!=null&&!drag&&cur>=0&&cur!==Z)Z=cur;
+ const zm=Z!=null;edge.classList.toggle('zoom',zm);
+ if(zm){rng.max=1000;rng.value=Math.round(pos(ui.k+.5)*1000);edge.style.setProperty('--n',1000)}else edge.style.setProperty('--n',N);
+ rng.setAttribute('aria-valuetext',`${$('#pgn').value}쪽${cur>=0?', '+name(cur):''}${zm?`, ${name(Z)} 확대 중`:''}`);
+ /* 책장 줄무늬: 구간마다 따로 그린다 */
+ const sg=segs(),r=blk._r||=[];
+ while(r.length<3)r.push(el('b','zr',blk));
+ r.forEach((e,j)=>{const g=sg[j];e.hidden=!g;if(!g)return;const pw=(g[1]-g[0])*w,n=g[3]-g[2];e.style.left=g[0]*100+'%';e.style.width=(g[1]-g[0])*100+'%';e.style.setProperty('--cell',Math.max(3,n?pw/n:pw)+'px');e.classList.toggle('mid',zm&&g[2]===st[Z])});
+ /* 장 표시는 장마다 하나씩 두고 위치만 바꿔서, 확대할 때 미끄러지듯 움직인다 */
+ const mk=blk._m||=[];while(mk.length<st.length)mk.push(el('i','',blk));while(mk.length>st.length)mk.pop().remove();
+ mk.forEach((e,i)=>e.style.left=pos(st[i])*100+'%');
+ /* 확대한 장 안의 소제목 */
+ for(const e of blk.querySelectorAll('i.s'))e.remove();
+ if(zm){const c=D.ch[Z];for(const h of M.get(c.id).heads)if(h.l>1)el('i','s',blk).style.left=pos(kOf(c.g+h.c))*100+'%'}
+ const key=JSON.stringify([st,N,Math.round(w),D.ch.map((c,i)=>name(i)),dense&&cur,Z,RN.zoomW,RN.zoomOn]);
+ if(key!==chs._k){chs._k=key;chs.innerHTML='';chs.classList.toggle('one',dense&&!zm);
+  const btn=(i,t,x,wd,extra={})=>{const q=el('button','',chs);q.type='button';if(i!=null){q.dataset.g=D.ch[i].g;q.dataset.i=i}Object.assign(q.dataset,extra);q.title=t;el('span','',q).textContent=t;q.style.left=x;if(wd)q.style.width=wd;return q};
+  if(zm){const m=sg.find(g=>g[2]===st[Z]);
+   if(Z>0){const q=btn(null,'‹ '+name(Z-1),'0',m[0]*100+'%',{z:Z-1});q.classList.add('side');q.setAttribute('aria-label',name(Z-1)+' 장 확대')}
+   const q=btn(Z,name(Z),m[0]*100+'%',`calc(${(m[1]-m[0])*100}% - var(--ctl))`);q.setAttribute('aria-label',name(Z)+' 장 처음으로');
+   const o=btn(null,'',`calc(${m[1]*100}% - var(--ctl))`,'var(--ctl)',{z:'out'});o.classList.add('out');o.innerHTML=icon('x');o.title='확대 끄기';o.setAttribute('aria-label','장 확대 끄기');
+   if(Z<st.length-1){const q=btn(null,name(Z+1)+' ›',m[1]*100+'%',(1-m[1])*100+'%',{z:Z+1});q.classList.add('side','r');q.setAttribute('aria-label',name(Z+1)+' 장 확대')}}
+  else st.forEach((k,i)=>{if(dense&&i!==cur)return;const q=btn(i,name(i),k/N*100+'%',dense?'':(end(i)-k)/N*100+'%');q.setAttribute('aria-label',name(i)+(dense&&RN.zoomOn?' 장 확대해서 보기':' 장으로 이동'));
+   if(dense)q.style.left=Math.max(0,Math.min(k/N*w,w-q.offsetWidth))+'px'})}
+ for(const b of chs.children){const on=b.dataset.i!=null&&+b.dataset.i===cur&&!b.dataset.z;b.classList.toggle('cur',on);on?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current')}}
 
 /* 작성 스타일 목록에 실제 판형과 여백 비율을 그대로 줄인 그림을 넣는다 */
 function minis(){if(!root.dataset.renew)return;const all={...PRE,...ui.presets};

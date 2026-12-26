@@ -102,8 +102,14 @@ button.main{border-radius:var(--rn-rad)}
 #chs.one button{width:auto;max-width:min(260px,100%)}
 #chs button.cur{font-weight:700;border-left:2px solid var(--red)}
 #blk{position:relative;height:var(--rn-edge);border-radius:var(--rad-sm);background:var(--c-paper);box-shadow:0 2px 6px rgb(0 0 0/var(--rn-shadow));overflow:clip;overflow-clip-margin:10px}
-#blk::before{content:"";position:absolute;inset:0;border-radius:var(--rad-sm);background:repeating-linear-gradient(to right,#0000 0 calc(var(--cell) - 1px),var(--c-paper-edge) calc(var(--cell) - 1px) var(--cell))}
-#blk i{position:absolute;top:0;bottom:0;width:1.5px;background:var(--c-paper-mark)}
+#blk .zr{position:absolute;pointer-events:none;top:0;bottom:0;background:repeating-linear-gradient(to right,#0000 0 calc(var(--cell) - 1px),var(--c-paper-edge) calc(var(--cell) - 1px) var(--cell));transition:left var(--rn-ms) ease-out,width var(--rn-ms) ease-out}
+#blk i{position:absolute;pointer-events:none;top:0;bottom:0;width:1.5px;background:var(--c-paper-mark);transition:left var(--rn-ms) ease-out}
+/* 장 확대: 줄인 양옆은 어둡게, 확대한 장은 밝게 */
+.zoom #blk{background:color-mix(in srgb,var(--c-paper) 78%,var(--c-paper-edge))}
+.zoom #blk .zr.mid{background-color:var(--c-paper);box-shadow:inset 0 0 0 1px var(--red)}
+#blk i.s{top:50%;background:var(--c-paper-edge);transition:none}
+#chs .side{color:color-mix(in srgb,var(--deskink) 75%,transparent);border-left:0;font-weight:400}#chs .side.r{justify-content:flex-end}
+#chs .out{justify-content:center;padding:0;border-left:0}#chs .out svg.i{width:var(--icon);height:var(--icon)}
 #edge #rng{appearance:none;position:absolute;top:0;height:100%;margin:0;background:none;cursor:pointer;
  left:calc((100%/var(--n) - max(24px,var(--rn-ribbon)))/2);width:calc(100% - 100%/var(--n) + max(24px,var(--rn-ribbon)));max-width:none}
 #edge #rng::-webkit-slider-runnable-track{height:100%;background:none}
@@ -152,7 +158,7 @@ dialog::backdrop{background:var(--c-scrim)}
  #chs button{min-height:0;height:26px}
  #bar select,#bar input,#nav #pgn,#nav #zoom{height:var(--ctl-touch)}
 }
-@media(prefers-reduced-motion:reduce){#side{animation:none}button,.pp::before{transition:none}}
+@media(prefers-reduced-motion:reduce){#side{animation:none}button,.pp::before,#blk .zr,#blk i{transition:none}}
 /* 책 보는 자리가 좁으면(휴대폰, 패널을 연 태블릿) 쪽 이동 막대를 한 줄로 */
 @container desk (max-width:599.98px){
  #nav{padding:0 var(--sp-8) var(--sp-8);gap:var(--sp-4);flex-wrap:wrap;justify-content:center;align-items:center}
