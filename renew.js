@@ -52,7 +52,8 @@ function after(){
  function mk0(){const mk=blk._m||=[];while(mk.length<st.length)mk.push(el('i','',blk));while(mk.length>st.length)mk.pop().remove()}
  N=+rng.max+1;const n=narrow(),one=n?1:2,at=N>1?ui.k/(N-1):0;
  ruler(rx,G.w*one,G.z);ruler(ry,G.h,G.z);
- sl.style.setProperty('--f',at);sr.style.setProperty('--f',1-at);
+ /* 책장 두께는 양쪽 같게 고정: 장을 옮길 때 두께가 바뀌면 책 전체가 옆으로 움직이는 듯 보여 눈이 피로하다 (린 12-26) */
+ sl.style.setProperty('--f',.6);sr.style.setProperty('--f',.6);
  /* 맞쪽 보기에서 한쪽이 비면(첫 쪽, 마지막 쪽) 빈 쪽 옆에는 책장을 그리지 않는다 */
  sl.hidden=!n&&!pages[ui.k*2-1];sr.hidden=!n&&!pages[ui.k*2];
  const s=$('#in').style;s.setProperty('--gt',G.mt+'px');s.setProperty('--gb',G.H-G.mt-G.th+'px');s.setProperty('--gi',G.mi+'px');s.setProperty('--go',G.mo+'px');
