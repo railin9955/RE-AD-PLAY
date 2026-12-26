@@ -200,7 +200,7 @@ details>summary::after{content:"";flex:none;width:16px;height:16px;background:va
 details[open]>summary::after{transform:rotate(180deg)}
 @media(prefers-reduced-motion:reduce){details>summary::after{transition:none}}
 #pgo{display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:13px}
-#pgn{color:var(--tx);width:56px;text-align:right;padding:0 6px;min-height:30px}
+#pgn{color:var(--tx);width:56px;text-align:center;padding:0 6px;min-height:30px}
 .fu[data-k]{cursor:text}
 #ups .dots{display:inline-flex;gap:3px;margin-top:3px}#ups .dots b{width:12px;height:12px;border-radius:50%;border:1px solid var(--ln)}
 .ucl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
