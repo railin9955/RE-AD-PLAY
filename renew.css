@@ -104,12 +104,12 @@ button.main{border-radius:var(--rn-rad)}
 /* 쪽 이동 막대: 슬라이더 모양. 가는 막대 + 지금 쪽까지 채움 + 둥근 손잡이, 장마다 가름끈 */
 #blk{position:relative;height:var(--rn-edge)}
 #blk .zr{position:absolute;pointer-events:none;top:calc(50% - var(--rn-track)/2);height:var(--rn-track);background:color-mix(in srgb,var(--deskink) 32%,transparent);
- transition:left var(--dur-zoom) var(--ease-zoom),width var(--dur-zoom) var(--ease-zoom),top var(--dur-zoom) var(--ease-zoom),height var(--dur-zoom) var(--ease-zoom),background-color var(--dur-zoom) var(--ease-zoom),box-shadow var(--dur-zoom) var(--ease-zoom)}
+ transition:top var(--dur-zoom) var(--ease-zoom),height var(--dur-zoom) var(--ease-zoom),background-color var(--dur-zoom) var(--ease-zoom),box-shadow var(--dur-zoom) var(--ease-zoom)}
 #blk .zr:first-of-type{border-radius:var(--rn-track) 0 0 var(--rn-track)}#blk .zr:nth-of-type(3){border-radius:0 var(--rn-track) var(--rn-track) 0}
-#blk .fill{position:absolute;pointer-events:none;left:0;top:calc(50% - var(--rn-track)/2);height:var(--rn-track);border-radius:var(--rn-track);background:var(--rn-accent);transition:width var(--dur-zoom) var(--ease-zoom)}
+#blk .fill{position:absolute;pointer-events:none;left:0;top:calc(50% - var(--rn-track)/2);height:var(--rn-track);border-radius:var(--rn-track);background:var(--rn-accent)}
 /* 가름끈: 장이 시작하는 자리에서 막대 아래로 늘어뜨린 끈 */
 #blk i{position:absolute;pointer-events:none;top:calc(50% - var(--rn-track)/2 - var(--sp-2));height:calc(50% + var(--rn-track)/2 + var(--sp-2) + var(--sp-8));width:var(--rn-ribbon);translate:-50% 0;
- background:color-mix(in srgb,var(--rn-accent) 45%,var(--deskink));clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - var(--sp-4)),0 100%);transition:left var(--dur-zoom) var(--ease-zoom),background-color var(--rn-ms)}
+ background:color-mix(in srgb,var(--rn-accent) 45%,var(--deskink));clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - var(--sp-4)),0 100%);transition:background-color var(--rn-ms)}
 #blk i.cur{background:var(--rn-accent)}
 #blk.snap .zr,#blk.snap i,#blk.snap .fill{transition:none}
 /* 확대: 고른 장의 구간을 두껍고 밝게, 쪽이 없는 자리(책 앞뒤)는 비움 */

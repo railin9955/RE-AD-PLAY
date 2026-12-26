@@ -72,13 +72,19 @@ function after(){
  const put=G3=>r.forEach((e,j)=>{const g=G3[j],pw=(g[1]-g[0])*w,n=g[3]-g[2];e.style.left=g[0]*100+'%';e.style.width=(g[1]-g[0])*100+'%';e.style.setProperty('--cell',Math.max(3,n?pw/n:3)+'px');e.classList.toggle('mid',j===1&&zm);e.classList.toggle('empty',zm&&n===0&&g[1]>g[0])});
  if(blk._lz>=st.length)blk._lz=null;
  /* 확대를 켤 때: 먼저 확대 전 모습으로 맞춘 뒤(움직임 없이) 확대한 모습으로 옮긴다 */
- if(zm&&blk._z==null){blk.classList.add('snap');put(lin(Z));mk0();blk.offsetWidth;blk.classList.remove('snap')}
+ /* 확대 움직임은 Web Animations로 직접 돌린다(CSS 전환이 끊기는 환경이 있어서): 바뀌기 전 자리를 적어 두고, 바뀐 뒤 그 자리에서 새 자리로 움직인다 */
+ const zc=(blk._z??null)!==(Z??null);
+ if(zm&&blk._z==null){put(lin(Z));mk0()}
+ const was=zc?[...r,...(blk._m||[]),blk._f].filter(Boolean).map(e=>[e,e.style.left,e.style.width]):[];
  if(zm)blk._lz=Z;blk._z=Z;
  put(zm?full(Z):lin(blk._lz));
  /* 장 표시는 장마다 하나씩 두고 위치만 바꿔서, 확대할 때 미끄러지듯 움직인다 */
  mk0();blk._m.forEach((e,i)=>{e.style.left=pos(st[i])*100+'%';e.classList.toggle('cur',i===cur)});
  /* 슬라이더의 채운 부분: 지금 쪽까지 */
  (blk._f||=el('u','fill',blk)).style.width=pos(ui.k+.5)*100+'%';
+ if(was.length){const v=parseFloat(getComputedStyle(root).getPropertyValue('--dur-zoom')),d=isNaN(v)?320:v;
+  if(d)for(const[e,l,wd]of was){const k={};if(l&&l!==e.style.left)k.left=[l,e.style.left];if(wd&&wd!==e.style.width)k.width=[wd,e.style.width];
+   if(Object.keys(k).length){e.getAnimations().forEach(x=>x.cancel());e.animate(k,{duration:d,easing:'cubic-bezier(.2,.8,.2,1)'})}}}
  /* 확대한 장 안의 소제목 */
  for(const e of blk.querySelectorAll('i.s'))e.remove();
  if(zm){const c=D.ch[Z];for(const h of M.get(c.id).heads)if(h.l>1)el('i','s',blk).style.left=pos(kOf(c.g+h.c))*100+'%'}
