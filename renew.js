@@ -4,9 +4,19 @@
 const root=document.documentElement,el=(t,c,p)=>{const e=document.createElement(t);if(c)e.className=c;p?.append(e);return e};
 
 /* 화면 색: 색을 정확히 보도록 작업대를 무채색에 가깝게. 기존 색은 '자두'로 남긴다 */
-const OLD=structuredClone(UID),css=getComputedStyle(root),NEW=Object.fromEntries(['light','dark'].map(m=>[m,Object.fromEntries(UIK.map(([k])=>[k,css.getPropertyValue(`--c-${k}-${m}`).trim()]))]));
+UIK.push(['acc','보조 강조색']);
+const css=getComputedStyle(root),pal=()=>Object.fromEntries(['light','dark'].map(m=>[m,Object.fromEntries(UIK.map(([k])=>[k,css.getPropertyValue(`--c-${k}-${m}`).trim()]))]));
+let NEW=pal();const OLD=structuredClone(UID);OLD.light.acc=NEW.light.acc;OLD.dark.acc=NEW.dark.acc;
+/* 화면 테마: 교정지(기본), 활판 공방, 고요한 원고. 테마마다 기본 색이 tokens.css에 있고, 고른 뒤 '화면 색'에서 색을 바꿀 수 있다 */
+const SKINS=[['proof','교정지'],['press','활판 공방'],['quiet','고요한 원고']];
+window.setSkin=(s,reset)=>{if(!SKINS.some(x=>x[0]===s))s='proof';s==='proof'?delete root.dataset.skin:root.dataset.skin=s;NEW=pal();
+ if(root.dataset.renew){Object.assign(UID.light,NEW.light);Object.assign(UID.dark,NEW.dark);names(true)}
+ if(reset&&ui){ui.skin=s;delete ui.uc;saveSoon()}ucApply();skinUI();if(ui?.tab==='uic')ucPanel();if(D)requestAnimationFrame(()=>draw())};
+function skinUI(){const h=$('#uic');if(!h)return;let w=$('#skins');if(!w){h.insertAdjacentHTML('afterbegin','<h3 class="lh">화면 테마</h3><div id="skins" role="radiogroup" aria-label="화면 테마"></div>');w=$('#skins');
+  w.onclick=e=>{const b=e.target.closest('button');if(b)setSkin(b.dataset.skin,true)}}
+ const cur=root.dataset.skin||'proof';w.innerHTML=SKINS.map(([k,l])=>`<button type="button" role="radio" data-skin="${k}" aria-checked="${k===cur}">${l}</button>`).join('')}
 const rest={...UIP};delete rest['자두 (기본)'];
-function names(on){for(const k in UIP)delete UIP[k];Object.assign(UIP,on?{'교정지 (기본)':{light:{},dark:{}},'자두':OLD}:{'자두 (기본)':{light:{},dark:{}}},rest)}
+function names(on){for(const k in UIP)delete UIP[k];const sk=(SKINS.find(x=>x[0]===(root.dataset.skin||'proof'))||SKINS[0])[1];Object.assign(UIP,on?{[sk+' (기본)']:{light:{},dark:{}},'자두':OLD}:{'자두 (기본)':{light:{},dark:{}}},rest)}
 
 /* 책배 막대 */
 const edge=el('div');edge.id='edge';const chs=el('div','',edge);chs.id='chs';chs.setAttribute('role','group');chs.setAttribute('aria-label','장으로 이동');
@@ -46,7 +56,7 @@ function ruler(e,mm,z){const px=z*MM,step=[10,20,50,100].find(s=>s*px>=38)||100;
  let h='';for(let i=0;i<=mm+.01;i+=step)h+=`<b style="${e===rx?'left':'top'}:${i*px}px">${i}</b>`;e.innerHTML=h}
 
 function after(){
- if(!root.dataset.renew||!D)return;const cv=isCov();edge.hidden=cv;sl.hidden=sr.hidden=cv;
+ if(!root.dataset.renew||!D)return;if((ui.skin||'proof')!==(root.dataset.skin||'proof')){setSkin(ui.skin);return}const cv=isCov();edge.hidden=cv;sl.hidden=sr.hidden=cv;
  if(cv){const g=geo(CV()),v=ui.cv&&g.p[ui.cv]?g.p[ui.cv]:{w:g.tw};ruler(rx,v.w,G.cz);ruler(ry,g.h,G.cz);return}
  /* 장 표시: 장마다 하나 */
  function mk0(){const mk=blk._m||=[];while(mk.length<st.length)mk.push(el('i','',blk));while(mk.length>st.length)mk.pop().remove()}
@@ -122,5 +132,5 @@ window.setRenew=on=>{on?root.dataset.renew='1':delete root.dataset.renew;$('#ren
  Object.assign(UID.light,(on?NEW:OLD).light);Object.assign(UID.dark,(on?NEW:OLD).dark);names(on);
  if(on){if(!edge.isConnected)rng.before(edge);blk.append(rng);sz.append(sl,sr,rx,ry)}else if(edge.isConnected){edge.before(rng);edge.remove();for(const e of[sl,sr,rx,ry])e.remove()}
  ucApply();if(D){presets();if(ui.tab==='uic')ucPanel();requestAnimationFrame(()=>draw())}};
-setRenew(true);
+setRenew(true);skinUI();
 }

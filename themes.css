@@ -1,0 +1,45 @@
+/* 화면 테마 (renew.css 위에 얹는다). 색은 모두 화면 색 변수(--red, --desk, --pan, --tx, --mut, --ln, --acc)만 써서
+   '화면 색'에서 바꾼 색이 그대로 반영된다. 값은 tokens.css의 Design Tokens만 쓴다. */
+
+/* 화면 색 탭 맨 위의 테마 고르기 */
+#skins{display:flex;gap:var(--sp-4);padding:0 var(--sp-16) var(--sp-12)}
+#skins button{flex:1;min-height:var(--ctl);padding:0 var(--sp-8);border:1px solid var(--ln);border-radius:var(--rn-rad);font-size:var(--text-sm)}
+#skins button[aria-checked=true]{border-color:var(--red);color:var(--red);font-weight:700}
+
+/* ── 활판 공방: 마 천 작업대, 남색 책 천 머리띠, 금박 실, 진홍 가름끈 ── */
+[data-skin=press]{--rn-rad:var(--rad-sm);--rn-accent:var(--acc);--rn-track:1px;--rn-thumb:var(--sp-12)}
+[data-skin=press] #top{background:var(--tx);color:var(--pan);border-bottom:3px solid var(--acc)}
+[data-skin=press] #top :is(button,select,input,h1,span){color:inherit}
+[data-skin=press] #top button.main{background:var(--acc);color:var(--tx)}
+[data-skin=press] #rail{background:color-mix(in srgb,var(--tx) 90%,var(--pan));border-right:0}
+[data-skin=press] #rail button{color:color-mix(in srgb,var(--pan) 70%,transparent)}
+[data-skin=press] #app:not(.noside) #rail [aria-selected=true]{background:color-mix(in srgb,var(--acc) 25%,transparent);color:var(--acc)}
+[data-skin=press] :is(#top h1,#side>.hd,#side summary,#side .lh,#chs button,#tl .rw input){font-family:var(--font-book)}
+[data-skin=press] #desk{background:repeating-linear-gradient(90deg,var(--desk) 0 2px,color-mix(in srgb,var(--desk) 94%,var(--tx)) 2px 4px)}
+[data-skin=press] #side summary{border-bottom:1px solid var(--ln)}
+/* 쪽 이동 막대: 실 한 줄 + 금색 마름모 손잡이 + 진홍 가름끈 */
+[data-skin=press] #blk .fill{background:var(--acc)}
+[data-skin=press] #blk .zr{background:var(--deskink)}
+[data-skin=press] #blk i{background:color-mix(in srgb,var(--red) 55%,var(--desk))}
+[data-skin=press] #blk i.cur{background:var(--red)}
+[data-skin=press] #edge #rng::-webkit-slider-thumb{border-radius:0;rotate:45deg;border:1px solid var(--tx);box-shadow:none}
+[data-skin=press] #edge #rng::-moz-range-thumb{border-radius:0;rotate:45deg;border:1px solid var(--tx);box-shadow:none}
+[data-skin=press].zoom #blk .zr.mid,[data-skin=press] .zoom #blk .zr.mid{background:color-mix(in srgb,var(--acc) 30%,var(--pan));box-shadow:0 0 0 1px var(--acc)}
+
+/* ── 고요한 원고: 선 하나로 나누고, 책 말고는 모두 물러난다 ── */
+[data-skin=quiet]{--rn-ruler:.45;--rn-shadow:.12;--rn-track:2px;--rn-thumb:var(--sp-12);--rn-ribbon:1px}
+[data-skin=quiet] #top{border-bottom:1px solid var(--ln)}
+[data-skin=quiet] #top button.main{background:var(--tx);color:var(--pan)}
+[data-skin=quiet] #desk{background:var(--desk)}
+[data-skin=quiet] .stack{opacity:.5}
+[data-skin=quiet] #app:not(.noside) #rail [aria-selected=true]{background:none;color:var(--tx)}
+[data-skin=quiet] #toast{background:var(--acc);color:var(--pan)}
+[data-skin=quiet] :focus-visible{outline-color:var(--acc)}
+/* 쪽 이동 막대: 2px 선, 작은 먹색 점, 장 시작은 가는 눈금 */
+[data-skin=quiet] #blk .zr{background:var(--ln)}
+[data-skin=quiet] #blk .fill{background:var(--tx)}
+[data-skin=quiet] #blk i{clip-path:none;height:calc(var(--rn-track) + var(--sp-12));top:calc(50% - var(--rn-track)/2 - var(--sp-6));background:var(--mut)}
+[data-skin=quiet] #blk i.cur{background:var(--tx);width:2px} /* ds-ok: 지금 장 눈금 굵기 */
+[data-skin=quiet] #edge #rng::-webkit-slider-thumb{border:0;background:var(--tx);box-shadow:none}
+[data-skin=quiet] #edge #rng::-moz-range-thumb{border:0;background:var(--tx);box-shadow:none}
+[data-skin=quiet] .zoom #blk .zr.mid{background:var(--pan);box-shadow:0 0 0 1px var(--ln)}

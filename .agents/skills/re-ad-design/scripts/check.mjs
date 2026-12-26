@@ -7,7 +7,7 @@ const out=arg('--out')||join(tmpdir(),'re-ad-check');let bad=0;const say=(w,m)=>
 
 /* 1. 토큰 검사: tokens.css를 쓰는 파일만 본다. 책 그림의 기하 값처럼 꼭 필요한 예외는 같은 줄에 ds-ok 주석을 단다 */
 const BP=['599.98px','600px','839.98px','840px','1199.98px','1200px'];
-for(const f of['renew.css','lab.css']){if(!existsSync(join(root,f)))continue;
+for(const f of['renew.css','themes.css','lab.css']){if(!existsSync(join(root,f)))continue;
  readFileSync(join(root,f),'utf8').split('\n').forEach((l,i)=>{if(l.includes('ds-ok'))return;const at=`${f}:${i+1}`,t=l.replace(/\/\*.*?\*\//g,'');
   for(const m of t.matchAll(/(?<![\w-])((?:padding|margin|gap|column-gap|font-size|border-radius)(?:-\w+)*)\s*:([^;}]*)/g))if(/(?<![\w.-])(?!0px)\d*\.?\d+px/.test(m[2]))say(at,`토큰 대신 숫자: ${m[0].trim()}`);
   for(const m of t.matchAll(/#[0-9a-f]{3,8}\b(?=[\s,;)}])/gi))if(!/^#0000$|^#000$|^#0002$|^#0003$/.test(m[0]))say(at,`토큰 대신 색: ${m[0]}`);
