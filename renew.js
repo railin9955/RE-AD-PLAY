@@ -69,7 +69,7 @@ function after(){
  /* 확대한 장 안의 소제목 */
  for(const e of blk.querySelectorAll('i.s'))e.remove();
  if(zm){const c=D.ch[Z];for(const h of M.get(c.id).heads)if(h.l>1)el('i','s',blk).style.left=pos(kOf(c.g+h.c))*100+'%'}
- const key=JSON.stringify([st,N,Math.round(w),D.ch.map((c,i)=>name(i)),dense&&cur,Z,RN.zoomW,RN.zoomOn]);
+ const key=JSON.stringify([st,N,Math.round(w),D.ch.map((c,i)=>name(i)),dense&&Math.max(cur,0),Z,RN.zoomW,RN.zoomOn]);
  if(key!==chs._k){chs._k=key;chs.innerHTML='';chs.classList.toggle('one',dense&&!zm);
   const btn=(i,t,x,wd,extra={})=>{const q=el('button','',chs);q.type='button';if(i!=null){q.dataset.g=D.ch[i].g;q.dataset.i=i}Object.assign(q.dataset,extra);q.title=t;el('span','',q).textContent=t;q.style.left=x;if(wd)q.style.width=wd;return q};
   if(zm){const m=sg.find(g=>g[2]===st[Z]);
@@ -77,7 +77,7 @@ function after(){
    const q=btn(Z,name(Z),m[0]*100+'%',`calc(${(m[1]-m[0])*100}% - var(--ctl))`);q.setAttribute('aria-label',name(Z)+' 장 처음으로');
    const o=btn(null,'',`calc(${m[1]*100}% - var(--ctl))`,'var(--ctl)',{z:'out'});o.classList.add('out');o.innerHTML=icon('x');o.title='확대 끄기';o.setAttribute('aria-label','장 확대 끄기');
    if(Z<st.length-1){const q=btn(null,name(Z+1)+' ›',m[1]*100+'%',(1-m[1])*100+'%',{z:Z+1});q.classList.add('side','r');q.setAttribute('aria-label',name(Z+1)+' 장 확대')}}
-  else st.forEach((k,i)=>{if(dense&&i!==cur)return;const q=btn(i,name(i),k/N*100+'%',dense?'':(end(i)-k)/N*100+'%');q.setAttribute('aria-label',name(i)+(dense&&RN.zoomOn?' 장 확대해서 보기':' 장으로 이동'));
+  else st.forEach((k,i)=>{if(dense&&i!==Math.max(cur,0))return;const q=btn(i,name(i),k/N*100+'%',dense?'':(end(i)-k)/N*100+'%');q.setAttribute('aria-label',name(i)+(dense&&RN.zoomOn?' 장 확대해서 보기':' 장으로 이동'));
    if(dense)q.style.left=Math.max(0,Math.min(k/N*w,w-q.offsetWidth))+'px'})}
  for(const b of chs.children){const on=b.dataset.i!=null&&+b.dataset.i===cur&&!b.dataset.z;b.classList.toggle('cur',on);on?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current')}}
 

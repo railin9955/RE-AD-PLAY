@@ -22,6 +22,7 @@ lab.innerHTML=`<header><span>시안 조정</span><button id="lab-x" aria-label="
 <div class="cmp" role="group" aria-label="전후 비교"><button id="lab-a">기존 화면</button><button id="lab-b">새 시안</button></div>
 <div class="prow"><select id="lab-p" aria-label="시안 프리셋"></select><button id="lab-d" class="line">삭제</button></div>
 <div class="prow"><input id="lab-n" type="text" placeholder="지금 값을 프리셋으로 저장" aria-label="새 프리셋 이름"><button id="lab-s" class="line">저장</button></div>
+<div class="prow"><button id="lab-long" class="line" style="grid-column:1/3">400쪽짜리 시험용 책 열기</button></div>
 <div id="lab-c"></div></div>`;
 document.body.append(lab);
 const btn=document.createElement('button');btn.id='b-lab';btn.title='시안 조정';btn.setAttribute('aria-expanded','false');btn.innerHTML=icon('sliders-horizontal')+'<span class="t">시안 조정</span>';$('#b-pdf').before(btn);
@@ -38,6 +39,10 @@ $('#lab-p').onchange=e=>{const n=e.target.value;if(n)set(PRES[n]||st.p[n])};
 $('#lab-s').onclick=()=>{const n=$('#lab-n').value.trim();if(!n)return toast('프리셋 이름을 먼저 적어 주세요');if(PRES[n])return toast('기본 프리셋과 다른 이름을 써 주세요');st.p[n]={...st.v};$('#lab-n').value='';store();ui0();toast(`'${n}' 프리셋을 저장했어요`)};
 $('#lab-d').onclick=()=>{delete st.p[$('#lab-p').value];store();ui0()};
 const mode=v=>{on=v;setRenew(v);$('#lab-a').setAttribute('aria-pressed',!v);$('#lab-b').setAttribute('aria-pressed',v);lab.classList.toggle('off',!v);$$('#lab .prow,#lab details').forEach(e=>e.inert=!v);apply()};
+/* 긴 책에서 쪽 이동 막대를 시험하는 책: 예시 책의 글을 장 길이가 들쭉날쭉하게 반복해서 만든다. 지금 책은 그대로 남는다 */
+$('#lab-long').onclick=async()=>{const d=await sample(),body=d.ch.map(c=>c.html.replace(/<h1[^>]*>.*?<\/h1>/g,'').replace(/<figure.*?<\/figure>/g,'')).join(''),T=['섬으로 가는 배','꺼지지 않는 불','돌아가는 배'];
+ d.ch=[1,9,2,14,3,1,8,20,2,5,11,1].map((n,i)=>({id:uid(),html:`<h1>${i+1}장 ${T[i%3]}</h1>`+body.repeat(n)}));
+ d.id=uid();d.title='시험용 긴 책';d.spv=1;await save();load(d);goto(D.ch[0].g);save();toast(`'시험용 긴 책'을 열었어요. ${pages.length}쪽이에요. 원래 책은 로그 불러오기의 저장된 책에 있어요`)};
 $('#lab-a').onclick=()=>mode(false);$('#lab-b').onclick=()=>mode(true);
 const show=v=>{lab.hidden=!v;btn.setAttribute('aria-expanded',v);if(v)full();else btn.focus()};
 btn.onclick=()=>show(lab.hidden);$('#lab-x').onclick=()=>show(false);
