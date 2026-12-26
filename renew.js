@@ -19,8 +19,11 @@ const end=i=>i+1<st.length?st[i+1]:N;
 /* 막대 위치 p(0~1)와 쪽 위치 k(0~N, 연속값)를 잇는 구간들 [p0,p1,k0,k1]. 앞이나 뒤에 쪽이 없으면 그 몫은 가운데가 가져간다 */
 /* 확대한 모습(full)과 같은 장을 확대하기 전 모습(lin)을 늘 세 구간으로 둔다. 두 모습 사이를 옮겨 가며 움직인다 */
 function lin(z){if(z==null||!st[z]&&st[z]!==0)return[[0,1,0,N],[1,1,N,N],[1,1,N,N]];const a=st[z],b=end(z);return[[0,a/N,0,a],[a/N,b/N,a,b],[b/N,1,b,N]]}
-function full(z){if(z==null)return lin(null);const a=st[z],b=end(z),side=(1-RN.zoomW)/2,lw=a>0?side:0,rw=b<N?side:0;return[[0,lw,0,a],[lw,1-rw,a,b],[1-rw,1,b,N]]}
+/* 고른 장은 늘 막대 한가운데에, 막대의 RN.zoomW(기본 절반) 이상을 차지한다. 원래 그보다 길면 원래 비율 그대로.
+   첫 장이면 왼쪽, 마지막 장이면 오른쪽 몫이 비어서 책의 처음이나 끝을 뜻한다 */
+function full(z){if(z==null)return lin(null);const a=st[z],b=end(z),mid=Math.min(1,Math.max(RN.zoomW,(b-a)/N)),side=(1-mid)/2;return[[0,side,0,a],[side,1-side,a,b],[1-side,1,b,N]]}
 const segs=()=>full(Z).filter(x=>x[1]>x[0]);
+/* 막대에서 쪽이 없는 곳(첫 장 앞, 마지막 장 뒤)을 누르면 가장 가까운 쪽으로 */
 const pos=k=>{for(const[p0,p1,k0,k1]of segs())if(k<=k1)return p0+(p1-p0)*(k1>k0?(k-k0)/(k1-k0):0);return 1};
 const inv=p=>{for(const[p0,p1,k0,k1]of segs())if(p<=p1)return Math.min(N-1,Math.max(0,Math.floor(k0+(k1-k0)*(p1>p0?(p-p0)/(p1-p0):0))));return N-1};
 const zoom=i=>{Z=i;chs._k='';draw()};
@@ -66,7 +69,7 @@ function after(){
  /* 책장 줄무늬: 구간마다 따로 그린다 */
  const sg=segs(),r=blk._r||=[];
  while(r.length<3)r.push(el('b','zr',blk));
- const put=G3=>r.forEach((e,j)=>{const g=G3[j],pw=(g[1]-g[0])*w,n=g[3]-g[2];e.style.left=g[0]*100+'%';e.style.width=(g[1]-g[0])*100+'%';e.style.setProperty('--cell',Math.max(3,n?pw/n:3)+'px');e.classList.toggle('mid',j===1&&zm)});
+ const put=G3=>r.forEach((e,j)=>{const g=G3[j],pw=(g[1]-g[0])*w,n=g[3]-g[2];e.style.left=g[0]*100+'%';e.style.width=(g[1]-g[0])*100+'%';e.style.setProperty('--cell',Math.max(3,n?pw/n:3)+'px');e.classList.toggle('mid',j===1&&zm);e.classList.toggle('empty',zm&&n===0&&g[1]>g[0])});
  if(blk._lz>=st.length)blk._lz=null;
  /* 확대를 켤 때: 먼저 확대 전 모습으로 맞춘 뒤(움직임 없이) 확대한 모습으로 옮긴다 */
  if(zm&&blk._z==null){blk.classList.add('snap');put(lin(Z));mk0();blk.offsetWidth;blk.classList.remove('snap')}

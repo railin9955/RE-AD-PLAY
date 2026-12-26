@@ -107,6 +107,8 @@ button.main{border-radius:var(--rn-rad)}
  transition:left var(--dur-zoom) var(--ease-zoom),width var(--dur-zoom) var(--ease-zoom),--cell var(--dur-zoom) var(--ease-zoom),background-color var(--dur-zoom),box-shadow var(--dur-zoom)}
 #blk i{position:absolute;pointer-events:none;top:0;bottom:0;width:1.5px;background:var(--c-paper-mark);transition:left var(--dur-zoom) var(--ease-zoom)}
 #blk.snap .zr,#blk.snap i{transition:none}
+/* 책의 처음 앞, 끝 뒤: 쪽이 없는 자리 */
+.zoom #blk .zr.empty{background:var(--desk);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--deskink) 25%,transparent)}
 #blk{transition:background-color var(--dur-zoom)}
 @starting-style{#chs button{opacity:0}}#chs button{transition:opacity var(--dur-zoom),background var(--rn-ms)}
 /* 장 확대: 줄인 양옆은 어둡게, 확대한 장은 밝게 */
