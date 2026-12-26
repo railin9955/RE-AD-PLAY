@@ -8,12 +8,12 @@ const G0=[
 ['쪽 이동 막대',[['edge','막대 높이',10,56,1,'px'],['ribbon','가름끈 너비',4,24,1,'px'],['chs','장 이름 보기','b']]],
 ['글자와 밀도',[['fs','화면 글자',13,17,.5,'px'],['toc','차례 글자',13,20,.5,'px'],['ctl','버튼 높이',28,44,1,'px'],['side','패널 너비',280,400,2,'px'],['rad','모서리',0,14,1,'px']]],
 ['움직임',[['ms','전환 시간',0,400,10,'ms']]]];
-const BASE={rulerOn:true,ruler:.9,guide:false,blue:'#2f7fa8',shadow:.28,stack:9,gutter:.13,edge:30,ribbon:12,chs:true,fs:14,toc:15,ctl:34,side:314,rad:4,ms:140};
-const PRES={'교정지 (기본)':{},'촘촘하게':{fs:13,toc:14,ctl:30,side:290,rad:2,edge:20,ribbon:8},'큼직하게':{fs:16,toc:18,ctl:42,side:370,rad:8,edge:40,ribbon:16},'책만 또렷하게':{rulerOn:false,chs:false,edge:12,ribbon:8,stack:12,shadow:.42}};
+const BASE={rulerOn:true,ruler:.9,guide:false,blue:'#2f7fa8',shadow:.28,stack:8,gutter:.13,edge:32,ribbon:12,chs:true,fs:14,toc:16,ctl:32,side:314,rad:4,ms:140};
+const PRES={'교정지 (기본)':{},'촘촘하게':{fs:13,toc:14,ctl:28,side:288,rad:2,edge:20,ribbon:8},'큼직하게':{fs:16,toc:18,ctl:44,side:368,rad:8,edge:40,ribbon:16},'책만 또렷하게':{rulerOn:false,chs:false,edge:12,ribbon:8,stack:12,shadow:.42}};
 let st={v:{...BASE},p:{}};try{const s=JSON.parse(localStorage.getItem(KEY));if(s)st={v:{...BASE,...s.v},p:s.p||{}}}catch{}
 let on=true;const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
 const UNIT={shadow:'',ruler:'',gutter:'',ms:'ms'};
-function apply(){const v=st.v,s=root.style;for(const k of['ruler','shadow','stack','gutter','edge','ribbon','fs','toc','ctl','side','rad','ms'])s.setProperty('--rn-'+k,v[k]+(UNIT[k]??'px'));
+function apply(){const v=st.v,s=root.style;for(const k of['ruler','shadow','stack','gutter','edge','ribbon','fs','toc','ctl','side','rad','ms'])s.setProperty('--rn-'+k,v[k]+(UNIT[k]??'px'));s.setProperty('--shade',v.shadow);
  if(!v.rulerOn)s.setProperty('--rn-ruler',0);v.blue===BASE.blue?s.removeProperty('--rn-blue'):s.setProperty('--rn-blue',v.blue);
  const c=$('#chs');if(c)c.hidden=!v.chs;
  if(v.guide&&on){root.dataset.guide=root.dataset.guideOn='1'}else{delete root.dataset.guideOn;delete root.dataset.guide}}

@@ -323,7 +323,7 @@ on('one',()=>{ui.one=!ui.one;draw();saveSoon()});$('#zoom').onchange=e=>{ui.zoom
 const isDark=()=>getComputedStyle(document.documentElement).colorScheme==='dark'||(getComputedStyle(document.documentElement).colorScheme!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches);
 const theme=()=>{if(ui.theme)document.documentElement.dataset.ui=ui.theme;$('#b-ui use').setAttribute('href',isDark()?'#i-sun':'#i-moon');ucApply()};
 on('ui',()=>{ui.theme=isDark()?'light':'dark';theme();saveSoon()});
-const small=()=>innerWidth<=900,lbl=()=>{const o=!$('#app').classList.contains('noside'),b=$('#b-side');b.dataset.tip=o?'사이드바 접기':'사이드바 펼치기';b.setAttribute('aria-label',b.dataset.tip);b.setAttribute('aria-expanded',o)},side=v=>{$('#app').classList.toggle('noside',!v);lbl();hideTip();draw()};on('side',()=>side($('#app').classList.contains('noside')));
+const small=()=>innerWidth<840,lbl=()=>{const o=!$('#app').classList.contains('noside'),b=$('#b-side');b.dataset.tip=o?'사이드바 접기':'사이드바 펼치기';b.setAttribute('aria-label',b.dataset.tip);b.setAttribute('aria-expanded',o)},side=v=>{$('#app').classList.toggle('noside',!v);lbl();hideTip();draw()};on('side',()=>side($('#app').classList.contains('noside')));
 function tab(t){ui.tab=t;for(const k of['toc','pan','cov','uic']){const o=k===t;$('#'+k).hidden=!o;const b=$('#t-'+k);b.setAttribute('aria-selected',o);b.tabIndex=o?0:-1}$('#sh').textContent={toc:'차례',pan:'조판 패널',cov:'표지',uic:'화면 색'}[t];if(t==='uic')ucPanel();$('#b-add').hidden=t!=='toc';hidePops();if(D){if(t==='cov')covPanel();draw()}}
 for(const k of['toc','pan','cov','uic'])$('#t-'+k).onclick=()=>{const o=!$('#app').classList.contains('noside');if(o&&ui.tab===k)side(false);else{if(ui.tab!==k)tab(k);if(!o)side(true)}saveSoon()};
 /* 아이콘 막대의 이름표 */
@@ -334,7 +334,7 @@ $('#tabs').addEventListener('keydown',e=>{if(!/^Arrow(Up|Down)$/.test(e.key))ret
 addEventListener('keydown',e=>{const m=e.ctrlKey||e.metaKey,k=e.key.toLowerCase(),inF=e.target.matches?.('input[type=text],input[type=number]');if(e.key==='Escape')hidePops();if($('dialog[open]'))return;
  if(m&&k==='z'&&!inF){e.preventDefault();go(e.shiftKey?1:-1)}else if(m&&k==='y'&&!inF){e.preventDefault();go(1)}else if(m&&k==='s'){e.preventDefault();save()}else if(m&&flowOf(e.target)&&'biu'.includes(k)&&k.length===1){e.preventDefault();cmd({b:'bold',i:'italic',u:'underline'}[k])}
  else if(e.key==='PageDown'){e.preventDefault();step(1)}else if(e.key==='PageUp'){e.preventDefault();step(-1)}else if(!inF&&!flowOf(e.target)&&!e.target.matches?.('input,select')){if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)}});
-matchMedia('(max-width:900px)').addEventListener('change',e=>side(!e.matches));
+matchMedia('(max-width:839.98px)').addEventListener('change',e=>side(!e.matches));
 const ro=new ResizeObserver(()=>{if(pages.length)draw()});ro.observe($('#vp'));
 
 function load(d){d.pgc||={};if(d.id==='sample'&&!d.spv){d.spv=1;if(!Object.values(d.sp).some(s=>s.a))personAsset().then(a=>{if(D!==d)return;D.assets.aperson=a;for(const k in D.sp)D.sp[k].a='aperson';D.S.avs=true;vars();paginate();draw();panel();saveSoon()}).catch(()=>{})}d.hf={...HF0,...d.hf};for(const k in urls){URL.revokeObjectURL(urls[k]);delete urls[k]}D=d;D.S=mk(D.S);D.base=mk(D.base);cmp=false;lastR=null;ui.k=0;flows.forEach(f=>f.remove());flows.clear();pages=[];H=[];hi=-1;panel();vars();M.clear();paginate();coverInit();if(isCov())covPanel();draw();toc();push()}

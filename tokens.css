@@ -1,0 +1,25 @@
+/* Design Tokens. 값의 근거와 쓰는 법은 DESIGN.md에 있다. 화면(UI)용이며 책 내지와 표지, PDF에는 쓰지 않는다. */
+:root{
+ /* 간격: 4px 기준. 2와 6은 아이콘과 글자를 맞출 때만 */
+ --sp-2:2px;--sp-4:4px;--sp-6:6px;--sp-8:8px;--sp-12:12px;--sp-16:16px;--sp-20:20px;--sp-24:24px;--sp-32:32px;--sp-40:40px;--sp-48:48px;
+ /* 서체와 크기 */
+ --font-ui:"IBM Plex Sans KR",GD,sans-serif;--font-book:GB,"Gowun Batang",serif;
+ --text-ruler:11px;--text-sm:13px;--text-md:14px;--text-lg:16px;--text-xl:20px;--text-2xl:24px;
+ --lead-tight:1.2;--lead-body:1.45;
+ /* 모서리 */
+ --rad-sm:2px;--rad-md:4px;--rad-lg:8px;
+ /* 컴포넌트 크기 */
+ --ctl:32px;--ctl-touch:44px;--bar:48px;--rail:52px;--panel:314px;--icon:18px;
+ /* 그림자 */
+ --shade:.28;
+ --shadow-page:0 1px 1px rgb(0 0 0/calc(var(--shade)*.6)),0 10px 24px -6px rgb(0 0 0/var(--shade));
+ --shadow-float:0 12px 32px rgb(0 0 0/.25);
+ --shadow-sheet:0 -8px 24px rgb(0 0 0/.18);
+ /* 움직임 */
+ --dur:140ms;
+ /* 색: 사용자가 '화면 색'에서 바꿀 수 있어 renew.js가 이 값을 읽어 --red, --desk 등으로 넣는다 */
+ --c-red-light:#c4301a;--c-desk-light:#bcc4c6;--c-pan-light:#ffffff;--c-tx-light:#1b2224;--c-mut-light:#566266;--c-ln-light:#d5dbdc;
+ --c-red-dark:#ff7d62;--c-desk-dark:#15191b;--c-pan-dark:#22282a;--c-tx-dark:#e8edee;--c-mut-dark:#a3afb3;--c-ln-dark:#3a4346;
+ --c-guide:light-dark(#2f7fa8,#7cc0e4);--c-scrim:rgb(20 26 28/.5);
+ /* 종이와 책장: 화면 모드와 상관없이 같은 색 */
+ --c-paper:#f4f4f1;--c-paper-edge:#a5abac;--c-paper-mark:#4a5356;--c-paper-line:#5d666a}
