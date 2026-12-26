@@ -176,7 +176,6 @@ dialog::backdrop{background:var(--c-scrim)}
  #edge{order:-1;flex:1 0 100%;margin-bottom:var(--sp-6)}
  #cvs{flex:1 1 auto;justify-content:center}
 }
-@media(max-width:599.98px){#b-lab{position:fixed;right:var(--sp-8);top:120px;z-index:9;background:var(--pan);box-shadow:var(--shadow-page)}}
 @media(pointer:coarse){
  button{min-height:max(var(--rn-ctl),var(--ctl-touch))}
  #top>:is(button,#ttl),:is(#bar,#cbar)>:is(button,select,input),#nav>:is(button,select),#pgo>#pgn,#rail button{min-width:var(--ctl-touch);height:auto;min-height:var(--ctl-touch)}
