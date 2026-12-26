@@ -4,7 +4,7 @@
 :root{
  --rn-blue:var(--c-guide);
  --rn-ruler:.9;--rn-shadow:var(--shade);--rn-gutter:.13;--rn-stack:8px;
- --rn-edge:32px;--rn-ribbon:12px;
+ --rn-edge:var(--sp-16);--rn-ribbon:12px;
  --rn-fs:var(--text-md);--rn-ctl:var(--ctl);--rn-rad:var(--rad-md);--rn-side:var(--panel);--rn-toc:var(--text-lg);--rn-ms:var(--dur)}
 
 /* ── 틀 ── */
