@@ -165,7 +165,8 @@ dialog::backdrop{background:var(--c-scrim)}
  #chs button{min-height:0;height:26px}
  #bar select,#bar input,#nav #pgn,#nav #zoom{height:var(--ctl-touch)}
 }
-@media(prefers-reduced-motion:reduce){#side{animation:none}button,.pp::before,#blk,#blk .zr,#blk i,#chs button{transition:none}}
+/* 움직임 줄이기 설정에서도 장 확대(#blk)는 움직인다: 누른 사람이 시작하는 짧은 움직임이고, 장이 어디로 펼쳐졌는지 보여 준다 (린의 결정 12-26) */
+@media(prefers-reduced-motion:reduce){#side{animation:none}button,.pp::before,#chs button{transition:none}}
 /* 책 보는 자리가 좁으면(휴대폰, 패널을 연 태블릿) 쪽 이동 막대를 한 줄로 */
 @container desk (max-width:599.98px){
  #nav{padding:0 var(--sp-8) var(--sp-8);gap:var(--sp-4);flex-wrap:wrap;justify-content:center;align-items:center}
