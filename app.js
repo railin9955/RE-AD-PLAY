@@ -224,6 +224,17 @@ fontUI();$('#fontf').onchange=e=>{const f=e.target.files[0];e.target.value='';fo
 $('#ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.fup!=null){upSel=null;$('#d-font').showModal()}if(b.dataset.fdel){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='정말 지우기';b.classList.add('on');return}dropFont(b.dataset.fdel)}});
 $('#f-font').onchange=e=>{const v=e.target.value;styled(s=>s.fontFamily=v?v+',GB,JP':'')};
 $('#f-size').onchange=e=>{const v=parseFloat(e.target.value);styled(s=>s.fontSize=v>0?Math.min(72,Math.max(4,v))+'pt':'');fsShow()};
+/* 손가락 화면: 브라우저가 그리는 datalist 목록은 키보드 위로 길게 넘쳐서, 스크롤되는 작은 크기 목록을 따로 띄운다 */
+if(matchMedia('(pointer:coarse)').matches){const i=$('#f-size'),dl=$('#f-sizes');i.removeAttribute('list');
+ const b=document.createElement('button');b.id='b-fsz';b.type='button';b.title='글 크기 목록';b.setAttribute('aria-label','글 크기 목록');b.setAttribute('aria-expanded','false');b.innerHTML=icon('chevron-down');i.after(b);
+ const p=document.createElement('div');p.id='fszpop';p.hidden=true;p.setAttribute('role','listbox');p.setAttribute('aria-label','글 크기 (pt)');
+ p.innerHTML=[...dl.options].map(o=>`<button type="button" role="option" data-v="${o.value}">${o.value}</button>`).join('')+'<button type="button" role="option" data-v="" class="w">본문 크기</button>';document.body.append(p);
+ const close=()=>{p.hidden=true;b.setAttribute('aria-expanded','false')};
+ for(const e of[b,p])e.addEventListener('pointerdown',x=>x.preventDefault());
+ b.onclick=()=>{if(!p.hidden)return close();p.hidden=false;b.setAttribute('aria-expanded','true');const r=i.getBoundingClientRect();
+  p.style.top=r.bottom+4+'px';p.style.left=Math.max(8,Math.min(innerWidth-p.offsetWidth-8,r.left))+'px';p.style.maxHeight=Math.max(120,innerHeight-r.bottom-16)+'px'};
+ p.onclick=e=>{const o=e.target.closest('[data-v]');if(!o)return;i.value=o.dataset.v;i.dispatchEvent(new Event('change'));close()};
+ document.addEventListener('pointerdown',e=>{if(!p.hidden&&!p.contains(e.target)&&!b.contains(e.target))close()});addEventListener('resize',close)}
 /* 선택한 글의 지금 크기를 pt로 보여 줌 */
 const fsShow=()=>{const i=$('#f-size');if(!i||document.activeElement===i||!lastR)return;let n=lastR.startContainer;if(n.nodeType===1)n=n.childNodes[lastR.startOffset]||n;const e=n.nodeType===1?n:n.parentElement;i.value=e?Math.round(parseFloat(getComputedStyle(e).fontSize)*7.5)/10:''};
 const on=(i,f)=>$('#b-'+i).onclick=f;$('#bar').addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});$$('.pop').forEach(p=>p.addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()}));
