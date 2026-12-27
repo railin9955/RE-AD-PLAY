@@ -174,7 +174,7 @@ function art(d,W,H,tr){const s=DVS[d.st];if(!s||d.st==='ch')return'';const c1=ok
  case'co-ring':{const X=tr.x-5,Y=tr.y-3,Rr=tr.x+tr.w+6,B=tr.y+tr.h+3,r=3+th*.6;
   g=`<rect x="${n(X)}" y="${n(Y)}" width="${n(Rr-X)}" height="${n(B-Y)}" fill="none" stroke="${P}" stroke-width="${n(th*.8)}"/><circle cx="${n(r+2)}" cy="${n(r+2)}" r="${n(r)}" fill="none" stroke="${c1}" stroke-width="${th}"/><circle cx="${n(r+2)}" cy="${n(r+2)}" r="${n(r*.35)}" fill="${c1}"/>`
    +`<path d="M${n(r+2+r*.7)} ${n(r+2+r*.7)}L${n(X-8)} ${n(B)}H${n(X)}" fill="none" stroke="${P}" stroke-width="${n(th*.8)}"/>`+L(X,(tr.b||B)+2,W,(tr.b||B)+2,`opacity=".45"`);break}
- case'co-plate':{const X=tr.x-6,Y=tr.y-2,Rr=tr.x+tr.w+8,B=tr.y+tr.h+2,sk=(B-Y)*.35;
+ case'co-plate':{const X=tr.x-8-(tr.h*.35+4),Y=tr.y-2,Rr=tr.x+tr.w+8,B=tr.y+tr.h+2,sk=(B-Y)*.35;
   g=`<path d="M${n(X+sk)} ${n(Y)}H${n(Rr+sk)}L${n(Rr)} ${n(B)}H${n(X)}Z" fill="${PL}"/><rect x="3" y="${n((Y+B)/2-2.5)}" width="5" height="5" fill="${c1}"/>`+L(8,(Y+B)/2,X-2,(Y+B)/2)+L(X,(tr.b||B)+2.5,W,(tr.b||B)+2.5,`opacity=".45"`);break}
  case'co-bracket':{const X=tr.x-7,Y=tr.y-4,Rr=tr.x+tr.w+7,B=tr.y+tr.h+4,k=Math.min(14,(B-Y)*.8);
   g=`<path d="M${n(X+k*1.4)} ${n(Y)}H${n(X)}V${n(B)}H${n(X+k*.7)}M${n(Rr-k)} ${n(B)}H${n(Rr)}V${n(Y+(B-Y)*.45)}" fill="none" stroke="${P}" stroke-width="${n(th*1.4)}"/>`;break}
@@ -231,7 +231,7 @@ function col(){const tc=dd.tc?okHex(dd.tc):'';$d('#dv-col').innerHTML=[['c1','�
  +`<label class="mc"><span>글자색</span><input type="color" data-dc="tc" value="${tc||okHex(tcOf(dd))||'#222222'}" aria-label="글자색"><button data-tca ${tc?'':'aria-pressed="true"'}>자동</button></label>`}
 function ps(){const a=Object.keys(ui.dvp||{});$d('#dv-ps').innerHTML=a.length?a.map(n=>`<li><button data-dp="${esc(n)}" aria-pressed="${ui.dvl===n}">${esc(n)}</button><button data-dpd="${esc(n)}" aria-label="${esc(n)} 지우기" title="지우기">${icon('trash-2')}</button></li>`).join(''):'<li><small>저장한 스타일이 없습니다</small></li>'}
 function pv(){const p=$d('#dv-pv');p.className='bk '+document.getElementById('stage').className.replace(/\bbk\b/,'')+(mode==='roll'?' rdv'+(tcOf(dd)?' rvon':''):'');
- if(mode==='roll'){p.setAttribute('style',dvVars(dd,'rv'));p.innerHTML=`<div class="flow pvf"><p class="n">문을 밀자 오래된 경첩이 비명을 질렀다.</p><p class="r"><b class="nm">한도윤</b>CC&lt;=70 【관찰 및 탐색】 (1D100&lt;=70) <span class="ok">＞ 42 ＞ 성공</span></p><p class="r"><b class="nm">서이안</b>CC&lt;=55 【듣기】 (1D100&lt;=55) <span class="ng">＞ 88 ＞ 실패</span></p></div>`;
+ if(mode==='roll'){p.setAttribute('style',dvVars(dd,'rv'));p.innerHTML=`<div class="flow pvf"><p class="n">문을 밀자 오래된 경첩이 비명을 질렀다.</p><p class="r"><b class="nm">한도윤</b>CC&lt;=70 【관찰 및 탐색】<br>(1D100&lt;=70) <span class="ok">＞ 42 ＞ 성공</span></p><p class="r"><b class="nm">서이안</b>CC&lt;=55 【듣기】<br>(1D100&lt;=55) <span class="ng">＞ 88 ＞ 실패</span></p></div>`;
   const sv=D.rdv;D.rdv=dd;p.querySelectorAll('.r').forEach(paint);D.rdv=sv}
  else{p.removeAttribute('style');const f=document.createElement('div');f.className='flow pvf';f.innerHTML='<p class="n">앞 문단의 마지막 줄입니다.</p>';const e=dvEl(dd);f.append(e);f.insertAdjacentHTML('beforeend','<p class="n">다음 문단이 이어집니다.</p>');p.replaceChildren(f);paint(e)}}
 function palDv(c){const s=[...c].sort((a,b)=>satOf(b)-satOf(a));Object.assign(dd,{c1:s[0],c2:s[1]||s[0],tc:''});}

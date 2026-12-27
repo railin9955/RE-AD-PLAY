@@ -94,7 +94,9 @@ const titleHtml=()=>`<div class="tp"><p class="tt" data-tp="t">${esc(D.title)}</
 const pk=g=>{const p=pages[g];return p?.id?p.id+':'+p.c:'g'+g},pgc=g=>D.pgc?.[pk(g)];
 const tocHtml=E=>`<h1>차례</h1>`+E.map(e=>`<p class="te${e.l>1?' s':''}" data-g="${e.g}"><span>${esc(e.t)}</span><span class="ld"></span><span>${e.n}</span></p>`).join('');
 const entries=()=>{const o=[];D.ch.forEach(c=>M.get(c.id).heads.forEach(h=>{if(!h.off){const g=(c.g||0)+h.c;o.push({...h,g,n:g+A().st})}}));return o};
-function paginate(){for(const c of D.ch)if(M.get(c.id)?.html!==c.html)measure(c.id,c.html);
+/* 판정 줄: 【기능】 바로 뒤에서 줄을 바꾼다 */
+const rollBr=h=>h.replace(/(<p class="r[^"]*">)([\s\S]*?)(<\/p>)/g,(m,a,b,c)=>/】\s*<br>/.test(b)||!b.includes('】')?m:a+b.replace(/】\s*/,'】<br>')+c);
+function paginate(){for(const c of D.ch){const h=rollBr(c.html);if(h!==c.html){c.html=h;const f=flows.get(c.id);if(f)f._h=null}}for(const c of D.ch)if(M.get(c.id)?.html!==c.html)measure(c.id,c.html);
  const s=A();let tn=measure('_c',tocHtml(entries())).n;
  pages=[];const pad=()=>{if(s.sr&&pages.length%2)pages.push({id:null,c:0})},add=(id,n)=>{for(let i=0;i<n;i++)pages.push({id,c:i,sl:M.get(id).solo[i]})};
  measure('_t',titleHtml());add('_t',1);pages.push({id:null,c:0});add('_c',tn);pad();
