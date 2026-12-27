@@ -372,8 +372,13 @@ $('#ctl').addEventListener('input',e=>{if(e.target.id!=='pg-hex')return;const m=
 $('#stage').addEventListener('pointerdown',e=>{if(isCov())return;const r=$('#stage').getBoundingClientRect(),x=(e.clientX-r.left)/G.z,c=cur(),g=narrow()||x<G.W?c[0]:c[1];if(!pages[g])return;const k=pk(g);if(k!==ui.sp){ui.sp=k;$$('#in .pp').forEach(p=>p.classList.toggle('psel',pk(+p.dataset.g)===k));pgUI()}},true);
 /* ── 속표지 글 끌어서 옮기기 ── */
 $('#stage').addEventListener('pointerdown',e=>{const t=e.target.closest('[data-tp]');if(!t||isCov()||e.button)return;e.preventDefault();const k='t'+t.dataset.tp,S=D.S,x0=S[k+'x'],y0=S[k+'y'],sx=e.clientX,sy=e.clientY,Z=G.z,TW=G.tw,TH=G.th,cl=v=>Math.round(Math.max(0,Math.min(100,v))*2)/2;push();
- const mv=ev=>{S[k+'x']=cl(x0+(ev.clientX-sx)/Z/TW*100);S[k+'y']=cl(y0+(ev.clientY-sy)/Z/TH*100);vars();G.z=Z;for(const a of['x','y'])for(const q of['','-n']){const i=$('#s-'+k+a+q);if(i)i.value=S[k+a]}};
- const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);presets();push();saveSoon()};addEventListener('pointermove',mv);addEventListener('pointerup',up)});
+ let moved=false;const mv=ev=>{if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<5)return;moved=true;S[k+'x']=cl(x0+(ev.clientX-sx)/Z/TW*100);S[k+'y']=cl(y0+(ev.clientY-sy)/Z/TH*100);vars();G.z=Z;for(const a of['x','y'])for(const q of['','-n']){const i=$('#s-'+k+a+q);if(i)i.value=S[k+a]}};
+ const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);if(!moved)return tpEdit(t);presets();push();saveSoon()};addEventListener('pointermove',mv);addEventListener('pointerup',up)});
+/* 속표지 글: 끌면 옮기고, 누르기만 하면 그 자리에서 고친다 (Enter로 끝, Esc로 취소) */
+function tpEdit(p){const key={t:'title',s:'sub',a:'author'}[p.dataset.tp];if(!key)return;p.contentEditable='true';p.focus();const r=document.createRange();r.selectNodeContents(p);const sl=getSelection();sl.removeAllRanges();sl.addRange(r);
+ const fin=()=>{p.removeEventListener('blur',fin);p.contentEditable='false';p.onkeydown=null;setTimeout(()=>window.mbState?.(),80);const v=p.textContent.replace(/\s+/g,' ').trim().slice(0,120);
+  if(v!==(D[key]||'')){D[key]=v;$('#ttl').value=D.title;const i=$(`#ctl [data-m="${key}"]`);if(i)i.value=v;changed()}else p.textContent=D[key]||''};
+ p.addEventListener('blur',fin);p.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();p.blur()}else if(e.key==='Escape'){p.textContent=D[key]||'';p.blur()}}}
 
 /* ── 머리글과 꼬리글 내용 ── */
 function hfHtml(){const hf={...HF0,...D.hf};return[['hl','머리글 (왼쪽 쪽)'],['hr','머리글 (오른쪽 쪽)'],['fl','꼬리글 (왼쪽 쪽)'],['fr','꼬리글 (오른쪽 쪽)']].map(([k,l])=>`<div class="ct w"><label for="hf-${k}">${l}</label><input id="hf-${k}" type="text" maxlength="80" data-hf="${k}" value="${esc(hf[k])}"></div>`).join('')+'<p class="hint">{책제목} {장제목} {부제} {지은이} {쪽} 은 자동으로 바뀌어요. 비우면 그 쪽에는 나오지 않아요. 책에서 머리글이나 꼬리글을 두 번 누르면 여기로 와요.</p>'}
