@@ -79,7 +79,7 @@ function vars(){const s=A(),[,w,h]=SIZES[s.size],mo=Math.min(s.mo,s.mi*2);
  let css='.bk{'+Object.entries(v).map(([k,x])=>`--${k}:${x}`).join(';')+'}';
  for(const[k,x]of Object.entries(D.sp)){if(s.nc)css+=`.flow .s-${k} .nm{color:${readable(okHex(x.c),paper)}}`;const a=x.a&&url(x.a);if(a)css+=`.s-${k} .av{background-image:url(${a})}`;else css+=`.flow .s-${k} .av{visibility:hidden}`}
  if(D.rdv&&window.dvVars)css+=`.bk{${dvVars(D.rdv,'rv')}}`;$('#vars').textContent=css;
- const c='bk '+s.dl+(s.rep?' rep':'')+(s.avs?' avs':'')+(s.ava==='mid'?' avm':'')+(s.ra==='c'?' rac':'')+' r'+s.rm;const cx=(s.lnm==='shrink'?' nshr':'')+(D.rdv?' rdv'+(window.dvTc?.(D.rdv)?' rvon':''):'');$('#stage').className=c+cx;$('#meas').className=c+cx;nwFit(s);tpFix()}
+ const c='bk '+s.dl+(s.rep?' rep':'')+(s.avs?' avs':'')+(s.ava==='mid'?' avm':'')+(s.ra==='c'?' rac':'')+' r'+s.rm;const cx=(s.lnm==='shrink'?' nshr':'')+(D.rdv?' rdv'+(window.dvTc?.(D.rdv)?' rvon':'')+(window.dvPl?.(D.rdv)?' rvp':''):'');$('#stage').className=c+cx;$('#meas').className=c+cx;nwFit(s);tpFix()}
 const urls={};const url=id=>{const a=D.assets[id];return a?urls[id]||=URL.createObjectURL(a.b):''};
 const hydrate=el=>{for(const i of $$('img[data-a]',el)){const u=url(i.dataset.a);if(u)i.src=u}};
 

@@ -3,7 +3,7 @@
    꾸밈은 블록 크기에 맞춰 SVG로 그리고, 글자는 HTML이라 PDF에서도 벡터 글자로 나간다.
    같은 꾸밈을 로그의 판정 줄(.r)에도 씌울 수 있다(D.rdv). */
 {
-const FAM=[['sm','간단'],['cy','사이버'],['cs','천체'],['ch','특수문자'],['or','동양·한국'],['tb','타이틀바'],['co','콜아웃']];
+const FAM=[['sm','간단'],['cy','사이버'],['gd','황금 회로'],['cs','천체'],['ch','특수문자'],['or','동양·한국'],['tb','타이틀바'],['co','콜아웃']];
 /* 글자 배치: c=가운데 구분선, l=왼쪽 제목, bar=막대 안, co=상자(본문 있음) / tc: ink=본문 색, on=꾸밈 색 위 글자 */
 const DVS={
  'sm-line':{f:'sm',lb:'가는 선',lay:'c'},
@@ -50,14 +50,20 @@ const DVS={
 const FC={sm:{c1:'#1f2226',c2:'#9aa3ad',glow:0,gr:0},cy:{c1:'#1aa7e0',c2:'#ff2bd6',glow:.5,gr:0},cs:{c1:'#b8913a',c2:'#e3c98a',glow:.2,gr:0},ch:{c1:'#3a3f47',c2:'#9aa3ad',glow:0,gr:0},
  or:{c1:'#a12a2a',c2:'#c9a24a',glow:0,gr:0},tb:{c1:'#27344d',c2:'#6b84b0',glow:0,gr:1},co:{c1:'#1f2226',c2:'#9aa3ad',glow:0,gr:0}};
 const SC={'kr-dan':{c1:'#2f6b4f',c2:'#b23a2e'},'or-plaque':{c1:'#2f8f83',c2:'#c9a24a'},'kr-flower':{c1:'#6b4a3a',c2:'#c9a24a'},'or-seal':{c1:'#8a6a3c',c2:'#b23a2e'},'or-cloud':{c1:'#9b2226',c2:'#b23a2e'},'kr-knot':{c1:'#2f6b4f',c2:'#b23a2e'},'co-left':{c1:'#b23a2e',c2:'#f3e7d9'},'co-label':{c1:'#b23a2e',c2:'#f3e7d9'}}; /* 디자인별 처음 색 */
+/* 추가 디자인(dvx.js) */
+Object.assign(DVS,DVX.S);Object.assign(FC,DVX.FC);Object.assign(SC,DVX.SC);
 /* 특수문자 장식(왼쪽, 오른쪽). 글이 없으면 둘을 이어 한 줄로 쓴다 */
 const ORN=[['━━━━━━┓ ✠ ','┏━━━━━━'],['⊱ ──── {⋆','⋆} ──── ⊰'],['══✿══╡°˖✧','✧˖°╞══✿══'],['。☆✼★━━━━','━━━━★✼☆。'],['≿━━━━༺','༻━━━━≾'],['━─━─「','」─━─━'],
  ['◆:*:◇:*:','*:◇:*:◆'],['▬▬ι═════','═════ι▬▬'],['⋆｡˚ ☁︎ ˚｡⋆','⋆｡˚☽˚｡⋆'],['✦⋅.˳˳.⋅ॱ˙˙ॱ','ॱ˙˙ॱ⋅.˳˳.⋅✦'],['︵‿︵‿︵','︵‿︵‿︵'],['꒷꒦︶︶︶','︶︶︶꒷꒦'],['*꧁༺','༻꧂*'],['▰▱▰▱▰','▰▱▰▱▰'],['⫘⫘⫘⫘','⫘⫘⫘⫘'],['- - ┈┈∘┈˃̶','˂̶┈∘┈┈ - -']];
-const D0=()=>({st:'sm-line',t:'',s:'',b:'',n:'01',al:'c',...FC.sm,tc:'',th:1,fs:10,w:100,mt:4,mb:4,py:2,ol:ORN[0][0],or:ORN[0][1]});
-const STY=['st','al','c1','c2','tc','glow','gr','th','fs','w','mt','mb','py','ol','or'];
+const D0=()=>({st:'sm-line',t:'',s:'',b:'',n:'01',al:'c',mp:'t',...FC.sm,tc:'',th:1,fs:10,w:100,mt:4,mb:4,py:2,ol:ORN[0][0],or:ORN[0][1]});
+const STY=['st','al','mp','c1','c2','tc','glow','gr','th','fs','w','mt','mb','py','ol','or'];
 const dStyle=d=>Object.fromEntries(STY.map(k=>[k,d[k]]));
 const SL=[['크기',[['fs','글자 크기',6,24,.5,'pt'],['w','너비',30,100,1,'%'],['py','위아래 안쪽',0,8,.25,'mm'],['mt','위 간격',0,16,.5,'mm'],['mb','아래 간격',0,16,.5,'mm']]],
  ['효과',[['th','선 굵기',.5,4,.25,'px'],['glow','빛번짐',0,1,.05,'']]]];
+const alOf=k=>DVS[k].al||(['c','m'].includes(DVS[k].lay)?'c':'l');
+/* 그림이나 틀이 차지하는 안쪽 여백 */
+const padOf=(d,w)=>{const s=DVS[d.st]||{};if(s.lay==='m'){const v=`calc(${+(s.h/5.6*w/100).toFixed(2)}% + 5px)`,m=d.mp||'t';return[m!=='b'?v:0,0,m!=='t'?v:0,0]}return s.pad?s.pad.map(x=>x+'mm'):null};
+window.dvPl=d=>!!(d&&DVS[d.st]?.pad);
 const tcOf=window.dvTc=d=>d.tc?okHex(d.tc):DVS[d.st]?.tc==='on'?onC(okHex(d.c1)):'';
 
 /* ── 블록 만들기 ── */
@@ -66,10 +72,11 @@ function dvEl(d){const e=document.createElement('div'),s=DVS[d.st]||DVS['sm-line
  const t=d.t?`<span class="d1">${esc(d.t)}</span>`:'',sub=d.s?`<span class="d2">${esc(d.s)}</span>`:'';
  if(d.st==='ch'){const o=(x,c)=>x?`<span class="dvo dvo-${c}">${esc(x)}</span>`:'';e.innerHTML=`<div class="dvt">${t||sub?`<span class="dvr">${o(d.ol,'l')}${t}${o(d.or,'r')}</span>${sub}`:`<span class="dvr">${o(d.ol+d.or,'l')}</span>`}</div>`}
  else if(s.lay==='num'){const nn=String(d.n||'');e.innerHTML=`${nn?`<span class="dn"><span class="dn0">${esc(nn.slice(0,-1))}</span>${esc(nn.slice(-1))}</span>`:''}<div class="dvt">${t}${sub}</div>`}
+ else if(s.nb){e.innerHTML=(d.n?`<span class="dn dn-${s.nb}${s.on?' dn-on':''}">${esc(d.n)}</span>`:'')+`<div class="dvt">${t}${sub}</div>`}
  else if(d.st==='tb-chev'){e.innerHTML=`<div class="dvt"><span class="dvr">${t}${d.n?`<span class="dn">${t?'<i>/</i>':''}${esc(d.n)}</span>`:''}</span>${sub}</div>`}
  else e.innerHTML=`<div class="dvt">${t}${sub}</div>`+(s.lay==='co'&&d.b?`<div class="dvb">${esc(d.b).replace(/\n/g,'<br>')}</div>`:'');
  return e}
-const dvVars=window.dvVars=(d,p='dv')=>{const tc=tcOf(d);return`--${p}c1:${okHex(d.c1)};--${p}c2:${okHex(d.c2)};--${p}fs:${+d.fs}pt;--${p}w:${+d.w}%;--${p}mt:${+d.mt}mm;--${p}mb:${+d.mb}mm;--${p}py:${+d.py}mm;--${p}g:${+d.glow};--${p}gc:${okHex(d.c1)}${tc?`;--${p}tc:${tc}`:''}`};
+const dvVars=window.dvVars=(d,p='dv')=>{const tc=tcOf(d),pd=padOf(d,p==='rv'?100:+d.w);return`--${p}c1:${okHex(d.c1)};--${p}c2:${okHex(d.c2)};--${p}fs:${+d.fs}pt;--${p}w:${+d.w}%;--${p}mt:${+d.mt}mm;--${p}mb:${+d.mb}mm;--${p}py:${+d.py}mm;--${p}g:${+d.glow};--${p}gc:${okHex(d.c1)}${tc?`;--${p}tc:${tc}`:''}${pd?['pt','pr','pb','pl'].map((k,i)=>pd[i]?`;--${p}${k}:${pd[i]}`:'').join(''):''}${p==='dv'?`;--dvon:${onC(okHex(d.c1))}`:''}`};
 
 /* ── 그리기: 블록 크기(W×H)와 글 자리(tr)에 맞춰 SVG를 만든다 ── */
 let uidn=0;
@@ -89,7 +96,8 @@ function art(d,W,H,tr){const s=DVS[d.st];if(!s||d.st==='ch')return'';const c1=ok
  const sun=(x,y,r)=>{let o=`<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="none" stroke="${c1}" stroke-width="${n(Math.max(.6,th*.6))}"/><circle cx="${n(x)}" cy="${n(y)}" r="${n(r*.35)}" fill="${c1}"/>`;for(let i=0;i<16;i++){const a=i/16*6.283,l=r+(i%2?1.6:3.2);o+=`<line x1="${n(x+Math.cos(a)*(r+1))}" y1="${n(y+Math.sin(a)*(r+1))}" x2="${n(x+Math.cos(a)*l)}" y2="${n(y+Math.sin(a)*l)}" stroke="${c1}" stroke-width=".6"/>`}return o};
  const arr=(x,y,dir)=>`<path d="M${n(x)} ${n(y-3)}l${n(4*dir)} 3l${n(-4*dir)} 3M${n(x+3*dir)} ${n(y-3)}l${n(4*dir)} 3l${n(-4*dir)} 3" fill="none" stroke="${c1}" stroke-width=".8"/>`;
  let g='';
- switch(d.st){
+ if(s.dr)g=s.lay==='m'?DVX.motif(s,d,W,H,tr,u,c1,c2,th):DVX.frame(s,d,W,H,tr,u,c1,c2,th,x0,x1);
+ else switch(d.st){
  case'sm-line':g=sides(cy);break;
  case'sm-double':{const o=th+1.5;g=sides(cy-o)+sides(cy+o);break}
  case'sm-dia':{const r=2.5+th;g=L(r*2,cy,x0-r*2.4,cy)+L(x1+r*2.4,cy,W-r*2,cy)+dia(x0-r,cy,r)+dia(x1+r,cy,r)+dia(r*.7,cy,r*.6)+dia(W-r*.7,cy,r*.6);break}
@@ -220,13 +228,16 @@ function textRect(el){const t=el.querySelector(':scope>.dvt');if(t){const r=t.qu
  const rg=document.createRange();rg.selectNodeContents(el);const o=el.getBoundingClientRect(),z=o.width/el.offsetWidth||1;let a=1e9,b=1e9,c=-1e9,e=-1e9;
  for(const nd of el.childNodes){if(nd.classList?.contains('dvg'))continue;rg.selectNode(nd);for(const r of rg.getClientRects()){if(!r.width)continue;a=Math.min(a,r.left);b=Math.min(b,r.top);c=Math.max(c,r.right);e=Math.max(e,r.bottom)}}
  return c<a?{x:0,y:0,w:0,h:0}:{x:(a-o.left)/z,y:(b-o.top)/z,w:(c-a)/z,h:(e-b)/z}}
-const dataOf=el=>{if(el.classList.contains('dvd'))try{return{...D0(),...JSON.parse(el.dataset.d)}}catch{return null}return D.rdv?{...D0(),...D.rdv,t:'',s:''}:null};
+const dataOf=el=>{if(el.classList.contains('dvd'))try{return{...D0(),...JSON.parse(el.dataset.d)}}catch{return null}return D.rdv?{...D0(),...D.rdv,t:'',s:'',roll:1}:null};
+/* 판정 줄에 왼쪽 자리가 있는 틀을 씌우면 줄을 그만큼 밀고, 그림은 밀린 자리부터 그린다 */
+const plOf=el=>{const d=dataOf(el);return d&&DVS[d.st]?.pad?Math.max(0,parseFloat(getComputedStyle(el).marginLeft)||0):0};
+const artL=(d,W,H,tr,l)=>l?`<g transform="translate(${-l} 0)">${art(d,W+l,H,{...tr,x:tr.x+l},1)}</g>`:art(d,W,H,tr);
 /* PDF용: 여백(M)을 둔 온전한 SVG */
-window.dvSvgFor=el=>{const d=dataOf(el);if(!d||d.st==='ch')return null;const W=el.offsetWidth,H=el.offsetHeight;if(!W||!H)return null;const M=16;
+window.dvSvgFor=el=>{const d=dataOf(el);if(!d||d.st==='ch')return null;const W=el.offsetWidth,H=el.offsetHeight;if(!W||!H)return null;const M=16,l=el.classList.contains('dvd')?0:plOf(el);if(l)return{W,H,M:M+l,svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${W+(M+l)*2}" height="${H+(M+l)*2}" viewBox="${-M-l} ${-M-l} ${W+(M+l)*2} ${H+(M+l)*2}">${artL(d,W,H,textRect(el),l)}</svg>`};
  return{W,H,M,svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${W+M*2}" height="${H+M*2}" viewBox="${-M} ${-M} ${W+M*2} ${H+M*2}">${art(d,W,H,textRect(el))}</svg>`}};
 function paint(el){const d=dataOf(el);let s=el.querySelector(':scope>.dvg');if(!d||d.st==='ch'){s?.remove();return}const W=el.offsetWidth,H=el.offsetHeight;if(!W)return;
  if(!s){s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class','dvg');s.setAttribute('aria-hidden','true');el.prepend(s)}
- s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.setAttribute('width',W);s.setAttribute('height',H);s.innerHTML=art(d,W,H,textRect(el))}
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.setAttribute('width',W);s.setAttribute('height',H);s.innerHTML=artL(d,W,H,textRect(el),el.classList.contains('dvd')?0:plOf(el))}
 const ro=new ResizeObserver(es=>{for(const e of es)if(e.target.isConnected)paint(e.target)});
 window.dvHydrate=f=>{for(const e of f.querySelectorAll('.dvd')){e.contentEditable='false';paint(e);ro.observe(e)}
  for(const e of f.querySelectorAll('.r'))if(D.rdv){paint(e);ro.observe(e)}else{e.querySelector(':scope>.dvg')?.remove();ro.unobserve(e)}};
@@ -239,13 +250,17 @@ window.dvOpen=(el,m='blk')=>{mode=m;ed=el||null;
  else{try{dd=el?{...D0(),...JSON.parse(el.dataset.d)}:D0()}catch{dd=D0()}if(!el&&ui.dvl&&ui.dvp?.[ui.dvl])Object.assign(dd,ui.dvp[ui.dvl])}
  if(!el&&m==='blk'&&!dd.t){const f=lastR&&flowOf(lastR.startContainer);dd.t=f?.querySelector('h1')?.textContent.trim()||D.title||''}
  $d('h2').textContent=m==='roll'?'판정 꾸미기':'타이틀바와 구분선';$d('#dv-go').textContent=m==='roll'?'판정에 쓰기':el?'고치기':'넣기';$d('#dv-rm').hidden=m==='roll'?!D.rdv:!el;$d('#dv-rm').textContent=m==='roll'?'판정 꾸밈 끄기':'블록 지우기';
- $d('#dv-txt').hidden=m==='roll';ui_();document.getElementById('d-dv').showModal()};
-function ui_(){const d=dd,f=DVS[d.st]?.f;
+ $d('#dv-txt').hidden=m==='roll';ui_();document.getElementById('d-dv').showModal();seeSt()};
+/* 고른 디자인이 목록 안에 보이게 */
+function seeSt(){const on=$d('#dv-st [aria-pressed=true]'),bx=$d('#dv-st');if(!on||!bx.clientHeight)return;const a=on.getBoundingClientRect(),b=bx.getBoundingClientRect();if(a.top<b.top||a.bottom>b.bottom)bx.scrollTop+=a.top-b.top-8}
+function ui_(){const sc=$d('#dv-st').scrollTop;const d=dd,f=DVS[d.st]?.f;
  $d('#dv-fam').innerHTML=FAM.map(([k,l])=>`<button data-fam="${k}" aria-pressed="${f===k}">${l}</button>`).join('');
- $d('#dv-st').innerHTML=Object.entries(DVS).filter(([,v])=>v.f===f).map(([k,v])=>`<button data-st="${k}" aria-pressed="${d.st===k}">${v.lb}</button>`).join('');
+ $d('#dv-st').innerHTML=Object.entries(DVS).filter(([,v])=>v.f===f).map(([k,v])=>`<button data-st="${k}" aria-pressed="${d.st===k}">${thumb(k)}<span>${v.lb}</span></button>`).join('');
+ $d('#dv-mp').hidden=DVS[d.st]?.lay!=='m';$d('#dv-mp').innerHTML=[['t','그림 위'],['b','그림 아래'],['tb','위아래']].map(([k,l])=>`<button data-mp="${k}" aria-pressed="${(d.mp||'t')===k}">${l}</button>`).join('');
+ $d('#dv-st').scrollTop=sc;seeSt();
  $d('#dv-orn').hidden=d.st!=='ch';$d('#dv-ol').value=d.ol;$d('#dv-or').value=d.or;
  $d('#dv-ornl').innerHTML=ORN.map(([a,b],i)=>`<button data-orn="${i}" title="${esc(a+'글'+b)}">${esc(a.trim().slice(-4))}…${esc(b.trim().slice(0,4))}</button>`).join('');
- $d('#dv-t').value=d.t;$d('#dv-s').value=d.s;$d('#dv-n').value=d.n||'';$d('#dv-nw').hidden=!['tb-num','tb-chev'].includes(d.st);$d('#dv-b').value=d.b;$d('#dv-bw').hidden=DVS[d.st]?.lay!=='co';
+ $d('#dv-t').value=d.t;$d('#dv-s').value=d.s;$d('#dv-n').value=d.n||'';$d('#dv-nw').hidden=!(['tb-num','tb-chev'].includes(d.st)||DVS[d.st]?.nb);$d('#dv-b').value=d.b;$d('#dv-bw').hidden=DVS[d.st]?.lay!=='co';
  $d('#dv-al').innerHTML=[['l','왼쪽'],['c','가운데'],['r','오른쪽']].map(([k,l])=>`<button data-al="${k}" aria-pressed="${d.al===k}">${l}</button>`).join('');
  const chs=[...new Set(D.ch.map(c=>(c.html.match(/<h1[^>]*>(.*?)<\/h1>/)||[])[1]).filter(Boolean).map(h=>h.replace(/<[^>]+>/g,'').trim()))],nms=[...new Set(Object.values(D.sp).map(s=>s.n).filter(Boolean))];
  $d('#dv-q').innerHTML=`<option value="">골라서 제목에 넣기</option>${chs.length?`<optgroup label="장 제목">${chs.map(t=>`<option>${esc(t)}</option>`).join('')}</optgroup>`:''}${nms.length?`<optgroup label="캐릭터 이름">${nms.map(t=>`<option>${esc(t)}</option>`).join('')}</optgroup>`:''}${D.title?`<optgroup label="책 정보"><option>${esc(D.title)}</option>${D.sub?`<option>${esc(D.sub)}</option>`:''}</optgroup>`:''}`;
@@ -254,10 +269,14 @@ function ui_(){const d=dd,f=DVS[d.st]?.f;
  $d('#dv-sl').innerHTML=SL.map(([g,rs])=>`<h4>${g}</h4>`+rs.map(([k,l,a,b,s,u])=>`<label class="ms"><span>${l}</span><input type="range" data-ds="${k}" min="${a}" max="${b}" step="${s}" value="${d[k]}"><output>${d[k]}${u}</output></label>`).join('')).join('')
   +`<label class="mrow"><input type="checkbox" id="dv-gr" ${d.gr?'checked':''}>그라데이션 (색 1 → 색 2)</label>`;
  ps();pv()}
+/* 디자인 고르기용 작은 그림 */
+const TX={'cy-tag':50,'cy-plate':36,'co-leader':50,'co-ring':50,'co-plate':36,'co-vbar':40,'tb-num':36,'tb-chev':34,'tb-block':2,'tb-tab':20};
+function thumb(k){const s=DVS[k];if(k==='ch')return'<i class="dvth">⊱ ─ 글 ─ ⊰</i>';const d={...D0(),...FC[s.f],...SC[k],st:k,glow:0},m=s.lay==='m',co=s.lay==='co',W=co?220:260,H=m?Math.max(16,s.h*W/560+4):co?66:s.f==='or'&&s.lay==='fr'?44:34,pd=(s.pad||[0,0,0,0]).map(x=>x*3.78),w=60,al=alOf(k),x=al==='c'?(W-w)/2:al==='r'?W-(pd[1]||6)-w:s.pad?pd[3]:TX[k]??16,y=co?Math.max(8,pd[0]):(H-14)/2+(pd[0]-pd[2])/2,tr=m?{x:0,y:0,w:0,h:0}:{x,y,w,h:14,b:y+14},on=tcOf(d);
+ return`<svg class="dvth" viewBox="-6 -4 ${W+12} ${H+8}" aria-hidden="true">${art(d,W,H,tr)}${m?'':`<text x="${x+w/2}" y="${y+12}" text-anchor="middle" font-size="13" font-weight="700" fill="${on||'#222'}">제목 글</text>`}${s.nb||k==='tb-num'?`<text x="${s.nb==='r'?W-24:s.nb==='l2'?46:20}" y="${H/2+5}" text-anchor="middle" font-size="14" font-weight="700" fill="${s.on?onC(okHex(d.c1)):okHex(d.c1)}">${k==='tb-solid'||s.nb==='l2'&&0?'1':'01'}</text>`:''}</svg>`}
 function col(){const tc=dd.tc?okHex(dd.tc):'';$d('#dv-col').innerHTML=[['c1','색 1 (선, 바탕)'],['c2','색 2 (보조, 그라데이션 끝)']].map(([k,n])=>`<label class="mc"><span>${n}</span><input type="color" data-dc="${k}" value="${okHex(dd[k])}" aria-label="${n}"><input type="text" data-dh="${k}" value="${okHex(dd[k])}" maxlength="7" spellcheck="false" aria-label="${n} 헥스 코드"></label>`).join('')
  +`<label class="mc"><span>글자색</span><input type="color" data-dc="tc" value="${tc||okHex(tcOf(dd))||'#222222'}" aria-label="글자색"><button data-tca ${tc?'':'aria-pressed="true"'}>자동</button></label>`}
 function ps(){const a=Object.keys(ui.dvp||{});$d('#dv-ps').innerHTML=a.length?a.map(n=>`<li><button data-dp="${esc(n)}" aria-pressed="${ui.dvl===n}">${esc(n)}</button><button data-dpd="${esc(n)}" aria-label="${esc(n)} 지우기" title="지우기">${icon('trash-2')}</button></li>`).join(''):'<li><small>저장한 스타일이 없습니다</small></li>'}
-function pv(){const p=$d('#dv-pv');p.className='bk '+document.getElementById('stage').className.replace(/\bbk\b/,'')+(mode==='roll'?' rdv'+(tcOf(dd)?' rvon':''):'');
+function pv(){const p=$d('#dv-pv');p.className='bk '+document.getElementById('stage').className.replace(/\bbk\b/,'')+(mode==='roll'?' rdv'+(tcOf(dd)?' rvon':'')+(dvPl(dd)?' rvp':''):'');
  if(mode==='roll'){p.setAttribute('style',dvVars(dd,'rv'));p.innerHTML=`<div class="flow pvf"><p class="n">문을 밀자 오래된 경첩이 비명을 질렀다.</p><p class="r"><b class="nm">한도윤</b>CC&lt;=70 【관찰 및 탐색】<br>(1D100&lt;=70) <span class="ok">＞ 42 ＞ 성공</span></p><p class="r"><b class="nm">서이안</b>CC&lt;=55 【듣기】<br>(1D100&lt;=55) <span class="ng">＞ 88 ＞ 실패</span></p></div>`;
   const sv=D.rdv;D.rdv=dd;p.querySelectorAll('.r').forEach(paint);D.rdv=sv}
  else{p.removeAttribute('style');const f=document.createElement('div');f.className='flow pvf';f.innerHTML='<p class="n">앞 문단의 마지막 줄입니다.</p>';const e=dvEl(dd);f.append(e);f.insertAdjacentHTML('beforeend','<p class="n">다음 문단이 이어집니다.</p>');p.replaceChildren(f);paint(e)}}
@@ -271,8 +290,9 @@ function palDv(c){const s=[...c].sort((a,b)=>satOf(b)-satOf(a));Object.assign(dd
   else return;pv()});
  dl.addEventListener('change',e=>{const t=e.target;if(t.id==='dv-gr')dd.gr=t.checked?1:0;else if(t.id==='dv-q'){if(!t.value)return;dd.t=t.value;$d('#dv-t').value=t.value;t.value=''}else return;pv()});
  dl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset;
-  if(x.fam){const k=Object.keys(DVS).find(s=>DVS[s].f===x.fam);Object.assign(dd,{st:k,...FC[x.fam],tc:''},SC[k]||{});dd.al=DVS[k].lay==='l'||DVS[k].lay==='bar'||DVS[k].lay==='co'?'l':'c';ui_()}
-  else if(x.st){const pd={...FC[DVS[dd.st].f],...SC[dd.st]},same=dd.c1===pd.c1&&dd.c2===pd.c2,fw=DVS[x.st].f!==DVS[dd.st].f;dd.st=x.st;if(same||fw)Object.assign(dd,FC[DVS[x.st].f],SC[x.st]||{});dd.al=DVS[x.st].lay==='c'?'c':'l';ui_()}
+  if(x.fam){const k=Object.keys(DVS).find(s=>DVS[s].f===x.fam);Object.assign(dd,{st:k,...FC[x.fam],tc:''},SC[k]||{});dd.al=alOf(k);ui_()}
+  else if(x.st){const pd={...FC[DVS[dd.st].f],...SC[dd.st]},same=dd.c1===pd.c1&&dd.c2===pd.c2,fw=DVS[x.st].f!==DVS[dd.st].f;dd.st=x.st;if(same||fw)Object.assign(dd,FC[DVS[x.st].f],SC[x.st]||{});dd.al=alOf(x.st);ui_()}
+  else if(x.mp){dd.mp=x.mp;ui_()}
   else if(x.orn!=null){[dd.ol,dd.or]=ORN[+x.orn];$d('#dv-ol').value=dd.ol;$d('#dv-or').value=dd.or;pv()}
   else if(x.al){dd.al=x.al;ui_()}
   else if(x.pal!=null){palDv(PALS[+x.pal][1]);col();pv()}

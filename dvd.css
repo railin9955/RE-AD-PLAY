@@ -1,5 +1,5 @@
 /* 타이틀바와 구분선(책 내지 블록). 꾸밈은 .dvg(SVG), 글자는 HTML */
-.dvd{position:relative;isolation:isolate;width:var(--dvw);margin:var(--dvmt) auto var(--dvmb);padding:var(--dvpy) 0;display:flex;align-items:center;justify-content:center;min-height:calc(var(--dvfs)*1.6);
+.dvd{position:relative;isolation:isolate;width:var(--dvw);margin:var(--dvmt) auto var(--dvmb);padding:calc(var(--dvpy) + var(--dvpt,0px)) var(--dvpr,0px) calc(var(--dvpy) + var(--dvpb,0px)) var(--dvpl,0px);display:flex;align-items:center;justify-content:center;min-height:calc(var(--dvfs)*1.6);
  break-inside:avoid;text-indent:0;cursor:pointer;font-family:var(--fh,var(--fb)),GB,JP;line-height:1.3;color:var(--dvtc,var(--ink));word-break:keep-all;overflow-wrap:break-word;user-select:none}
 .flow .dvd{margin-top:var(--dvmt)}
 .dvg{position:absolute;left:0;top:0;z-index:-1;overflow:visible;pointer-events:none}
@@ -37,7 +37,7 @@
 .st-ch .dvr{max-width:100%}.st-ch .d1{flex:none}
 
 /* 판정 줄 꾸미기(D.rdv) */
-.rdv .flow .r,.rdv .pvf .r{position:relative;isolation:isolate;padding-top:var(--rvpy);padding-bottom:var(--rvpy);padding-right:3mm;margin-top:var(--rvmt);margin-bottom:var(--rvmb);break-inside:avoid;color:var(--rvtc,var(--sub))}
+.rdv .flow .r,.rdv .pvf .r{position:relative;isolation:isolate;padding-top:calc(var(--rvpy) + var(--rvpt,0px));padding-bottom:calc(var(--rvpy) + var(--rvpb,0px));padding-right:calc(3mm + var(--rvpr,0px));margin-top:var(--rvmt);margin-bottom:var(--rvmb);break-inside:avoid;color:var(--rvtc,var(--sub))}
 .rdv .r>.dvg{z-index:-1}
 .rdv .r :is(.nm,.ok,.ng){text-shadow:0 0 calc(var(--rvg)*.5em) color-mix(in srgb,var(--rvgc) calc(var(--rvg)*100%),transparent)}
 .rdv .r .ok{color:var(--rvtc,var(--ink))}
@@ -74,3 +74,17 @@
 .st-co-bracket .d2{background:var(--dvc1);color:var(--dvtc,#fff);padding:0 1.2mm;margin-top:.8mm;opacity:1}
 .st-co-vbar{padding-left:10mm}.st-co-vbar .dvb{margin-top:2.4mm}
 .dv-co .d2{color:var(--ink)}.st-co-bracket .d2{color:var(--dvtc,#fff)}
+
+/* 추가 디자인: 그림이 위아래에 놓이는 구분선, 전체를 두르는 틀, 콜아웃(dvx.js) */
+.rvp .flow .r,.rvp .pvf .r{margin-left:var(--rvpl,0px)}
+.dv-m .dvt,.dv-fr .dvt{max-width:100%}
+.dv-fr .dn{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:var(--dvfs);font-weight:700;color:var(--dvc1);white-space:nowrap}
+.dv-fr .dn-l{left:0;width:12mm}.dv-fr .dn-r{right:1mm;width:11mm}.dv-fr .dn-l2{left:11.5mm;width:9mm}.st-tb-warrow .dn-l{width:12mm}.dv-fr .dn-on{color:var(--dvon)}
+.st-tb-flag .dn-l,.st-tb-wedge .dn-l{width:11.5mm}.st-tb-solid .dn-l{left:1.3mm;width:9mm}.st-tb-arrow .dn-l{width:10.5mm;bottom:28%}
+.dv-co[class*=st-co-]:is(.st-co-stem,.st-co-elbow,.st-co-hatch,.st-co-invert,.st-co-steps,.st-co-alert,.st-co-radar,.st-co-cut,.st-co-pane,.st-co-arc,.st-co-gem,.st-co-cross){padding:calc(var(--dvpy) + var(--dvpt)) var(--dvpr) calc(var(--dvpy) + var(--dvpb)) var(--dvpl)}
+.dv-co:is(.st-co-stem,.st-co-elbow,.st-co-hatch,.st-co-invert,.st-co-steps,.st-co-alert,.st-co-radar,.st-co-cut,.st-co-pane,.st-co-gem) .dvb{margin-top:3mm}
+.dv-co:is(.st-co-invert,.st-co-steps,.st-co-alert,.st-co-radar,.st-co-cut) .d2{margin-top:1.6mm}
+/* 틀을 씌운 판정 줄은 원래의 바탕색과 위아래 선을 끈다(겹쳐 보이지 않게) */
+.rvp .flow .r,.rvp .pvf .r{background:none;border:0}
+/* 디자인 고르기의 작은 그림은 종이 위에 놓인 것처럼 보인다 */
+#d-dv .dvth{background:#fff;color:#222}
