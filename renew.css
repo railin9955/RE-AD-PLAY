@@ -57,7 +57,7 @@ button.main{border-radius:var(--rn-rad)}
 
 /* 조판 패널: 묶음 이름이 위에 붙어 남는다 */
 #pan,#cov,#uic{padding-top:var(--sp-4);scrollbar-width:thin;scrollbar-color:var(--ln) transparent;scroll-padding-top:44px}
-.lh{margin:var(--sp-6) var(--sp-16) var(--sp-8)}
+.lh{margin:var(--sp-6) var(--sp-16) var(--sp-8)}.g>.lh{margin-inline:0}
 #ctl summary,#cctl summary,#uctl summary{position:sticky;top:-4px;z-index:2;background:var(--pan);padding:var(--sp-12) var(--sp-16)}
 #ctl .g,#cctl .g,#uctl .g{padding:var(--sp-2) var(--sp-16) var(--sp-16)}
 .pr{padding:0 var(--sp-16) var(--sp-16)}
