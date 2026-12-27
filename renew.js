@@ -3,7 +3,9 @@
 {
 const root=document.documentElement,el=(t,c,p)=>{const e=document.createElement(t);if(c)e.className=c;p?.append(e);return e};
 
-/* 화면 색: 색을 정확히 보도록 작업대를 무채색에 가깝게. 기존 색은 '자두'로 남긴다 */
+/* 화면 색: 기본은 tokens.css의 '배색 · 풀잎'. 전에 기본이던 무채색 작업대는 '교정지', 그 전 색은 '자두'로 남긴다 */
+const PROOF={light:{red:'#c4301a',desk:'#bcc4c6',pan:'#ffffff',tx:'#1b2224',mut:'#566266',ln:'#d5dbdc',acc:'#2f7fa8'},
+ dark:{red:'#ff7d62',desk:'#15191b',pan:'#22282a',tx:'#e8edee',mut:'#a3afb3',ln:'#3a4346',acc:'#7cc0e4'}};
 UIK.push(['acc','보조 강조색']);
 const css=getComputedStyle(root),pal=()=>Object.fromEntries(['light','dark'].map(m=>[m,Object.fromEntries(UIK.map(([k])=>[k,css.getPropertyValue(`--c-${k}-${m}`).trim()]))]));
 let NEW=pal();const OLD=structuredClone(UID);OLD.light.acc=NEW.light.acc;OLD.dark.acc=NEW.dark.acc;
@@ -15,8 +17,8 @@ window.setSkin=(s,reset)=>{if(!SKINS.some(x=>x[0]===s))s='proof';s==='proof'?del
 function skinUI(){const h=$('#uic');if(!h)return;let w=$('#skins');if(!w){h.insertAdjacentHTML('afterbegin','<h3 class="lh">화면 테마</h3><div id="skins" role="radiogroup" aria-label="화면 테마"></div>');w=$('#skins');
   w.onclick=e=>{const b=e.target.closest('button');if(b)setSkin(b.dataset.skin,true)}}
  const cur=root.dataset.skin||'proof';w.innerHTML=SKINS.map(([k,l])=>`<button type="button" role="radio" data-skin="${k}" aria-checked="${k===cur}">${l}</button>`).join('')}
-const rest={...UIP};delete rest['자두 (기본)'];
-function names(on){for(const k in UIP)delete UIP[k];const sk=(SKINS.find(x=>x[0]===(root.dataset.skin||'proof'))||SKINS[0])[1];Object.assign(UIP,on?{[sk+' (기본)']:{light:{},dark:{}},'자두':OLD}:{'자두 (기본)':{light:{},dark:{}}},rest)}
+const rest={...UIP},LEAF='배색 · 풀잎';delete rest['자두 (기본)'];
+function names(on){for(const k in UIP)delete UIP[k];const cur=root.dataset.skin,sk=cur?SKINS.find(x=>x[0]===cur)[1]:LEAF;Object.assign(UIP,on?{[sk+' (기본)']:{light:{},dark:{}},'교정지':PROOF,'자두':OLD}:{'자두 (기본)':{light:{},dark:{}}},rest);if(on&&!cur)delete UIP[LEAF]}
 
 /* 책배 막대 */
 const edge=el('div');edge.id='edge';const chs=el('div','',edge);chs.id='chs';chs.setAttribute('role','group');chs.setAttribute('aria-label','장으로 이동');
