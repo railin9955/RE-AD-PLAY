@@ -57,7 +57,11 @@ async function build({range,bg,bleed,progress}){
    if(e.className==='av'){if(v.disp!=='none'&&v.s.visibility!=='hidden'||v.disp!=='none'){const k=[...e.parentElement.classList].find(c=>c.startsWith('s-'))?.slice(2),a=D.sp[k]?.a,r=box1(e),p=a&&D.assets[a]&&r.width&&at(r);if(p)await img(p,r.width,r.height,a)}continue}
    const bt=parseFloat(v.s.borderTopWidth),bb=parseFloat(v.s.borderBottomWidth);if(v.bg.a||bt||bb)for(const r of e.getClientRects()){const p=at(r);if(!p)continue;if(v.bg.a)box(p.q,p.x,p.y,r.width,r.height,{c:v.bg.c,a:v.bg.a*v.op,rad:parseFloat(v.s.borderTopLeftRadius)||0});
     if(bt)box(p.q,p.x,p.y,r.width,.6,parseCol(v.s.borderTopColor));if(bb){const c=parseCol(v.s.borderBottomColor),y=p.y+r.height;if(v.s.borderBottomStyle==='dotted'){const yy=y-v.size*.25;for(let x=p.x;x<p.x+r.width;x+=3)box(p.q,x,yy,1,1,c)}else box(p.q,p.x,y-.6,r.width,.6,c)}}
+   if(e.classList.contains('dvd')||D.rdv&&e.classList.contains('r'))await dvImg(e);
   }
+  async function dvImg(e){const s=window.dvSvgFor?.(e);if(!s)return;const r=e.getBoundingClientRect(),c=at({left:r.left+r.width/2,top:r.top});if(!c)return;const p={q:c.q,x:c.x-r.width/2,y:c.y};const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s.svg);try{await im.decode()}catch{return}
+   const k=4,cn=document.createElement('canvas');cn.width=Math.ceil((s.W+2*s.M)*k);cn.height=Math.ceil((s.H+2*s.M)*k);cn.getContext('2d').drawImage(im,0,0,cn.width,cn.height);
+   p.q.pg.drawImage(await doc.embedPng(cn.toDataURL('image/png')),{x:(p.x-s.M+BL)*K,y:PH-(p.y+s.H+s.M+BL)*K,width:(s.W+2*s.M)*K,height:(s.H+2*s.M)*K})}
   // 글자
   const w=document.createTreeWalker(f,4),rg=document.createRange();let n,cnt=0;
   while(n=w.nextNode()){if(!n.data.trim())continue;const e=n.parentElement,v=css(e);if(v.disp==='none')continue;if(++cnt%250===0){progress((done+.5)/ids.length);await tick()}
@@ -67,7 +71,8 @@ async function build({range,bg,bleed,progress}){
     const runs=[];for(const ch of str){const g=await pick(ch,a);const l=runs.at(-1);if(l&&g&&l.g?.f===g.f)l.s+=ch;else runs.push({g,s:ch})}
     for(const u of runs){if(!u.g){await emoji(p.q,u.s,x,y,v.size);x+=v.size*1.3;continue}const op={bold:u.g.syn,ital:v.ital,ls:v.ls,rot},T=(dx,dy,c)=>text(p.q,u.g.f,u.s,x+dx,y+dy,v.size,c,op);
      if(is('blur')){const R=S.blr*v.size;for(const[k,m]of[[.25,6],[.6,10],[1,12]])for(let i=0;i<m;i++)T(Math.cos(i/m*6.283)*R*k,Math.sin(i/m*6.283)*R*k,{c:col.c,a:col.a*.055})}
-     else{if(is('glitch')){T(-S.gli*v.size,0,{c:[224,36,94],a:.67});T(S.gli*v.size,0,{c:[18,165,200],a:.67})}T(0,0,col)}
+     else{const dvb=e.closest('.dvd'),dg=dvb||D.rdv&&e.closest('.r')?parseFloat(v.s.getPropertyValue(dvb?'--dvg':'--rvg'))||0:0;if(dg>0){const gc=rgb(okHex(v.s.getPropertyValue(dvb?'--dvgc':'--rvgc').trim())),R=dg*.3*v.size;for(let i=0;i<12;i++)T(Math.cos(i/12*6.283)*R,Math.sin(i/12*6.283)*R,{c:gc,a:.03+.05*dg})}
+      if(is('glitch')){T(-S.gli*v.size,0,{c:[224,36,94],a:.67});T(S.gli*v.size,0,{c:[18,165,200],a:.67})}T(0,0,col)}
      if(runs.length>1)x+=u.g.f.widthOfTextAtSize(u.s,v.size)+v.ls*[...u.s].length}
     if(dot){const d=v.size*.13;p.q.pg.drawCircle({x:(p.x+r.width/2+BL)*K,y:PH-(p.y+BL-v.size*.12)*K,size:d*K,color:L.rgb(...col.c.map(z=>z/255))})}};
    for(const m of n.data.matchAll(/\S+/g)){rg.setStart(n,m.index);rg.setEnd(n,m.index+m[0].length);const rs=[...rg.getClientRects()].filter(r=>r.width);if(!rs.length)continue;

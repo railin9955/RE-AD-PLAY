@@ -1,0 +1,54 @@
+/* 타이틀바와 구분선(책 내지 블록). 꾸밈은 .dvg(SVG), 글자는 HTML */
+.dvd{position:relative;isolation:isolate;width:var(--dvw);margin:var(--dvmt) auto var(--dvmb);padding:var(--dvpy) 0;display:flex;align-items:center;justify-content:center;min-height:calc(var(--dvfs)*1.6);
+ break-inside:avoid;text-indent:0;cursor:pointer;font-family:var(--fh,var(--fb)),GB,JP;line-height:1.3;color:var(--dvtc,var(--ink));word-break:keep-all;overflow-wrap:break-word;user-select:none}
+.flow .dvd{margin-top:var(--dvmt)}
+.dvg{position:absolute;left:0;top:0;z-index:-1;overflow:visible;pointer-events:none}
+.dvt{display:inline-flex;flex-direction:column;align-items:center;max-width:72%;text-align:center}
+.dvd .d1{font-size:var(--dvfs);font-weight:700;letter-spacing:.04em}
+.dvd .d2{font-size:calc(var(--dvfs)*.72);font-weight:400;opacity:.85;margin-top:.15em}
+.dvd :is(.d1,.d2,.dvo){text-shadow:0 0 calc(var(--dvg)*.5em) color-mix(in srgb,var(--dvgc) calc(var(--dvg)*100%),transparent)}
+.dvd.al-l{justify-content:flex-start}.dvd.al-l .dvt{align-items:flex-start;text-align:left}
+.dvd.al-r{justify-content:flex-end}.dvd.al-r .dvt{align-items:flex-end;text-align:right}
+/* 가운데 구분선은 양옆 선이 들어갈 자리를 남긴다 */
+.dv-c.al-l{padding-left:12%}.dv-c.al-r{padding-right:12%}
+/* 왼쪽 제목(밑줄, 탭, 태그) */
+.dv-l{justify-content:flex-start}.dv-l .dvt{align-items:flex-start;text-align:left;margin-left:4mm;max-width:80%}
+.dv-l.al-c{justify-content:center}.dv-l.al-c .dvt{margin-left:0;align-items:center}.dv-l.al-r{justify-content:flex-end}.dv-l.al-r .dvt{margin:0 8mm 0 0}
+.st-cy-tag .dvt,.st-cy-plate .dvt{margin-left:3mm}
+.st-tb-tab .dvt{margin-left:5mm}
+/* 막대 안 제목 */
+.dv-bar{padding-left:4mm;padding-right:4mm}
+.dv-bar .dvt{flex-direction:row;align-items:baseline;justify-content:space-between;gap:3mm;width:100%;max-width:none}
+.dv-bar.al-c .dvt{justify-content:center}.dv-bar.al-r .dvt{flex-direction:row-reverse}
+.st-tb-win .dvt{padding-right:12mm}
+/* 콜아웃 상자 */
+.dv-co{display:block;padding:calc(var(--dvpy) + 2mm) 4mm calc(var(--dvpy) + 2.5mm) 5mm;text-align:left}
+.dv-co .dvt{display:flex;align-items:flex-start;max-width:none;text-align:left}
+.dv-co.al-c .dvt{align-items:center}.dv-co.al-r .dvt{align-items:flex-end}
+.dv-co .d1{color:var(--dvtc,var(--dvc1))}
+.dv-co .dvb{margin-top:1.5mm;font-family:var(--fb),GB,JP;font-size:calc(var(--dvfs)*.9);line-height:var(--lh,1.6);color:var(--ink);font-weight:400}
+.st-co-label{padding-top:0}.st-co-label .dvt{margin-left:2mm}.st-co-label .d1{color:var(--dvtc)}
+.st-co-label.al-c .dvt,.st-co-label.al-r .dvt{margin:0 2mm}
+/* 특수문자 */
+.st-ch .dvr{font-size:var(--dvfs);white-space:nowrap;display:inline-flex;gap:.3em;align-items:center;color:var(--dvtc,var(--dvc1))}
+.st-ch .dvr .d1{color:var(--dvtc,var(--ink))}
+.st-ch .dvt{max-width:100%}
+.st-ch .dvo{font-weight:400;letter-spacing:0;white-space:pre;overflow:hidden;min-width:0;flex:0 1 auto;line-height:1.2;font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Segoe UI Symbol","DejaVu Sans",sans-serif}
+.st-ch .dvr{max-width:100%}.st-ch .d1{flex:none}
+
+/* 판정 줄 꾸미기(D.rdv) */
+.rdv .flow .r,.rdv .pvf .r{position:relative;isolation:isolate;padding-top:var(--rvpy);padding-bottom:var(--rvpy);padding-right:3mm;margin-top:var(--rvmt);margin-bottom:var(--rvmb);break-inside:avoid;color:var(--rvtc,var(--sub))}
+.rdv .r>.dvg{z-index:-1}
+.rdv .r :is(.nm,.ok,.ng){text-shadow:0 0 calc(var(--rvg)*.5em) color-mix(in srgb,var(--rvgc) calc(var(--rvg)*100%),transparent)}
+.rdv .r .ok{color:var(--rvtc,var(--ink))}
+.rvon :is(.flow,.pvf) .r :is(.nm,.ok,.ng){color:var(--rvtc)!important}
+
+/* 편집 창 미리보기 */
+#dv-pv{width:110mm;max-width:100%;margin:auto}
+.pvf{position:static!important;width:100%!important;height:auto!important;columns:auto!important;column-width:auto!important}
+
+/* 알약 막대: 제목은 흰 알약 위(색 1), 작은 글은 막대 위 */
+.st-sm-pill{padding-left:5mm;padding-right:5mm;min-height:calc(var(--dvfs)*2.2)}
+.st-sm-pill .d1{color:var(--dvc1)}
+.st-sm-pill .dvt{padding-left:2mm}
+.st-sm-rail{min-height:calc(var(--dvfs)*2.4)}
