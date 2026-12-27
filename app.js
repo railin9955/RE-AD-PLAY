@@ -490,7 +490,7 @@ $('#ctl').addEventListener('change',async e=>{const t=e.target;
  else if(t.dataset.spn!=null)spRename(t.dataset.spn,t.value)});
 $('#ctl').addEventListener('input',e=>{const t=e.target;if(t.dataset.spc!=null){D.sp[t.dataset.spc].c=t.value;vars();saveSoon()}else if(t.id==='fr-q')frFind()});
 /* ── 글 찾아 바꾸기 (오탈자 고치기) ── */
-function frUI(){const e=$('#frp');if(!e)return;e.innerHTML=`<div class="ct w"><label for="fr-q">찾을 글</label><input id="fr-q" type="text" spellcheck="false"></div><div class="ct w"><label for="fr-r">바꿀 글</label><input id="fr-r" type="text" spellcheck="false"></div><p class="hint" id="fr-n">본문은 쪽 위에서 바로 눌러 고칠 수 있어요. 같은 오타가 여러 곳에 있으면 여기서 한 번에 바꿔요.</p><ol id="fr-l" class="frl"></ol><div><button id="fr-go" class="main">모두 바꾸기</button></div>`}
+function frUI(){const e=$('#frp');if(!e)return;e.innerHTML=`<div class="ct w"><label for="fr-q">찾을 글</label><input id="fr-q" type="text" spellcheck="false"></div><div class="ct w"><label for="fr-r">바꿀 글</label><input id="fr-r" type="text" spellcheck="false"></div><p class="hint" id="fr-n"></p><ol id="fr-l" class="frl"></ol><div><button id="fr-go" class="main">모두 바꾸기</button></div>`}
 const frTx=(html,fn)=>{const t=document.createElement('template');t.innerHTML=html;const w=document.createTreeWalker(t.content,4);let n;while(n=w.nextNode())fn(n);return t.innerHTML};
 function frFind(){const q=$('#fr-q').value,l=$('#fr-l'),m=$('#fr-n');if(!q){m.textContent='찾을 글을 적어 주세요.';l.innerHTML='';return 0}let cnt=0;const hits=[];
  D.ch.forEach((c,ci)=>frTx(c.html,n=>{let i=n.data.indexOf(q);while(i>=0){cnt++;if(hits.length<30)hits.push({id:c.id,ci,s:n.data.slice(Math.max(0,i-10),i),e:n.data.slice(i+q.length,i+q.length+10)});i=n.data.indexOf(q,i+q.length)}}));
