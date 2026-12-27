@@ -9,25 +9,28 @@
 const root=document.documentElement,MB=window.MB={on:true,kb:120,sheet:[30,58,92],swipe:60,tap:320};
 const coarse=matchMedia('(pointer:coarse)'),phone=matchMedia('(max-width:599.98px)'),mid=matchMedia('(max-width:839.98px)'),vv=window.visualViewport;
 const editing=()=>!!document.activeElement?.isContentEditable;
-let H0=innerHeight,W0=innerWidth,fitPage=false;
+let H0=innerHeight,W0=innerWidth,fitPage=false,vkH=0;
+/* 키보드 높이를 직접 알려 주는 브라우저(Chrome의 VirtualKeyboard)에서는 그 값을 쓴다 */
+try{const vk=navigator.virtualKeyboard;if(vk){vk.overlaysContent=true;vk.addEventListener('geometrychange',()=>{vkH=vk.boundingRect.height||0;state()})}}catch{}
 
 /* 폭 맞춤: 휴대폰은 늘, 태블릿 세로는 글 고칠 때. 두 번 누르면 쪽 맞춤과 오간다 */
-function wantW(){return MB.on&&coarse.matches&&!fitPage&&(phone.matches||root.classList.contains('mb-kb'))}
+function wantW(){return MB.on&&coarse.matches&&!fitPage&&(phone.matches||root.classList.contains('mb-edit'))}
 function fit(){const w=wantW();if(!!window.fitW!==w){window.fitW=w;if(typeof D!=='undefined'&&D)draw()}}
 
-/* 키보드: 보이는 화면 높이가 처음보다 MB.kb 넘게 줄고, 글에 커서가 있으면 올라온 것으로 본다 */
+/* 글 고치기(mb-edit): 840px 미만 손가락 화면에서 글에 커서가 있으면. 키보드(mb-kb): 보이는 화면 높이가 MB.kb 넘게 줄었거나 브라우저가 키보드 높이를 알려 줄 때.
+   키보드를 알 수 없는 곳(일부 앱 안 화면)에서는 서식 막대를 화면 위에 붙인다 */
 function state(){if(innerWidth!==W0){W0=innerWidth;H0=innerHeight}H0=Math.max(H0,innerHeight);
- const on=MB.on&&coarse.matches,ed=on&&editing(),h=vv?vv.height:innerHeight,kb=ed&&mid.matches&&H0-h>MB.kb;
- root.classList.toggle('mb',on);root.classList.toggle('mb-ed',ed);root.classList.toggle('mb-kb',kb);
- if(kb){root.style.setProperty('--vvh',h+'px');root.style.setProperty('--vvt',(vv?.offsetTop||0)+'px');requestAnimationFrame(caret)}
+ const on=MB.on&&coarse.matches,ed=on&&editing(),em=ed&&mid.matches,h=(vv?vv.height:innerHeight)-vkH,kb=em&&(H0-h>MB.kb);
+ root.classList.toggle('mb',on);root.classList.toggle('mb-ed',ed);root.classList.toggle('mb-edit',em);root.classList.toggle('mb-kb',kb);
+ if(em)requestAnimationFrame(caret);if(kb){root.style.setProperty('--vvh',h+'px');root.style.setProperty('--vvt',(vv?.offsetTop||0)+'px');requestAnimationFrame(caret)}
  fit()}
 /* 커서가 보이는 곳에 있도록 */
-function caret(){if(!root.classList.contains('mb-kb'))return;const s=getSelection();if(!s.rangeCount)return;let r=s.getRangeAt(0).getBoundingClientRect();
+function caret(){if(!root.classList.contains('mb-edit'))return;const s=getSelection();if(!s.rangeCount)return;let r=s.getRangeAt(0).getBoundingClientRect();
  if(!r.height){const e=s.anchorNode?.nodeType===1?s.anchorNode:s.anchorNode?.parentElement;if(!e)return;r=e.getBoundingClientRect()}
  const vp=$('#vp'),b=vp.getBoundingClientRect(),m=24;if(r.top<b.top+m)vp.scrollBy(0,r.top-b.top-m);else if(r.bottom>b.bottom-m)vp.scrollBy(0,r.bottom-b.bottom+m)}
 vv?.addEventListener('resize',state);vv?.addEventListener('scroll',state);addEventListener('resize',state);
 document.addEventListener('focusin',state);document.addEventListener('focusout',()=>setTimeout(state,60));
-document.addEventListener('selectionchange',()=>{if(root.classList.contains('mb-kb'))requestAnimationFrame(caret)});
+document.addEventListener('selectionchange',()=>{if(root.classList.contains('mb-edit'))requestAnimationFrame(caret)});
 for(const q of[coarse,phone,mid])q.addEventListener('change',state);
 
 /* 서식 막대 끝의 '완료': 키보드를 내리고 둘러보기로 */

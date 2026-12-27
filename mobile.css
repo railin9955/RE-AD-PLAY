@@ -16,11 +16,14 @@
 }
 .mb #vp{touch-action:pan-x pan-y}
 
-/* ① 글 고칠 때(키보드가 올라오면, 840px 미만): 책과 서식 막대만 남긴다 */
-.mb-kb #app,.mb-kb #app.noside{position:fixed;left:0;right:0;top:var(--vvt,0);height:var(--vvh,100%);grid-template:minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"desk" "bar"}
-.mb-kb :is(#top,#rail,#side,#nav,.ruler,.stack){display:none}
-.mb-kb #bar{display:flex;grid-area:bar;border-top:1px solid var(--ln);border-bottom:0;overflow-x:auto;scrollbar-width:none}
-.mb-kb #vp{padding:var(--sp-8)}
+/* ① 글 고칠 때(840px 미만 손가락 화면에서 글에 커서가 있으면): 책과 서식 막대만 남긴다.
+   키보드를 알아채면 서식 막대를 키보드 바로 위에, 알 수 없으면 화면 맨 위에 둔다 */
+.mb-edit #app,.mb-edit #app.noside{grid-template:auto minmax(0,1fr)/minmax(0,1fr);grid-template-areas:"bar" "desk"}
+.mb-edit.mb-kb #app,.mb-edit.mb-kb #app.noside{position:fixed;left:0;right:0;top:var(--vvt,0);height:var(--vvh,100%);grid-template:minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"desk" "bar"}
+.mb-edit :is(#top,#rail,#side,#nav,.ruler,.stack){display:none}
+.mb-edit #bar{display:flex;grid-area:bar;overflow-x:auto;scrollbar-width:none}
+.mb-edit.mb-kb #bar{border-top:1px solid var(--ln);border-bottom:0}
+.mb-edit #vp{padding:var(--sp-8)}
 .mb-ed #b-done{display:inline-flex;align-items:center;margin-left:auto;flex:none;position:sticky;right:0;padding:0 var(--sp-16);min-height:var(--ctl-touch);font-weight:700;color:var(--red);background:var(--pan)}
 
 /* 손가락 화면에서는 쪽 이동 막대를 위로 (린 12-27): 엄지가 닿는 아래는 탭과 키보드 자리 */
@@ -28,3 +31,10 @@
 .mb #nav{grid-row:1;padding-top:var(--sp-4)}
 .mb #vp{grid-row:2}
 .mb #app:not(.noside) #vp{padding-top:var(--sp-16)}
+
+/* 쪽 이동 막대 줄: 왼쪽 70%는 막대, 오른쪽 30%는 쪽 번호 (린 12-27) */
+.mb #nav{flex-wrap:nowrap;justify-content:flex-start;gap:var(--sp-8)}
+.mb #nav #edge{order:0;flex:0 0 70%;min-width:0;margin-bottom:0}
+.mb #nav #pgo{display:flex;align-items:center;gap:var(--sp-4);flex:1 1 0;min-width:0;justify-content:center}
+.mb #nav #pgn{width:var(--sp-48);flex:none}
+@media(max-width:599.98px){.mb #nav #b-one{display:none}}
