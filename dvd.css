@@ -65,3 +65,12 @@
 .st-tb-chev .dvr{display:inline-flex;align-items:baseline;gap:.4em}
 .st-tb-chev .dn{font-size:var(--dvfs);color:var(--dvc1);font-weight:700}.st-tb-chev .dn i{font-style:normal;color:var(--dvc2);margin-right:.3em;font-weight:400}
 .st-tb-block .dvt{margin-left:0}
+/* 지시선 콜아웃 */
+.st-co-leader,.st-co-ring{padding-left:13mm}
+.st-co-leader .dvb,.st-co-ring .dvb{margin-top:2.2mm}
+.st-co-ring{padding-top:calc(var(--dvpy) + 3mm)}
+.st-co-plate{padding-left:9mm}.st-co-plate .d1{color:var(--dvtc);padding:0 1mm}.st-co-plate .dvb{margin-top:2.4mm}
+.st-co-bracket{padding-left:6mm;padding-top:calc(var(--dvpy) + 3mm)}.st-co-bracket .dvb{margin-top:2.6mm}
+.st-co-bracket .d2{background:var(--dvc1);color:var(--dvtc,#fff);padding:0 1.2mm;margin-top:.8mm;opacity:1}
+.st-co-vbar{padding-left:10mm}.st-co-vbar .dvb{margin-top:2.4mm}
+.dv-co .d2{color:var(--ink)}.st-co-bracket .d2{color:var(--dvtc,#fff)}

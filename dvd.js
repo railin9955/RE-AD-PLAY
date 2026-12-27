@@ -39,12 +39,17 @@ const DVS={
  'tb-bar':{f:'tb',lb:'제목 막대',lay:'bar',tc:'on'},
  'tb-win':{f:'tb',lb:'창 제목줄',lay:'bar',tc:'on'},
  'tb-tab':{f:'tb',lb:'탭',lay:'l'},
+ 'co-leader':{f:'co',lb:'점 지시선',lay:'co'},
+ 'co-ring':{f:'co',lb:'고리 지시선과 틀',lay:'co'},
+ 'co-plate':{f:'co',lb:'제목판 지시선',lay:'co',tc:'on'},
+ 'co-bracket':{f:'co',lb:'모서리 틀과 칩',lay:'co'},
+ 'co-vbar':{f:'co',lb:'세로 막대',lay:'co'},
  'co-left':{f:'co',lb:'왼쪽 막대',lay:'co'},
  'co-label':{f:'co',lb:'이름표 상자',lay:'co',tc:'on'}};
 /* 갈래별 처음 색 */
 const FC={sm:{c1:'#1f2226',c2:'#9aa3ad',glow:0,gr:0},cy:{c1:'#1aa7e0',c2:'#ff2bd6',glow:.5,gr:0},cs:{c1:'#b8913a',c2:'#e3c98a',glow:.2,gr:0},ch:{c1:'#3a3f47',c2:'#9aa3ad',glow:0,gr:0},
- or:{c1:'#a12a2a',c2:'#c9a24a',glow:0,gr:0},tb:{c1:'#27344d',c2:'#6b84b0',glow:0,gr:1},co:{c1:'#b23a2e',c2:'#f3e7d9',glow:0,gr:0}};
-const SC={'kr-dan':{c1:'#2f6b4f',c2:'#b23a2e'},'or-plaque':{c1:'#2f8f83',c2:'#c9a24a'},'kr-flower':{c1:'#6b4a3a',c2:'#c9a24a'},'or-seal':{c1:'#2b2b2b',c2:'#b23a2e'},'or-cloud':{c1:'#2b2b2b',c2:'#b23a2e'},'kr-knot':{c1:'#2f6b4f',c2:'#b23a2e'}}; /* 디자인별 처음 색 */
+ or:{c1:'#a12a2a',c2:'#c9a24a',glow:0,gr:0},tb:{c1:'#27344d',c2:'#6b84b0',glow:0,gr:1},co:{c1:'#1f2226',c2:'#9aa3ad',glow:0,gr:0}};
+const SC={'kr-dan':{c1:'#2f6b4f',c2:'#b23a2e'},'or-plaque':{c1:'#2f8f83',c2:'#c9a24a'},'kr-flower':{c1:'#6b4a3a',c2:'#c9a24a'},'or-seal':{c1:'#2b2b2b',c2:'#b23a2e'},'or-cloud':{c1:'#2b2b2b',c2:'#b23a2e'},'kr-knot':{c1:'#2f6b4f',c2:'#b23a2e'},'co-left':{c1:'#b23a2e',c2:'#f3e7d9'},'co-label':{c1:'#b23a2e',c2:'#f3e7d9'}}; /* 디자인별 처음 색 */
 /* 특수문자 장식(왼쪽, 오른쪽). 글이 없으면 둘을 이어 한 줄로 쓴다 */
 const ORN=[['━━━━━━┓ ✠ ','┏━━━━━━'],['⊱ ──── {⋆','⋆} ──── ⊰'],['══✿══╡°˖✧','✧˖°╞══✿══'],['。☆✼★━━━━','━━━━★✼☆。'],['≿━━━━༺','༻━━━━≾'],['━─━─「','」─━─━'],
  ['◆:*:◇:*:','*:◇:*:◆'],['▬▬ι═════','═════ι▬▬'],['⋆｡˚ ☁︎ ˚｡⋆','⋆｡˚☽˚｡⋆'],['✦⋅.˳˳.⋅ॱ˙˙ॱ','ॱ˙˙ॱ⋅.˳˳.⋅✦'],['︵‿︵‿︵','︵‿︵‿︵'],['꒷꒦︶︶︶','︶︶︶꒷꒦'],['*꧁༺','༻꧂*'],['▰▱▰▱▰','▰▱▰▱▰'],['⫘⫘⫘⫘','⫘⫘⫘⫘'],['- - ┈┈∘┈˃̶','˂̶┈∘┈┈ - -']];
@@ -164,6 +169,16 @@ function art(d,W,H,tr){const s=DVS[d.st];if(!s||d.st==='ch')return'';const c1=ok
  case'tb-win':{const r=3.2;g=`<rect x="${n(th/2)}" y="${n(th/2)}" width="${n(W-th)}" height="${n(H-th)}" rx="4" fill="${PL}" stroke="${c1}" stroke-width="${th}"/>`+[0,1,2].map(i=>`<circle cx="${n(W-10-i*11)}" cy="${n(H/2)}" r="${r}" fill="none" stroke="${onC(c1)}" stroke-opacity=".85" stroke-width="1"/>`).join('');break}
  case'tb-tab':{const X=Math.max(0,tr.x-12),R=Math.min(W,tr.x+tr.w+12),T=Math.max(1,tr.y-4),B=H-th/2;
   g=`<path d="M${n(X)} ${n(B)}V${n(T+4)}Q${n(X)} ${n(T)} ${n(X+4)} ${n(T)}H${n(R-4)}Q${n(R)} ${n(T)} ${n(R)} ${n(T+4)}V${n(B)}" fill="${c1}" fill-opacity=".12" stroke="${P}" stroke-width="${th}"/>`+L(0,B,X,B)+L(R,B,W,B);break}
+ case'co-leader':{const ux=Math.max(28,tr.x-4),uy=Math.min(H-2,(tr.b||tr.y+tr.h)+2),r=2.6+th*.6;
+  g=`<circle cx="${n(r+1)}" cy="${n(H-r-1)}" r="${n(r)}" fill="${c1}"/><path d="M${n(r+1)} ${n(H-r-1)}L${n(ux-10)} ${n(uy)}H${n(W)}" fill="none" stroke="${P}" stroke-width="${th}"/>`;break}
+ case'co-ring':{const X=tr.x-5,Y=tr.y-3,Rr=tr.x+tr.w+6,B=tr.y+tr.h+3,r=3+th*.6;
+  g=`<rect x="${n(X)}" y="${n(Y)}" width="${n(Rr-X)}" height="${n(B-Y)}" fill="none" stroke="${P}" stroke-width="${n(th*.8)}"/><circle cx="${n(r+2)}" cy="${n(r+2)}" r="${n(r)}" fill="none" stroke="${c1}" stroke-width="${th}"/><circle cx="${n(r+2)}" cy="${n(r+2)}" r="${n(r*.35)}" fill="${c1}"/>`
+   +`<path d="M${n(r+2+r*.7)} ${n(r+2+r*.7)}L${n(X-8)} ${n(B)}H${n(X)}" fill="none" stroke="${P}" stroke-width="${n(th*.8)}"/>`+L(X,(tr.b||B)+2,W,(tr.b||B)+2,`opacity=".45"`);break}
+ case'co-plate':{const X=tr.x-6,Y=tr.y-2,Rr=tr.x+tr.w+8,B=tr.y+tr.h+2,sk=(B-Y)*.35;
+  g=`<path d="M${n(X+sk)} ${n(Y)}H${n(Rr+sk)}L${n(Rr)} ${n(B)}H${n(X)}Z" fill="${PL}"/><rect x="3" y="${n((Y+B)/2-2.5)}" width="5" height="5" fill="${c1}"/>`+L(8,(Y+B)/2,X-2,(Y+B)/2)+L(X,(tr.b||B)+2.5,W,(tr.b||B)+2.5,`opacity=".45"`);break}
+ case'co-bracket':{const X=tr.x-7,Y=tr.y-4,Rr=tr.x+tr.w+7,B=tr.y+tr.h+4,k=Math.min(14,(B-Y)*.8);
+  g=`<path d="M${n(X+k*1.4)} ${n(Y)}H${n(X)}V${n(B)}H${n(X+k*.7)}M${n(Rr-k)} ${n(B)}H${n(Rr)}V${n(Y+(B-Y)*.45)}" fill="none" stroke="${P}" stroke-width="${n(th*1.4)}"/>`;break}
+ case'co-vbar':{const Y=tr.y-1,B=tr.y+tr.h+1;g=`<rect x="${n(tr.x-9)}" y="${n(Y)}" width="${n(2+th*1.5)}" height="${n(B-Y)}" fill="${P}"/>`+L(tr.x-9,(Y+B)/2,0,(Y+B)/2,`opacity=".6"`)+`<circle cx="2.5" cy="${n((Y+B)/2)}" r="2.5" fill="${c1}"/>`+L(tr.x-9,(tr.b||B)+3,W*.85,(tr.b||B)+3,`opacity=".35"`);break}
  case'co-left':g=`<rect x="0" y="0" width="${W}" height="${H}" rx="2" fill="${c1}" fill-opacity=".08"/><rect x="0" y="0" width="${n(2+th*1.5)}" height="${H}" fill="${P}"/>`;break;
  case'co-label':{const yb=has?tr.y+tr.h/2:4;g=`<rect x="${n(th/2)}" y="${n(yb)}" width="${n(W-th)}" height="${n(H-yb-th/2)}" rx="4" fill="${c2}" fill-opacity=".35" stroke="${c1}" stroke-width="${th}"/>`
   +(has?`<rect x="${n(tr.x-8)}" y="${n(tr.y-2)}" width="${n(tr.w+16)}" height="${n(tr.h+4)}" rx="3" fill="${PL}"/>`:'');break}
@@ -173,7 +188,7 @@ function art(d,W,H,tr){const s=DVS[d.st];if(!s||d.st==='ch')return'';const c1=ok
  return defs+(d.glow>0?`<g filter="url(#${u}f)">${g}</g>`:g)}
 
 /* 요소 안의 글 자리: 글 묶음(.dvt, 판정 줄은 글자 범위) */
-function textRect(el){const t=el.querySelector(':scope>.dvt');if(t){const r=t.querySelector('.d1')||t;if(el.classList.contains('dv-co')||el.classList.contains('dv-bar')){const d=t.querySelector('.d1');if(d)return{x:d.offsetLeft,y:d.offsetTop,w:d.offsetWidth,h:d.offsetHeight}}
+function textRect(el){const t=el.querySelector(':scope>.dvt');if(t){const r=t.querySelector('.d1')||t;if(el.classList.contains('dv-co')||el.classList.contains('dv-bar')){const d=t.querySelector('.d1');if(d)return{x:d.offsetLeft,y:d.offsetTop,w:d.offsetWidth,h:d.offsetHeight,b:t.offsetTop+t.offsetHeight}}
   return t.offsetWidth&&(t.textContent.trim())?{x:t.offsetLeft,y:t.offsetTop,w:t.offsetWidth,h:t.offsetHeight}:{x:0,y:0,w:0,h:0}}
  const rg=document.createRange();rg.selectNodeContents(el);const o=el.getBoundingClientRect(),z=o.width/el.offsetWidth||1;let a=1e9,b=1e9,c=-1e9,e=-1e9;
  for(const nd of el.childNodes){if(nd.classList?.contains('dvg'))continue;rg.selectNode(nd);for(const r of rg.getClientRects()){if(!r.width)continue;a=Math.min(a,r.left);b=Math.min(b,r.top);c=Math.max(c,r.right);e=Math.max(e,r.bottom)}}
