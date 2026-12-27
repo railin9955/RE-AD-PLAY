@@ -45,7 +45,7 @@ def('cy','fr',{
  'cy-f5':{lb:'로딩 그러데이션',pad:[2,10,2,15],tc:'on',dr:({W:w,H:h,...k})=>{const r=Math.min(20,h/2+1),c=h/2;return k.f(`M${r*2+2} 2H${w-14}L${w-1} ${c}L${w-14} ${h-2}H${r*2+2}Z`,k.fade)+k.t(`M${r*2+4} -1H${w-12}L${w+3} ${c}L${w-12} ${h+1}H${r*2+4}`)+k.ci(r+1,c,r,0,k.c1,1.6)+k.ci(r+1,c,r-4,0,k.c1,.7)+k.dial(r+1,c,r+1)}},
  'cy-f6':{lb:'로딩 칸',pad:[2,28,2,15],dr:({W:w,H:h,...k})=>{const r=Math.min(20,h/2+1),c=h/2;let g=k.t(`M${r*2} 1H${w-2}L${w-1} ${h-7}L${w-9} ${h-1}H${r*2}`)+k.ci(r+1,c,r-1,0,k.c1,2.4)+k.ci(r+1,c,r-5,0,k.c1,.7);for(let i=0;i<8;i++)g+=k.gear(r+1,c,r,i);for(let i=0;i<8;i++)g+=k.f(`M${w-98+i*11} 5h8V${h-5}h-8Z`,k.c1,`opacity="${i<5?1:.3}"`);return g}},
  'cy-p1':{lb:'자막판 빗변',pad:[2,16,4,8],tc:'on',dr:({W:w,H:h,...k})=>{const b=h-8;return k.f(`M10 0H${w-26}L${w-12} ${b}H20Z`)+k.f(`M0 ${b+3}H${w-60}l4 5H12Z`,k.c2)+k.hat(w-54,b+3,5,8,6,3,-4)+k.t(`M0 0L14 ${b+1}M4 0H12`)+k.t(`M${w-20} 0L${w-6} ${b}H${w}`)}},
- 'cy-p2':{lb:'자막판 계단',pad:[2,5,4,42],tc:'on',dr:({W:w,H:h,...k})=>{const a=w*.34,b=h-5;return k.f(`M0 ${h}L14 ${h*.45}H${a-12}L${a+4} 0H${w-8}L${w} 7V${h}L${w-10} ${b}H${a}L${a-12} ${h*.45+7}H18L8 ${h}Z`)+k.hat(a-52,h*.45-9,6,7,6,3,5)+k.t(`M0 ${h*.45+6}L10 ${h*.2}H${a-60}`)+k.b(a+20,-4,34,2,k.c2)}},
+ 'cy-p2':{lb:'자막판 계단',pad:[2,5,4,42],tc:'on',dr:({W:w,H:h,...k})=>{const a=Math.min(w*.34,142),b=h-5;return k.f(`M0 ${h}L14 ${h*.45}H${a-12}L${a+4} 0H${w-8}L${w} 7V${h}L${w-10} ${b}H${a}L${a-12} ${h*.45+7}H18L8 ${h}Z`)+k.hat(a-52,h*.45-9,6,7,6,3,5)+k.t(`M0 ${h*.45+6}L10 ${h*.2}H${a-60}`)+k.b(a+20,-4,34,2,k.c2)}},
  'cy-p3':{lb:'자막판 화살촉',pad:[2,9,4.4,9],tc:'on',dr:({W:w,H:h,...k})=>{const b=h-9,c=b/2;return k.f(`M4 4L10 0H${w-16}L${w-2} ${c}L${w-16} ${b}H18L4 ${b-8}Z`)+k.f(`M0 ${b+3}H${w*.45}l-6 5H10Z`,k.c2)+k.t(`M${w*.3} ${h-1}H${w*.62}l6 -4M${w*.7} -3H${w-14}l5 3`)}},
  'cy-p4':{lb:'자막판 양날',pad:[1.4,20,3.4,20],tc:'on',al:'c',dr:({W:w,H:h,...k})=>{const b=h-6;return k.f(`M46 0H${w-46}L${w-38} 7H${w}L${w-4} 14H${w-46}L${w-52} ${b}H52L46 14H4L0 7H38Z`)+k.f(`M30 ${b-2}H46L54 ${b+3}H${w-54}L${w-46} ${b-2}H${w-20}L${w-28} ${h}H38Z`,k.c2)+k.hat(10,16,5,8,4,2,3)}}
 });
@@ -160,7 +160,7 @@ def('sm','c',{
 });
 
 /* ── 타이틀바 (레퍼런스 3장: 제목 디자인 표, 검은 막대 10종, 쪽 번호) ── */
-const bx=(w,h,o=.5)=>`M${o} ${o}H${w-o}V${h-o}H${o}Z`,pill=(x,w,h)=>`M${x+h/2} .5H${w-h/2}A${h/2-.5} ${h/2-.5} 0 0 1 ${w-h/2} ${h-.5}H${x+h/2}A${h/2-.5} ${h/2-.5} 0 0 1 ${x+h/2} .5Z`;
+const bx=(w,h,o=.5)=>`M${o} ${o}H${w-o}V${h-o}H${o}Z`,pill=(x,w,h)=>{const r=Math.min(30,h/2-.5);return`M${x+.5+r} .5H${w-.5-r}a${r} ${r} 0 0 1 ${r} ${r}V${h-.5-r}a${r} ${r} 0 0 1 ${-r} ${r}H${x+.5+r}a${r} ${r} 0 0 1 ${-r} ${-r}V${.5+r}a${r} ${r} 0 0 1 ${r} ${-r}Z`};
 def('tb','fr',{
  'tb-cross':{lb:'교차 모서리',pad:[1.4,14,1.4,4],nb:'r',dr:({W:w,H:h,...k})=>k.s(`M0 4H${w}M0 ${h-4}H${w}M5 0V${h}M${w-5} 0V${h}`,.8)},
  'tb-point':{lb:'뾰족 막대',pad:[1.4,4,1.4,15.5],nb:'l',on:1,tc:'on',dr:({W:w,H:h,...k})=>k.f(`M0 ${h/2}L12 0H${w}V${h}H12Z`)+k.s(`M50 6V${h-6}`,.7,k.on)},
@@ -169,24 +169,24 @@ def('tb','fr',{
  'tb-nbox':{lb:'번호 상자',pad:[1.4,3,1.4,14],nb:'l',on:1,dr:({W:w,H:h,...k})=>k.s(bx(w,h),1)+k.b(0,0,46,h)},
  'tb-dbox':{lb:'겹테 상자',pad:[1.8,5,1.8,5],dr:({W:w,H:h,...k})=>k.s(bx(w,h),.8)+k.s(bx(w,h,3),.6)+k.b(3,3,3,h-6)+k.b(w-6,3,3,h-6)},
  'tb-fold':{lb:'접힌 모서리',pad:[1.4,3,1.4,5],dr:({W:w,H:h,...k})=>k.s(`M12 .5H${w-.5}V${h-.5}H.5V12`,.8)+k.f('M0 10L10 0V10Z')},
- 'tb-flag':{lb:'비스듬 번호표',pad:[1.4,3,1.4,18],nb:'l',on:1,dr:({W:w,H:h,...k})=>k.f(`M0 0H62L${62-h*.8} ${h}H0Z`)+k.t(`M0 .5H${w}`)},
+ 'tb-flag':{lb:'비스듬 번호표',pad:[1.4,3,1.4,18],nb:'l',on:1,dr:({W:w,H:h,...k})=>k.f(`M0 0H62L${62-Math.min(46,h*.8)} ${h}H0Z`)+k.t(`M0 .5H${w}`)},
  'tb-round':{lb:'둥근 왼쪽 위',pad:[1.8,3,1,6],dr:({W:w,H:h,...k})=>k.s(`M1 ${h}V12Q1 1 12 1H${w}`,1.4)},
  'tb-ends':{lb:'검은 양끝',pad:[1.4,5,1.4,5],dr:({W:w,H:h,...k})=>k.s(`M2 2.5H${w-2}M2 ${h-2.5}H${w-2}`,.8)+k.b(0,0,5,h)+k.b(w-5,0,5,h)},
  'tb-tail':{lb:'말꼬리 상자',pad:[1.4,3,3.2,4],dr:({W:w,H:h,...k})=>k.s(`M.5 .5H${w-.5}V${h-8}H30L24 ${h-1}L22 ${h-8}H.5Z`,1)},
  'tb-tail2':{lb:'밑줄 말꼬리',pad:[1,3,3,3],dr:({W:w,H:h,...k})=>k.s(`M1 3V${h-13}Q1 ${h-8} 6 ${h-8}H${w-62}L${w-72} ${h-1}L${w-46} ${h-8}`,1.2)+k.dsh(`M${w-44} ${h-8}H${w}`)},
  'tb-quote':{lb:'따옴표 두 줄',pad:[1.6,11,1.6,11],dr:({W:w,H:h,...k})=>k.t(`M20 1H${w}M0 ${h-1}H${w-20}`)+k.ci(11,10,10,k.c1)+k.ci(w-11,h-10,10,k.c1)+[[11,10,1],[w-11,h-10,-1]].map(([x,y,s])=>[-4,1].map(o=>k.f(`M${x+(o+3)*s} ${y-4*s}C${x+(o-1)*s} ${y-3*s} ${x+(o-1)*s} ${y+3*s} ${x+(o+1.4)*s} ${y+3*s}C${x+(o+4)*s} ${y+3*s} ${x+(o+4)*s} ${y-1*s} ${x+(o+1)*s} ${y-1*s}Z`,k.on)).join('')).join('')},
- 'tb-wedge':{lb:'빗면 번호 상자',pad:[1.4,3,1.4,16],nb:'l',on:1,dr:({W:w,H:h,...k})=>k.s(bx(w,h),1)+k.f(`M0 0H54L${54-h*.45} ${h}H0Z`)},
+ 'tb-wedge':{lb:'빗면 번호 상자',pad:[1.4,3,1.4,16],nb:'l',on:1,dr:({W:w,H:h,...k})=>k.s(bx(w,h),1)+k.f(`M0 0H54L${54-Math.min(26,h*.45)} ${h}H0Z`)},
  'tb-diag':{lb:'대각 굵은 모서리',pad:[1.8,5,1.8,5],dr:({W:w,H:h,...k})=>k.s(bx(w,h,2),.8)+k.s(`M2 ${h*.62}V2H34M${w-2} ${h*.38}V${h-2}H${w-34}`,3)},
  'tb-angle':{lb:'겹화살 양끝',pad:[1.2,12,1.2,12],al:'c',dr:({W:w,H:h,...k})=>{const c=h/2,a=Math.min(12,h/2-1);return k.s(`M${a+4} ${c-a}L4 ${c}L${a+4} ${c+a}M${w-a-4} ${c-a}L${w-4} ${c}L${w-a-4} ${c+a}`,4)+k.s(`M${a+13} ${c-a}L13 ${c}L${a+13} ${c+a}M${w-a-13} ${c-a}L${w-13} ${c}L${w-a-13} ${c+a}`,.9)}},
  'tb-rails':{lb:'겹선 위아래',pad:[2,3,2,4],dr:({W:w,H:h,...k})=>k.b(0,0,w,2)+k.t(`M0 4.6H${w}M0 ${h-4.6}H${w}`)+k.b(0,h-2,w,2)},
- 'tb-pilln':{lb:'알약 번호',pad:[1.4,6,1.4,21],nb:'l2',dr:({W:w,H:h,...k})=>k.s(pill(0,w,h),1.2)+k.ci(h/2,h/2,Math.min(13,h/2-3),k.c1)+k.s(`M${h/2-3} ${h/2-5}l6 5l-6 5`,2,k.on)},
+ 'tb-pilln':{lb:'알약 번호',pad:[1.4,6,1.4,21],nb:'l2',dr:({W:w,H:h,...k})=>k.s(pill(0,w,h),1.2)+k.ci(Math.min(24,h/2),h/2,Math.min(13,h/2-3),k.c1)+k.s(`M${Math.min(24,h/2)-3} ${h/2-5}l6 5l-6 5`,2,k.on)},
  'tb-dotl':{lb:'점선 위아래',pad:[1.8,3,1.8,7],dr:({W:w,H:h,...k})=>k.rdot(`M1 1.5H${w}M1 ${h-1.5}H${w}`)+k.b(10,h/2-4,8,8)},
  'tb-shard':{lb:'어긋난 쐐기',pad:[1.8,4,1.8,5],dr:({W:w,H:h,...k})=>k.s(bx(w,h,3),.8)+k.f(`M0 6L44 0V3H0ZM${w} ${h-6}L${w-44} ${h}V${h-3}H${w}Z`)},
- 'tb-knob':{lb:'큰 원 알약',pad:[1.4,6,1.4,13],nb:'l',on:1,dr:({W:w,H:h,...k})=>{const r=Math.min(21,Math.max(12,h/2+1));return k.s(`M${r*2+2} .5H${w-h/2}A${h/2-.5} ${h/2-.5} 0 0 1 ${w-h/2} ${h-.5}H${r*2+2}Q${r*2+8} ${h/2} ${r*2+2} .5Z`,1)+k.ci(r,h/2,r,k.c1)}},
+ 'tb-knob':{lb:'큰 원 알약',pad:[1.4,6,1.4,13],nb:'l',on:1,dr:({W:w,H:h,...k})=>{const r=Math.min(21,Math.max(12,h/2+1));return k.s(`M${r*2+2} .5H${w-Math.min(30,h/2)}Q${w-.5} .5 ${w-.5} ${Math.min(30,h/2)}V${h-Math.min(30,h/2)}Q${w-.5} ${h-.5} ${w-Math.min(30,h/2)} ${h-.5}H${r*2+2}Q${r*2+8} ${h/2} ${r*2+2} .5Z`,1)+k.ci(r,h/2,r,k.c1)}},
  'tb-zig':{lb:'우표 톱니',pad:[2,4,2,4],dr:({W:w,H:h,...k})=>{const nx=Math.round(w/6),z=w/nx,ny=Math.max(3,Math.round(h/6)),y=h/ny;return k.s('M0 0'+`l${z/2} 3l${z/2} -3`.repeat(nx)+`l-3 ${y/2}l3 ${y/2}`.repeat(ny)+`l${-z/2} -3l${-z/2} 3`.repeat(nx)+`l3 ${-y/2}l-3 ${-y/2}`.repeat(ny)+'Z',1)}},
  'tb-pins':{lb:'점선 틀 네 점',pad:[1.6,4,1.6,4],dr:({W:w,H:h,...k})=>k.rdot(bx(w,h,2))+k.b(0,0,4.5,4.5)+k.b(w-4.5,0,4.5,4.5)+k.b(0,h-4.5,4.5,4.5)+k.b(w-4.5,h-4.5,4.5,4.5)},
- 'tb-slash':{lb:'빗금 번호 막대',pad:[1.4,18,1.4,4],nb:'r',tc:'on',dr:({W:w,H:h,...k})=>k.f(`M0 0H${w-52}L${w-52-h*.7} ${h}H0Z`)+k.f(`M${w-47} 0h3L${w-44-h*.7} ${h}h-3ZM${w-40} 0h3L${w-37-h*.7} ${h}h-3Z`)},
- 'tb-pillr':{lb:'오른쪽 단추 알약',pad:[1.4,12,1.4,6],dr:({W:w,H:h,...k})=>k.s(pill(0,w,h),1.2)+k.ci(w-h/2,h/2,Math.min(13,h/2-3),k.c1)+k.s(`M${w-h/2-4} ${h/2-2}l4 4l4 -4`,1.6,k.on)},
+ 'tb-slash':{lb:'빗금 번호 막대',pad:[1.4,18,1.4,4],nb:'r',tc:'on',dr:({W:w,H:h,...k})=>k.f(`M0 0H${w-52}L${w-52-Math.min(40,h*.7)} ${h}H0Z`)+k.f(`M${w-47} 0h3L${w-44-Math.min(40,h*.7)} ${h}h-3ZM${w-40} 0h3L${w-37-Math.min(40,h*.7)} ${h}h-3Z`)},
+ 'tb-pillr':{lb:'오른쪽 단추 알약',pad:[1.4,12,1.4,6],dr:({W:w,H:h,...k})=>k.s(pill(0,w,h),1.2)+k.ci(w-Math.min(24,h/2),h/2,Math.min(13,h/2-3),k.c1)+k.s(`M${w-Math.min(24,h/2)-4} ${h/2-2}l4 4l4 -4`,1.6,k.on)},
  'tb-paren':{lb:'거북등 괄호',pad:[1.4,6,1.4,6],al:'c',dr:({W:w,H:h,...k})=>k.s(`M12 1H7L1 7V${h-7}L7 ${h-1}H12M${w-12} 1H${w-7}L${w-1} 7V${h-7}L${w-7} ${h-1}H${w-12}`,1.4)},
  'tb-four':{lb:'네 모서리',pad:[1.8,5,1.8,5],dr:({W:w,H:h,...k})=>k.s(bx(w,h,3),.6)+k.s(`M2 10V2H12M${w-12} 2H${w-2}V10M${w-2} ${h-10}V${h-2}H${w-12}M12 ${h-2}H2V${h-10}`,3.2)},
  'tb-solid':{lb:'네모 단추 막대',pad:[1.4,4,1.4,12],nb:'l',tc:'on',dr:({W:w,H:h,...k})=>k.f(`M4 0H${w-4}Q${w} 0 ${w} 4V${h-4}Q${w} ${h} ${w-4} ${h}H4Q0 ${h} 0 ${h-4}V4Q0 0 4 0Z`)+k.b(5,h/2-9,34,18,k.on)},
@@ -199,7 +199,7 @@ def('tb','fr',{
  'tb-wtab':{lb:'흰 이름표 막대',pad:[1.4,3,1.4,3],dr:({W:w,H:h,tr,...k})=>{const e=Math.min(w-6,tr.x+tr.w+10);return k.f(bx(w,h,0),k.PL)+k.f(`M2 2H${e}V${h-8}Q${e} ${h-2} ${e-7} ${h-2}H2Z`,k.on)}},
  'tb-ctab':{lb:'가운데 흰 탭',pad:[1.4,20,1.4,20],al:'c',dr:({W:w,H:h,tr,...k})=>{const a=Math.max(8,tr.x-14),e=Math.min(w-8,tr.x+tr.w+14),c=h/2;return k.b(0,2,w,h-4)+k.f(`M${a} 0H${e}V${h-8}Q${e} ${h} ${e-8} ${h}H${a+8}Q${a} ${h} ${a} ${h-8}Z`,k.on)+k.s(`M8 ${c}H${a-14}M${e+14} ${c}H${w-8}`,1,k.on)+k.ci(a-11,c,3.6,k.on)+k.ci(e+11,c,3.6,k.on)}},
  'tb-dash':{lb:'점선 상자와 선',pad:[1.6,14,1.6,14],al:'c',dr:({W:w,H:h,tr,...k})=>k.dsh(bx(w,h))+k.s(`M8 ${h/2}H${Math.max(8,tr.x-8)}M${Math.min(w-8,tr.x+tr.w+8)} ${h/2}H${w-8}`,1)},
- 'tb-warrow':{lb:'흰 화살표 막대',pad:[1.4,3,1.4,13],nb:'l',dr:({W:w,H:h,tr,...k})=>{const e=Math.min(w-20,tr.x+tr.w+8);return k.f(bx(w,h,0),k.PL)+k.f(`M2 2H${e}L${e+h*.45} ${h/2}L${e} ${h-2}H2Z`,k.on)}},
+ 'tb-warrow':{lb:'흰 화살표 막대',pad:[1.4,3,1.4,13],nb:'l',dr:({W:w,H:h,tr,...k})=>{const e=Math.min(w-20,tr.x+tr.w+8);return k.f(bx(w,h,0),k.PL)+k.f(`M2 2H${e}L${e+Math.min(26,h*.45)} ${h/2}L${e} ${h-2}H2Z`,k.on)}},
  'tb-lbar':{lb:'선이 흐르는 막대',pad:[1.4,10,1.8,5],tc:'on',dr:({W:w,H:h,tr,...k})=>k.b(0,0,w,h-3,k.PL)+k.b(0,h-1.4,w,1.4)+k.ci(9,h/2-1.5,2,k.on)+k.s(`M${Math.min(w-20,tr.x+tr.w+8)} ${h/2-1.5}H${w-14}`,1,k.on)+k.ci(w-12,h/2-1.5,3.4,k.on)},
  'tb-cbrk':{lb:'괄호 막대',pad:[2,14,2,14],tc:'on',al:'c',dr:({W:w,H:h,tr,...k})=>{const a=Math.max(8,tr.x-14),e=Math.min(w-8,tr.x+tr.w+14);return k.b(0,0,w,h,k.PL)+k.s(`M${a} 8V3H${e}V8M${a} ${h-8}V${h-3}H${e}V${h-8}M6 ${h/2}H${a+6}M${e-6} ${h/2}H${w-6}`,1.1,k.on)}},
  'tb-slope':{lb:'언덕 끝',pad:[1.4,28,1.6,5],dr:({W:w,H:h,...k})=>k.s(`M0 ${h-.6}H${w}`,1)+k.f(`M${w-130} ${h}C${w-106} ${h} ${w-108} 0 ${w-84} 0H${w}V${h}Z`)+k.dia(6,h/2,5)},
@@ -218,7 +218,7 @@ def('co','co',{
  'co-invert':{lb:'검은 제목과 점선',pad:[2.4,4,2,14],tc:'on',dr:({H:h,tr,...k})=>k.b(tr.x-7,tr.y-3,tr.w+14,tr.h+6)+k.s(`M${tr.x-7} ${tr.y+tr.h/2}H34L14 ${h-14}`,1)+k.ci(11,h-10,5,0,k.c1)+k.ci(11,h-10,2,k.c1)+k.dshc(11,h-10,8.6)},
  'co-steps':{lb:'세 토막 이름표',pad:[2.4,4,2,19],dr:({tr,...k})=>{const y=tr.y-4,h=tr.h+8,x=tr.x-6;return k.s(`M${x} ${y}H${tr.x+tr.w+10}V${y+h}H${x}Z`,1)+k.b(x-7,y,5,h)+k.b(x-13,y,4,h)+k.b(x-18,y,3,h)+k.s(`M${x-20} ${y+h/2}H16`,1)+k.ci(9,y+h/2,6,0,k.c1)+k.ci(9,y+h/2,2.4,k.c1)}},
  'co-alert':{lb:'경보 띠',pad:[2.2,4,2,13],tc:'on',dr:({tr,...k})=>{const y=tr.y-3,b=tr.y+tr.h+3,c=(y+b)/2,x=tr.x-4,e=tr.x+tr.w+4,p=(b-y)/2;let g=k.f(`M${x} ${y}H${e}L${e+p*.8} ${c}L${e} ${b}H${x}L${x-p*.8} ${c}Z`);for(const i of[1,2,3])g+=k.f(`M${x-i*9} ${y}h5l${-p*.8} ${p}l${p*.8} ${p}h-5l${-p*.8} ${-p}ZM${e+i*9} ${y}h-5l${p*.8} ${p}l${-p*.8} ${p}h5l${p*.8} ${-p}Z`,k.c1,`opacity="${1-i*.22}"`);return g}},
- 'co-radar':{lb:'전파와 제목판',pad:[2.2,4,2,14],tc:'on',dr:({tr,...k})=>{const y=tr.y-3,b=tr.y+tr.h+3,s=(b-y)*.35,c=(y+b)/2;return[5,9,13,17].map((r,i)=>k.ci(24,c+4,r,0,k.c1,.9,`opacity="${1-i*.18}"`)).join('')+k.f(`M${tr.x-12+s} ${y}H${tr.x+tr.w+10+s}L${tr.x+tr.w+10} ${b}H${tr.x-12}Z`)}},
+ 'co-radar':{lb:'전파와 제목판',pad:[2.2,4,2,19],tc:'on',dr:({tr,...k})=>{const y=tr.y-3,b=tr.y+tr.h+3,s=Math.min(14,(b-y)*.35),c=(y+b)/2;return[5,9,13,17].map((r,i)=>k.ci(24,c+4,r,0,k.c1,.9,`opacity="${1-i*.18}"`)).join('')+k.f(`M${tr.x-8} ${y}H${tr.x+tr.w+8+s}L${tr.x+tr.w+8} ${b}H${tr.x-8-s}Z`)}},
  'co-cut':{lb:'잘린 모서리 상자',pad:[1.8,4,3,6],tc:'on',dr:({W:w,H:h,tr,...k})=>k.s(`M1 ${tr.y+tr.h+3}V${h-1}H${w-16}L${w-1} ${h-14}V${tr.y+tr.h+3}`,1)+k.b(0,tr.y-4,w,tr.h+7)},
  'co-pane':{lb:'옅어지는 유리판',pad:[2,4,2,8],dr:({W:w,H:h,tr,...k})=>k.f(`M${tr.x-8} ${tr.y-3}H${tr.x+tr.w+44}V${(tr.b||tr.y+tr.h)+2}H${tr.x-8}Z`,k.fade,'opacity=".35"')+k.t(`M${tr.x-8} ${(tr.b||tr.y+tr.h)+2}L4 ${h-6}`)+k.ci(4,h-5,2.4,k.c1)+k.ci(4,h-5,4.6,0,k.c1,.6)},
  'co-arc':{lb:'둥근 호',pad:[2.6,4,2,8],dr:({tr,...k})=>{const r=Math.max(16,tr.h+4),x=tr.x+6,y=tr.y+tr.h*.7,p=a=>[x+r*Math.cos(a),y+r*Math.sin(a)],[a,b]=p(-1.1),[c,d]=p(1.7);return k.s(`M${a} ${b}A${r} ${r} 0 0 0 ${c} ${d}`,2)+k.ci(x-r*.5,y+r*.55,4,k.c2)}},
@@ -276,6 +276,6 @@ function frame(st,d,W,H,tr,u,c1,c2,th,x0,x1){const P=d.gr?`url(#${u}l)`:c1,k0=ba
   flw:(x,y,r)=>[0,72,144,216,288].map(a=>`<path transform="rotate(${a} ${x} ${y})" d="M${x} ${y}C${x+r*.75} ${y-r*.3} ${x+r*.55} ${y-r} ${x+r*.1} ${y-r}L${x} ${y-r*.86}L${x-r*.1} ${y-r}C${x-r*.55} ${y-r} ${x-r*.75} ${y-r*.3} ${x} ${y}Z" fill="${c2}" stroke="${gold}" stroke-width=".6"/>`).join('')+ci(x,y,r*.22,gold),
   cloud:(x,y,q,v,c=c1)=>`<g transform="translate(${x} ${y}) scale(${q} ${v*Math.abs(q)})"><path d="M-14 2C-20 -4 -12 -12 -6 -8C-4 -16 8 -16 9 -8C16 -10 22 -2 16 2C26 2 32 6 40 3C32 11 18 10 6 8H-8C-12 8 -14 6 -14 2Z" fill="${c}" stroke="${c2}" stroke-width=".9"/><path d="M-9 1C-10 -4 -3 -5 -3 0M1 0C0 -7 9 -7 8 -1C7 2 4 1 4 -1" fill="none" stroke="${c2}" stroke-width=".9"/></g>`};
  let g=st.dr(K);
- if(d.roll&&st.nb&&st.nb[0]==='l'&&st.pad)g+=k0.dia(st.pad[3]*1.7,H/2,4.5,st.on?K.on:c1);
+ if(d.roll&&st.nb==='l'&&st.pad)g+=k0.dia(st.pad[3]*1.7,H/2,4.5,st.on?K.on:c1);
  return`<linearGradient id="${u}d" gradientUnits="userSpaceOnUse" x1="0" x2="${W}"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c1}" stop-opacity="${st.lay==='co'?0:.35}"/></linearGradient>`+rnd(g)}
 return{S,FC,SC,motif,frame}})();

@@ -62,7 +62,10 @@ const SL=[['크기',[['fs','글자 크기',6,24,.5,'pt'],['w','너비',30,100,1,
  ['효과',[['th','선 굵기',.5,4,.25,'px'],['glow','빛번짐',0,1,.05,'']]]];
 const alOf=k=>DVS[k].al||(['c','m'].includes(DVS[k].lay)?'c':'l');
 /* 그림이나 틀이 차지하는 안쪽 여백 */
-const padOf=(d,w)=>{const s=DVS[d.st]||{};if(s.lay==='m'){const v=`calc(${+(s.h/5.6*w/100).toFixed(2)}% + 5px)`,m=d.mp||'t';return[m!=='b'?v:0,0,m!=='t'?v:0,0]}return s.pad?s.pad.map(x=>x+'mm'):null};
+/* 틀의 기준 너비(px). 블록이 이보다 좁으면 틀 장식과 여백이 같은 비율로 준다.
+   판정 줄은 이름 칸이 따로 있어 틀을 0.6배로 쓰고, 작은 판형일수록 더 줄여 글자리를 남긴다 */
+const BW=380,rkOf=()=>.6*Math.min(1,G.tw/BW)**2.2;
+const padOf=(d,w,roll)=>{const s=DVS[d.st]||{};if(s.lay==='m'){const v=`calc(${+(s.h/5.6*w/100).toFixed(2)}% + 5px)`,m=d.mp||'t';return[m!=='b'?v:0,0,m!=='t'?v:0,0]}const q=rkOf();return s.pad?s.pad.map(x=>x?roll?+(x*q).toFixed(2)+'mm':`min(${x}mm,${+(x*3.78*w/BW).toFixed(2)}%)`:0):null};
 window.dvPl=d=>!!(d&&DVS[d.st]?.pad);
 const tcOf=window.dvTc=d=>d.tc?okHex(d.tc):DVS[d.st]?.tc==='on'?onC(okHex(d.c1)):'';
 
@@ -76,7 +79,7 @@ function dvEl(d){const e=document.createElement('div'),s=DVS[d.st]||DVS['sm-line
  else if(d.st==='tb-chev'){e.innerHTML=`<div class="dvt"><span class="dvr">${t}${d.n?`<span class="dn">${t?'<i>/</i>':''}${esc(d.n)}</span>`:''}</span>${sub}</div>`}
  else e.innerHTML=`<div class="dvt">${t}${sub}</div>`+(s.lay==='co'&&d.b?`<div class="dvb">${esc(d.b).replace(/\n/g,'<br>')}</div>`:'');
  return e}
-const dvVars=window.dvVars=(d,p='dv')=>{const tc=tcOf(d),pd=padOf(d,p==='rv'?100:+d.w);return`--${p}c1:${okHex(d.c1)};--${p}c2:${okHex(d.c2)};--${p}fs:${+d.fs}pt;--${p}w:${+d.w}%;--${p}mt:${+d.mt}mm;--${p}mb:${+d.mb}mm;--${p}py:${+d.py}mm;--${p}g:${+d.glow};--${p}gc:${okHex(d.c1)}${tc?`;--${p}tc:${tc}`:''}${pd?['pt','pr','pb','pl'].map((k,i)=>pd[i]?`;--${p}${k}:${pd[i]}`:'').join(''):''}${p==='dv'?`;--dvon:${onC(okHex(d.c1))}`:''}`};
+const dvVars=window.dvVars=(d,p='dv')=>{const tc=tcOf(d),pd=padOf(d,p==='rv'?100:+d.w,p==='rv');return`--${p}c1:${okHex(d.c1)};--${p}c2:${okHex(d.c2)};--${p}fs:${+d.fs}pt;--${p}w:${+d.w}%;--${p}mt:${+d.mt}mm;--${p}mb:${+d.mb}mm;--${p}py:${+d.py}mm;--${p}g:${+d.glow};--${p}gc:${okHex(d.c1)}${tc?`;--${p}tc:${tc}`:''}${pd?['pt','pr','pb','pl'].map((k,i)=>pd[i]?`;--${p}${k}:${pd[i]}`:'').join(''):''}${p==='dv'?`;--dvon:${onC(okHex(d.c1))}`:''}`};
 
 /* ── 그리기: 블록 크기(W×H)와 글 자리(tr)에 맞춰 SVG를 만든다 ── */
 let uidn=0;
@@ -95,8 +98,8 @@ function art(d,W,H,tr){const s=DVS[d.st];if(!s||d.st==='ch')return'';const c1=ok
  const s8=(x,y,r)=>spark(x,y,r)+`<path transform="rotate(45 ${n(x)} ${n(y)})" d="M${n(x)} ${n(y-r*.55)}L${n(x+r*.12)} ${n(y)}L${n(x)} ${n(y+r*.55)}L${n(x-r*.12)} ${n(y)}Z" fill="${c1}"/>`;
  const sun=(x,y,r)=>{let o=`<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="none" stroke="${c1}" stroke-width="${n(Math.max(.6,th*.6))}"/><circle cx="${n(x)}" cy="${n(y)}" r="${n(r*.35)}" fill="${c1}"/>`;for(let i=0;i<16;i++){const a=i/16*6.283,l=r+(i%2?1.6:3.2);o+=`<line x1="${n(x+Math.cos(a)*(r+1))}" y1="${n(y+Math.sin(a)*(r+1))}" x2="${n(x+Math.cos(a)*l)}" y2="${n(y+Math.sin(a)*l)}" stroke="${c1}" stroke-width=".6"/>`}return o};
  const arr=(x,y,dir)=>`<path d="M${n(x)} ${n(y-3)}l${n(4*dir)} 3l${n(-4*dir)} 3M${n(x+3*dir)} ${n(y-3)}l${n(4*dir)} 3l${n(-4*dir)} 3" fill="none" stroke="${c1}" stroke-width=".8"/>`;
- let g='';
- if(s.dr)g=s.lay==='m'?DVX.motif(s,d,W,H,tr,u,c1,c2,th):DVX.frame(s,d,W,H,tr,u,c1,c2,th,x0,x1);
+ let g='',gw=W;
+ if(s.dr)g=s.lay==='m'?DVX.motif(s,d,W,H,tr,u,c1,c2,th):(()=>{if(!s.pad)return DVX.frame(s,d,W,H,tr,u,c1,c2,th,x0,x1);const k=d.roll?rkOf():Math.min(1,W/BW);gw=W/k;const t={x:tr.x/k,y:tr.y/k,w:tr.w/k,h:tr.h/k,b:tr.b&&tr.b/k},w=W/k;return`<g transform="scale(${n(k)})">${DVX.frame(s,d,w,H/k,t,u,c1,c2,th/Math.sqrt(k),Math.max(0,t.x-gp),Math.min(w,t.x+t.w+gp))}</g>`})();
  else switch(d.st){
  case'sm-line':g=sides(cy);break;
  case'sm-double':{const o=th+1.5;g=sides(cy-o)+sides(cy+o);break}
@@ -218,7 +221,7 @@ function art(d,W,H,tr){const s=DVS[d.st];if(!s||d.st==='ch')return'';const c1=ok
  case'co-label':{const yb=has?tr.y+tr.h/2:4;g=`<rect x="${n(th/2)}" y="${n(yb)}" width="${n(W-th)}" height="${n(H-yb-th/2)}" rx="4" fill="${c2}" fill-opacity=".35" stroke="${c1}" stroke-width="${th}"/>`
   +(has?`<rect x="${n(tr.x-8)}" y="${n(tr.y-2)}" width="${n(tr.w+16)}" height="${n(tr.h+4)}" rx="3" fill="${PL}"/>`:'');break}
  }
- const defs=`<defs><linearGradient id="${u}g" gradientUnits="userSpaceOnUse" x1="0" x2="${W}"><stop offset="0" stop-color="${c2}"/><stop offset=".5" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient><linearGradient id="${u}l" gradientUnits="userSpaceOnUse" x1="0" x2="${W}"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>`
+ const defs=`<defs><linearGradient id="${u}g" gradientUnits="userSpaceOnUse" x1="0" x2="${n(gw)}"><stop offset="0" stop-color="${c2}"/><stop offset=".5" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient><linearGradient id="${u}l" gradientUnits="userSpaceOnUse" x1="0" x2="${n(gw)}"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>`
   +(d.glow>0?`<filter id="${u}f" filterUnits="userSpaceOnUse" x="-16" y="-16" width="${W+32}" height="${H+32}"><feGaussianBlur in="SourceGraphic" stdDeviation="${n(d.glow*4)}" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`:'')+'</defs>';
  return defs+(d.glow>0?`<g filter="url(#${u}f)">${g}</g>`:g)}
 
@@ -250,7 +253,7 @@ window.dvOpen=(el,m='blk')=>{mode=m;ed=el||null;
  else{try{dd=el?{...D0(),...JSON.parse(el.dataset.d)}:D0()}catch{dd=D0()}if(!el&&ui.dvl&&ui.dvp?.[ui.dvl])Object.assign(dd,ui.dvp[ui.dvl])}
  if(!el&&m==='blk'&&!dd.t){const f=lastR&&flowOf(lastR.startContainer);dd.t=f?.querySelector('h1')?.textContent.trim()||D.title||''}
  $d('h2').textContent=m==='roll'?'판정 꾸미기':'타이틀바와 구분선';$d('#dv-go').textContent=m==='roll'?'판정에 쓰기':el?'고치기':'넣기';$d('#dv-rm').hidden=m==='roll'?!D.rdv:!el;$d('#dv-rm').textContent=m==='roll'?'판정 꾸밈 끄기':'블록 지우기';
- $d('#dv-txt').hidden=m==='roll';ui_();document.getElementById('d-dv').showModal();seeSt()};
+ $d('#dv-txt').hidden=m==='roll';ui_();document.getElementById('d-dv').showModal();pv();seeSt()};
 /* 고른 디자인이 목록 안에 보이게 */
 function seeSt(){const on=$d('#dv-st [aria-pressed=true]'),bx=$d('#dv-st');if(!on||!bx.clientHeight)return;const a=on.getBoundingClientRect(),b=bx.getBoundingClientRect();if(a.top<b.top||a.bottom>b.bottom)bx.scrollTop+=a.top-b.top-8}
 function ui_(){const sc=$d('#dv-st').scrollTop;const d=dd,f=DVS[d.st]?.f;
@@ -278,10 +281,11 @@ function col(){const tc=dd.tc?okHex(dd.tc):'';$d('#dv-col').innerHTML=[['c1','�
 function ps(){const a=Object.keys(ui.dvp||{});$d('#dv-ps').innerHTML=a.length?a.map(n=>`<li><button data-dp="${esc(n)}" aria-pressed="${ui.dvl===n}">${esc(n)}</button><button data-dpd="${esc(n)}" aria-label="${esc(n)} 지우기" title="지우기">${icon('trash-2')}</button></li>`).join(''):'<li><small>저장한 스타일이 없습니다</small></li>'}
 function pv(){const p=$d('#dv-pv');p.className='bk '+document.getElementById('stage').className.replace(/\bbk\b/,'')+(mode==='roll'?' rdv'+(tcOf(dd)?' rvon':'')+(dvPl(dd)?' rvp':''):'');
  if(mode==='roll'){p.setAttribute('style',dvVars(dd,'rv'));p.innerHTML=`<div class="flow pvf"><p class="n">문을 밀자 오래된 경첩이 비명을 질렀다.</p><p class="r"><b class="nm">한도윤</b>CC&lt;=70 【관찰 및 탐색】<br>(1D100&lt;=70) <span class="ok">＞ 42 ＞ 성공</span></p><p class="r"><b class="nm">서이안</b>CC&lt;=55 【듣기】<br>(1D100&lt;=55) <span class="ng">＞ 88 ＞ 실패</span></p></div>`;
-  const sv=D.rdv;D.rdv=dd;p.querySelectorAll('.r').forEach(paint);D.rdv=sv}
- else{p.removeAttribute('style');const f=document.createElement('div');f.className='flow pvf';f.innerHTML='<p class="n">앞 문단의 마지막 줄입니다.</p>';const e=dvEl(dd);f.append(e);f.insertAdjacentHTML('beforeend','<p class="n">다음 문단이 이어집니다.</p>');p.replaceChildren(f);paint(e)}}
-function palDv(c){const s=[...c].sort((a,b)=>satOf(b)-satOf(a));Object.assign(dd,{c1:s[0],c2:s[1]||s[0],tc:''});}
-{const dl=document.getElementById('d-dv');
+  fitPv();const sv=D.rdv;D.rdv=dd;p.querySelectorAll('.r').forEach(paint);D.rdv=sv;fitPv()}
+ else{p.removeAttribute('style');const f=document.createElement('div');f.className='flow pvf';f.innerHTML='<p class="n">앞 문단의 마지막 줄입니다.</p>';const e=dvEl(dd);f.append(e);f.insertAdjacentHTML('beforeend','<p class="n">다음 문단이 이어집니다.</p>');p.replaceChildren(f);fitPv();paint(e)}}
+function palDv(c){const s=[...c].sort((a,b)=>satOf(b)-satOf(a));Object.assign(dd,{c1:s[0],c2:s[1]||s[0],tc:''});}/* 미리보기는 실제 본문 너비로 조판하고, 화면이 좁으면 통째로 줄여 보여 준다(책과 줄바꿈이 같다) */
+function fitPv(){const p=$d('#dv-pv'),b=p.parentElement,cs=getComputedStyle(b),av=b.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);p.style.width=G.tw+'px';if(!(av>0))return;const k=Math.min(1,av/G.tw);p.style.transform=k<1?`scale(${k})`:'';p.style.marginLeft=k<1?'0':'';p.style.marginBottom=k<1?-(1-k)*p.offsetHeight+'px':''}
+{const dl=document.getElementById('d-dv');addEventListener('resize',()=>{if(dl.open)fitPv()});
  dl.addEventListener('input',e=>{const t=e.target,x=t.dataset;
   if(x.dc){dd[x.dc]=t.value;const h=dl.querySelector(`[data-dh="${x.dc}"]`);if(h)h.value=t.value;if(x.dc==='tc')dl.querySelector('[data-tca]')?.removeAttribute('aria-pressed')}
   else if(x.dh){if(!/^#[0-9a-f]{6}$/i.test(t.value))return;dd[x.dh]=t.value.toLowerCase();dl.querySelector(`[data-dc="${x.dh}"]`).value=dd[x.dh]}
