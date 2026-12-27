@@ -52,3 +52,16 @@
 .st-sm-pill .d1{color:var(--dvc1)}
 .st-sm-pill .dvt{padding-left:2mm}
 .st-sm-rail{min-height:calc(var(--dvfs)*2.4)}
+.st-or-plaque{padding-top:calc(var(--dvpy) + 2mm);padding-bottom:calc(var(--dvpy) + 2mm)}
+/* 큰 번호 */
+.dv-num{justify-content:flex-start;gap:2.5mm;padding-bottom:calc(var(--dvpy) + 1.5mm)}
+.dv-num .dvt{align-items:flex-start;text-align:left;max-width:80%}
+.dv-num .dn{font-size:calc(var(--dvfs)*2.6);font-weight:700;line-height:.9;letter-spacing:-.04em;color:var(--dvc1);font-family:var(--fh,var(--fb)),GB,JP}
+.dv-num .dn0{color:var(--dvc2)}
+.dv-num.al-r{flex-direction:row-reverse}.dv-num.al-r .dvt{align-items:flex-end;text-align:right}
+.dv-num.al-c{justify-content:center}
+/* 화살표 번호 */
+.st-tb-chev .dvt{margin-left:8.5mm}
+.st-tb-chev .dvr{display:inline-flex;align-items:baseline;gap:.4em}
+.st-tb-chev .dn{font-size:var(--dvfs);color:var(--dvc1);font-weight:700}.st-tb-chev .dn i{font-style:normal;color:var(--dvc2);margin-right:.3em;font-weight:400}
+.st-tb-block .dvt{margin-left:0}

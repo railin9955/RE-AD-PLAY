@@ -25,10 +25,17 @@ const DVS={
  'cs-arrow':{f:'cs',lb:'별과 화살',lay:'c'},
  'cs-orbit':{f:'cs',lb:'궤도',lay:'c'},
  'ch':{f:'ch',lb:'특수문자',lay:'c'},
+ 'or-plaque':{f:'or',lb:'현판 액자',lay:'c'},
+ 'or-fret':{f:'or',lb:'회문 창살',lay:'c'},
+ 'or-dia':{f:'or',lb:'마름모 당초',lay:'c'},
+ 'kr-flower':{f:'or',lb:'꽃 문양',lay:'c'},
  'or-cloud':{f:'or',lb:'구름무늬',lay:'c'},
  'or-seal':{f:'or',lb:'붓선과 낙관',lay:'c'},
  'kr-dan':{f:'or',lb:'단청 띠',lay:'c'},
  'kr-knot':{f:'or',lb:'매듭',lay:'c'},
+ 'tb-num':{f:'tb',lb:'큰 번호',lay:'num'},
+ 'tb-chev':{f:'tb',lb:'화살표 번호',lay:'l'},
+ 'tb-block':{f:'tb',lb:'색 막대 끝',lay:'l'},
  'tb-bar':{f:'tb',lb:'제목 막대',lay:'bar',tc:'on'},
  'tb-win':{f:'tb',lb:'창 제목줄',lay:'bar',tc:'on'},
  'tb-tab':{f:'tb',lb:'탭',lay:'l'},
@@ -36,12 +43,12 @@ const DVS={
  'co-label':{f:'co',lb:'이름표 상자',lay:'co',tc:'on'}};
 /* 갈래별 처음 색 */
 const FC={sm:{c1:'#1f2226',c2:'#9aa3ad',glow:0,gr:0},cy:{c1:'#1aa7e0',c2:'#ff2bd6',glow:.5,gr:0},cs:{c1:'#b8913a',c2:'#e3c98a',glow:.2,gr:0},ch:{c1:'#3a3f47',c2:'#9aa3ad',glow:0,gr:0},
- or:{c1:'#2b2b2b',c2:'#b23a2e',glow:0,gr:0},tb:{c1:'#27344d',c2:'#6b84b0',glow:0,gr:1},co:{c1:'#b23a2e',c2:'#f3e7d9',glow:0,gr:0}};
-const KD={c1:'#2f6b4f'}; /* 단청은 녹청을 주색으로 */
+ or:{c1:'#a12a2a',c2:'#c9a24a',glow:0,gr:0},tb:{c1:'#27344d',c2:'#6b84b0',glow:0,gr:1},co:{c1:'#b23a2e',c2:'#f3e7d9',glow:0,gr:0}};
+const SC={'kr-dan':{c1:'#2f6b4f',c2:'#b23a2e'},'or-plaque':{c1:'#2f8f83',c2:'#c9a24a'},'kr-flower':{c1:'#6b4a3a',c2:'#c9a24a'},'or-seal':{c1:'#2b2b2b',c2:'#b23a2e'},'or-cloud':{c1:'#2b2b2b',c2:'#b23a2e'},'kr-knot':{c1:'#2f6b4f',c2:'#b23a2e'}}; /* 디자인별 처음 색 */
 /* 특수문자 장식(왼쪽, 오른쪽). 글이 없으면 둘을 이어 한 줄로 쓴다 */
 const ORN=[['━━━━━━┓ ✠ ','┏━━━━━━'],['⊱ ──── {⋆','⋆} ──── ⊰'],['══✿══╡°˖✧','✧˖°╞══✿══'],['。☆✼★━━━━','━━━━★✼☆。'],['≿━━━━༺','༻━━━━≾'],['━─━─「','」─━─━'],
  ['◆:*:◇:*:','*:◇:*:◆'],['▬▬ι═════','═════ι▬▬'],['⋆｡˚ ☁︎ ˚｡⋆','⋆｡˚☽˚｡⋆'],['✦⋅.˳˳.⋅ॱ˙˙ॱ','ॱ˙˙ॱ⋅.˳˳.⋅✦'],['︵‿︵‿︵','︵‿︵‿︵'],['꒷꒦︶︶︶','︶︶︶꒷꒦'],['*꧁༺','༻꧂*'],['▰▱▰▱▰','▰▱▰▱▰'],['⫘⫘⫘⫘','⫘⫘⫘⫘'],['- - ┈┈∘┈˃̶','˂̶┈∘┈┈ - -']];
-const D0=()=>({st:'sm-line',t:'',s:'',b:'',al:'c',...FC.sm,tc:'',th:1,fs:10,w:100,mt:4,mb:4,py:2,ol:ORN[0][0],or:ORN[0][1]});
+const D0=()=>({st:'sm-line',t:'',s:'',b:'',n:'01',al:'c',...FC.sm,tc:'',th:1,fs:10,w:100,mt:4,mb:4,py:2,ol:ORN[0][0],or:ORN[0][1]});
 const STY=['st','al','c1','c2','tc','glow','gr','th','fs','w','mt','mb','py','ol','or'];
 const dStyle=d=>Object.fromEntries(STY.map(k=>[k,d[k]]));
 const SL=[['크기',[['fs','글자 크기',6,24,.5,'pt'],['w','너비',30,100,1,'%'],['py','위아래 안쪽',0,8,.25,'mm'],['mt','위 간격',0,16,.5,'mm'],['mb','아래 간격',0,16,.5,'mm']]],
@@ -53,6 +60,8 @@ function dvEl(d){const e=document.createElement('div'),s=DVS[d.st]||DVS['sm-line
  e.style.cssText=dvVars(d);
  const t=d.t?`<span class="d1">${esc(d.t)}</span>`:'',sub=d.s?`<span class="d2">${esc(d.s)}</span>`:'';
  if(d.st==='ch'){const o=(x,c)=>x?`<span class="dvo dvo-${c}">${esc(x)}</span>`:'';e.innerHTML=`<div class="dvt">${t||sub?`<span class="dvr">${o(d.ol,'l')}${t}${o(d.or,'r')}</span>${sub}`:`<span class="dvr">${o(d.ol+d.or,'l')}</span>`}</div>`}
+ else if(s.lay==='num'){const nn=String(d.n||'');e.innerHTML=`${nn?`<span class="dn"><span class="dn0">${esc(nn.slice(0,-1))}</span>${esc(nn.slice(-1))}</span>`:''}<div class="dvt">${t}${sub}</div>`}
+ else if(d.st==='tb-chev'){e.innerHTML=`<div class="dvt"><span class="dvr">${t}${d.n?`<span class="dn">${t?'<i>/</i>':''}${esc(d.n)}</span>`:''}</span>${sub}</div>`}
  else e.innerHTML=`<div class="dvt">${t}${sub}</div>`+(s.lay==='co'&&d.b?`<div class="dvb">${esc(d.b).replace(/\n/g,'<br>')}</div>`:'');
  return e}
 const dvVars=window.dvVars=(d,p='dv')=>{const tc=tcOf(d);return`--${p}c1:${okHex(d.c1)};--${p}c2:${okHex(d.c2)};--${p}fs:${+d.fs}pt;--${p}w:${+d.w}%;--${p}mt:${+d.mt}mm;--${p}mb:${+d.mb}mm;--${p}py:${+d.py}mm;--${p}g:${+d.glow};--${p}gc:${okHex(d.c1)}${tc?`;--${p}tc:${tc}`:''}`};
@@ -125,6 +134,20 @@ function art(d,W,H,tr){const s=DVS[d.st];if(!s||d.st==='ch')return'';const c1=ok
  case'cs-arrow':{const r=3+th;
   g=spark(x0-r,cy,r)+spark(x1+r,cy,r)+arr(x0-r*2-12,cy,1)+arr(x1+r*2+12,cy,-1)+`<line x1="${n(W*.18)}" y1="${cy}" x2="${n(x0-r*2-14)}" y2="${cy}" stroke="${c1}" stroke-width=".7" stroke-dasharray="1 3"/><line x1="${n(x1+r*2+14)}" y1="${cy}" x2="${n(W*.82)}" y2="${cy}" stroke="${c1}" stroke-width=".7" stroke-dasharray="1 3"/>`
    +arr(W*.18-10,cy,-1)+arr(W*.82+10,cy,1)+tap(0,W*.18-12,cy,th)+tap(W,W*.82+12,cy,th)+spark(4,cy,2.2)+spark(W-4,cy,2.2);break}
+ case'or-plaque':{const X=Math.max(8,tr.x-22),Rr=Math.min(W-8,tr.x+tr.w+22),Y=Math.max(1,tr.y-6),B=Math.min(H-1,tr.y+tr.h+6),k=Math.min(7,(B-Y)/3),
+   pl=(x,y,r,b,k)=>`M${n(x+k)} ${n(y)}H${n(r-k)}A${n(k)} ${n(k)} 0 0 0 ${n(r)} ${n(y+k)}V${n(b-k)}A${n(k)} ${n(k)} 0 0 0 ${n(r-k)} ${n(b)}H${n(x+k)}A${n(k)} ${n(k)} 0 0 0 ${n(x)} ${n(b-k)}V${n(y+k)}A${n(k)} ${n(k)} 0 0 0 ${n(x+k)} ${n(y)}Z`;
+  g=`<path d="${pl(X,Y,Rr,B,k)}" fill="${P}"/><path d="${pl(X+2.5,Y+2.5,Rr-2.5,B-2.5,Math.max(1,k-2))}" fill="#fbf6ea"/><path d="${pl(X+4,Y+4,Rr-4,B-4,Math.max(1,k-3))}" fill="none" stroke="${c2}" stroke-width=".7"/>`
+   +dia(X-1,(Y+B)/2,4,c2)+dia(Rr+1,(Y+B)/2,4,c2)+dia((X+Rr)/2,Y,2.6,c2)+dia((X+Rr)/2,B,2.6,c2)
+   +`<path d="M${n(X-6)} ${n((Y+B)/2)}c-4 -6 -12 -6 -12 0s7 5 8 1" fill="none" stroke="${P}" stroke-width="${th}"/><path d="M${n(Rr+6)} ${n((Y+B)/2)}c4 -6 12 -6 12 0s-7 5 -8 1" fill="none" stroke="${P}" stroke-width="${th}"/>`;break}
+ case'or-fret':{const hk=(x,dir)=>`<path transform="translate(${n(x)} 0) scale(${dir} 1)" d="M16 ${n(cy)}H1V${n(cy-9)}H10V${n(cy-4)}H6" fill="none" stroke="${P}" stroke-width="${th}"/>`,
+   lat=(x,dir)=>`<path transform="translate(${n(x)} 0) scale(${dir} 1)" d="M0 ${n(cy)}V${n(cy-6)}H-8V${n(cy-11)}H-20V${n(cy-6)}H-28V${n(cy)}M-12 ${n(cy-11)}V${n(cy-15)}H-24V${n(cy-11)}" fill="none" stroke="${P}" stroke-width="${th}"/>`;
+  g=hk(2,1)+hk(W-2,-1)+L(16,cy,x0-30,cy)+L(x1+30,cy,W-16,cy)+lat(x0-2,1)+lat(x1+2,-1);break}
+ case'or-dia':{const sc=(x,dir)=>`<path transform="translate(${n(x)} ${n(cy)}) scale(${dir} 1)" d="M0 0c-3 -6 -10 -6 -10 -1c0 4 6 4 6 0" fill="none" stroke="${c1}" stroke-width="${n(th*1.1)}" stroke-linecap="round"/>`,r=3.2+th;
+  g=sc(x0-2,1)+sc(x1+2,-1)+dia(x0-16-r,cy,r)+dia(x0-18-r*3.2,cy,r)+dia(x1+16+r,cy,r)+dia(x1+18+r*3.2,cy,r)
+   +dots(x0-r*4.6-40,x0-r*4.6-24,cy,3)+dots(x1+r*4.6+40,x1+r*4.6+24,cy,3)+tap(0,x0-r*4.6-44,cy)+tap(W,x1+r*4.6+44,cy);break}
+ case'kr-flower':{const r=6+th*1.2,fl=(x)=>{let o='';for(let i=0;i<8;i++){const a=i/8*6.283;o+=`<circle cx="${n(x+Math.cos(a)*r*.55)}" cy="${n(cy+Math.sin(a)*r*.55)}" r="${n(r*.38)}" fill="none" stroke="${c1}" stroke-width=".8"/>`}return o+`<circle cx="${n(x)}" cy="${n(cy)}" r="${n(r*.28)}" fill="${c2}" stroke="${c1}" stroke-width=".8"/>`},
+   lk=(x,dir)=>`<circle cx="${n(x)}" cy="${n(cy)}" r="1.6" fill="none" stroke="${c1}" stroke-width=".8"/><circle cx="${n(x+3.6*dir)}" cy="${n(cy)}" r="1.6" fill="none" stroke="${c1}" stroke-width=".8"/>`;
+  g=fl(x0-r-2)+fl(x1+r+2)+lk(x0-r*2-6,-1)+lk(x1+r*2+6,1)+L(0,cy,x0-r*2-12,cy)+L(x1+r*2+12,cy,W,cy);break}
  case'or-cloud':{const sw=(x,y,m)=>`<path transform="translate(${n(x)} ${n(y)}) scale(${m} 1)" d="M0 0a5 5 0 1 1 5 5a2.6 2.6 0 1 1 -2.6 -2.6M5 5c4 0 6 -3 10 -3" fill="none" stroke="${P}" stroke-width="${th}" stroke-linecap="round"/>`;
   g=sw(x0-6,cy-4,-1)+sw(x1+6,cy-4,1)+L(0,cy-2,x0-24,cy-2)+L(x1+24,cy-2,W,cy-2);break}
  case'or-seal':{const z=Math.min(H-2,Math.max(12,tr.h+4)),sx=x0-z-2,sy=ty-z/2,br=(a,b,dir)=>{const t1=th*2.4,t0=th*.4,y=cy;return dir>0?`<path d="M${n(a)} ${n(y-t1/2)}C${n((a+b)/2)} ${n(y-t1/2)} ${n((a+b)/2)} ${n(y-t0/2)} ${n(b)} ${n(y)}C${n((a+b)/2)} ${n(y+t0/2)} ${n((a+b)/2)} ${n(y+t1/2)} ${n(a)} ${n(y+t1/2)}Z" fill="${P}"/>`:`<path d="M${n(b)} ${n(y-t1/2)}C${n((a+b)/2)} ${n(y-t1/2)} ${n((a+b)/2)} ${n(y-t0/2)} ${n(a)} ${n(y)}C${n((a+b)/2)} ${n(y+t0/2)} ${n((a+b)/2)} ${n(y+t1/2)} ${n(b)} ${n(y+t1/2)}Z" fill="${P}"/>`};
@@ -134,6 +157,9 @@ function art(d,W,H,tr){const s=DVS[d.st];if(!s||d.st==='ch')return'';const c1=ok
   g=band(yt)+band(yb);break}
  case'kr-knot':{const r=4+th,k=(x)=>[-r*1.2,0,r*1.2].map(o=>`<path d="M${n(x+o)} ${n(cy-r)}L${n(x+o+r)} ${n(cy)}L${n(x+o)} ${n(cy+r)}L${n(x+o-r)} ${n(cy)}Z" fill="none" stroke="${P}" stroke-width="${n(th*.9)}"/>`).join('');
   g=k(x0-r*2.4)+k(x1+r*2.4)+L(0,cy,x0-r*4.8,cy)+L(x1+r*4.8,cy,W,cy);break}
+ case'tb-num':{const y=H-th/2-.5;g=L(0,y,W,y,`opacity=".5"`)+`<rect x="0" y="${n(y-th*1.2)}" width="${n(Math.max(24,tr.x-6))}" height="${n(th*2.4)}" fill="${P}"/>`;break}
+ case'tb-chev':{const h=Math.max(8,Math.min(tr.h,16)),y=ty-h/2,w=h*.7,cv=x=>`<path d="M${n(x)} ${n(y)}L${n(x+w)} ${n(ty)}L${n(x)} ${n(y+h)}Z" fill="${P}"/>`;g=cv(2)+cv(2+w*.95)+L(x1+6,ty,W,ty,`opacity=".35"`);break}
+ case'tb-block':{const h=Math.max(6,tr.h*.62),y=ty-h/2+1;g=`<rect x="${n(x1+2)}" y="${n(y)}" width="${n(Math.max(0,W-x1-2))}" height="${n(h)}" fill="${PL}"/>`;break}
  case'tb-bar':g=`<rect x="0" y="0" width="${W}" height="${H}" rx="2" fill="${PL}"/><rect x="0" y="0" width="4" height="${H}" rx="1" fill="${c2}"/>`;break;
  case'tb-win':{const r=3.2;g=`<rect x="${n(th/2)}" y="${n(th/2)}" width="${n(W-th)}" height="${n(H-th)}" rx="4" fill="${PL}" stroke="${c1}" stroke-width="${th}"/>`+[0,1,2].map(i=>`<circle cx="${n(W-10-i*11)}" cy="${n(H/2)}" r="${r}" fill="none" stroke="${onC(c1)}" stroke-opacity=".85" stroke-width="1"/>`).join('');break}
  case'tb-tab':{const X=Math.max(0,tr.x-12),R=Math.min(W,tr.x+tr.w+12),T=Math.max(1,tr.y-4),B=H-th/2;
@@ -177,7 +203,7 @@ function ui_(){const d=dd,f=DVS[d.st]?.f;
  $d('#dv-st').innerHTML=Object.entries(DVS).filter(([,v])=>v.f===f).map(([k,v])=>`<button data-st="${k}" aria-pressed="${d.st===k}">${v.lb}</button>`).join('');
  $d('#dv-orn').hidden=d.st!=='ch';$d('#dv-ol').value=d.ol;$d('#dv-or').value=d.or;
  $d('#dv-ornl').innerHTML=ORN.map(([a,b],i)=>`<button data-orn="${i}" title="${esc(a+'글'+b)}">${esc(a.trim().slice(-4))}…${esc(b.trim().slice(0,4))}</button>`).join('');
- $d('#dv-t').value=d.t;$d('#dv-s').value=d.s;$d('#dv-b').value=d.b;$d('#dv-bw').hidden=DVS[d.st]?.lay!=='co';
+ $d('#dv-t').value=d.t;$d('#dv-s').value=d.s;$d('#dv-n').value=d.n||'';$d('#dv-nw').hidden=!['tb-num','tb-chev'].includes(d.st);$d('#dv-b').value=d.b;$d('#dv-bw').hidden=DVS[d.st]?.lay!=='co';
  $d('#dv-al').innerHTML=[['l','왼쪽'],['c','가운데'],['r','오른쪽']].map(([k,l])=>`<button data-al="${k}" aria-pressed="${d.al===k}">${l}</button>`).join('');
  const chs=[...new Set(D.ch.map(c=>(c.html.match(/<h1[^>]*>(.*?)<\/h1>/)||[])[1]).filter(Boolean).map(h=>h.replace(/<[^>]+>/g,'').trim()))],nms=[...new Set(Object.values(D.sp).map(s=>s.n).filter(Boolean))];
  $d('#dv-q').innerHTML=`<option value="">골라서 제목에 넣기</option>${chs.length?`<optgroup label="장 제목">${chs.map(t=>`<option>${esc(t)}</option>`).join('')}</optgroup>`:''}${nms.length?`<optgroup label="캐릭터 이름">${nms.map(t=>`<option>${esc(t)}</option>`).join('')}</optgroup>`:''}${D.title?`<optgroup label="책 정보"><option>${esc(D.title)}</option>${D.sub?`<option>${esc(D.sub)}</option>`:''}</optgroup>`:''}`;
@@ -199,12 +225,12 @@ function palDv(c){const s=[...c].sort((a,b)=>satOf(b)-satOf(a));Object.assign(dd
   if(x.dc){dd[x.dc]=t.value;const h=dl.querySelector(`[data-dh="${x.dc}"]`);if(h)h.value=t.value;if(x.dc==='tc')dl.querySelector('[data-tca]')?.removeAttribute('aria-pressed')}
   else if(x.dh){if(!/^#[0-9a-f]{6}$/i.test(t.value))return;dd[x.dh]=t.value.toLowerCase();dl.querySelector(`[data-dc="${x.dh}"]`).value=dd[x.dh]}
   else if(x.ds){dd[x.ds]=+t.value;t.nextElementSibling.textContent=t.value+SL.flatMap(g=>g[1]).find(m=>m[0]===x.ds)[5]}
-  else if(t.id==='dv-t')dd.t=t.value;else if(t.id==='dv-s')dd.s=t.value;else if(t.id==='dv-b')dd.b=t.value;else if(t.id==='dv-ol')dd.ol=t.value;else if(t.id==='dv-or')dd.or=t.value;
+  else if(t.id==='dv-n')dd.n=t.value;else if(t.id==='dv-t')dd.t=t.value;else if(t.id==='dv-s')dd.s=t.value;else if(t.id==='dv-b')dd.b=t.value;else if(t.id==='dv-ol')dd.ol=t.value;else if(t.id==='dv-or')dd.or=t.value;
   else return;pv()});
  dl.addEventListener('change',e=>{const t=e.target;if(t.id==='dv-gr')dd.gr=t.checked?1:0;else if(t.id==='dv-q'){if(!t.value)return;dd.t=t.value;$d('#dv-t').value=t.value;t.value=''}else return;pv()});
  dl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset;
-  if(x.fam){const k=Object.keys(DVS).find(s=>DVS[s].f===x.fam);Object.assign(dd,{st:k,...FC[x.fam],tc:''},k==='kr-dan'?KD:{});dd.al=DVS[k].lay==='l'||DVS[k].lay==='bar'||DVS[k].lay==='co'?'l':'c';ui_()}
-  else if(x.st){const was=DVS[dd.st].f;dd.st=x.st;if(x.st==='kr-dan')Object.assign(dd,KD);if(DVS[x.st].f!==was)Object.assign(dd,FC[DVS[x.st].f]);dd.al=DVS[x.st].lay==='c'?'c':'l';ui_()}
+  if(x.fam){const k=Object.keys(DVS).find(s=>DVS[s].f===x.fam);Object.assign(dd,{st:k,...FC[x.fam],tc:''},SC[k]||{});dd.al=DVS[k].lay==='l'||DVS[k].lay==='bar'||DVS[k].lay==='co'?'l':'c';ui_()}
+  else if(x.st){const pd={...FC[DVS[dd.st].f],...SC[dd.st]},same=dd.c1===pd.c1&&dd.c2===pd.c2,fw=DVS[x.st].f!==DVS[dd.st].f;dd.st=x.st;if(same||fw)Object.assign(dd,FC[DVS[x.st].f],SC[x.st]||{});dd.al=DVS[x.st].lay==='c'?'c':'l';ui_()}
   else if(x.orn!=null){[dd.ol,dd.or]=ORN[+x.orn];$d('#dv-ol').value=dd.ol;$d('#dv-or').value=dd.or;pv()}
   else if(x.al){dd.al=x.al;ui_()}
   else if(x.pal!=null){palDv(PALS[+x.pal][1]);col();pv()}
