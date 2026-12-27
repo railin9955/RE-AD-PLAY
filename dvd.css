@@ -14,7 +14,7 @@
 /* 왼쪽 제목(밑줄, 탭, 태그) */
 .dv-l{justify-content:flex-start}.dv-l .dvt{align-items:flex-start;text-align:left;margin-left:4mm;max-width:80%}
 .dv-l.al-c{justify-content:center}.dv-l.al-c .dvt{margin-left:0;align-items:center}.dv-l.al-r{justify-content:flex-end}.dv-l.al-r .dvt{margin:0 8mm 0 0}
-.st-cy-tag .dvt,.st-cy-plate .dvt{margin-left:3mm}
+.st-cy-plate .dvt{margin-left:9mm}.st-cy-tag .dvt{margin-left:13mm}
 .st-tb-tab .dvt{margin-left:5mm}
 /* 막대 안 제목 */
 .dv-bar{padding-left:4mm;padding-right:4mm}

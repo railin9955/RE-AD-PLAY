@@ -23,14 +23,14 @@ const DVS={
  'cs-sun':{f:'cs',lb:'햇살',lay:'c'},
  'cs-star':{f:'cs',lb:'팔각 별',lay:'c'},
  'cs-arrow':{f:'cs',lb:'별과 화살',lay:'c'},
- 'cs-orbit':{f:'cs',lb:'궤도',lay:'c'},
+ 'cs-orbit':{f:'cs',lb:'고리 점',lay:'c'},
  'ch':{f:'ch',lb:'특수문자',lay:'c'},
  'or-plaque':{f:'or',lb:'현판 액자',lay:'c'},
  'or-fret':{f:'or',lb:'회문 창살',lay:'c'},
  'or-dia':{f:'or',lb:'마름모 당초',lay:'c'},
  'kr-flower':{f:'or',lb:'꽃 문양',lay:'c'},
- 'or-cloud':{f:'or',lb:'구름무늬',lay:'c'},
- 'or-seal':{f:'or',lb:'붓선과 낙관',lay:'c'},
+ 'or-cloud':{f:'or',lb:'구름 반원',lay:'c'},
+ 'or-seal':{f:'or',lb:'둥근 문양',lay:'c'},
  'kr-dan':{f:'or',lb:'단청 띠',lay:'c'},
  'kr-knot':{f:'or',lb:'매듭',lay:'c'},
  'tb-num':{f:'tb',lb:'큰 번호',lay:'num'},
@@ -49,7 +49,7 @@ const DVS={
 /* 갈래별 처음 색 */
 const FC={sm:{c1:'#1f2226',c2:'#9aa3ad',glow:0,gr:0},cy:{c1:'#1aa7e0',c2:'#ff2bd6',glow:.5,gr:0},cs:{c1:'#b8913a',c2:'#e3c98a',glow:.2,gr:0},ch:{c1:'#3a3f47',c2:'#9aa3ad',glow:0,gr:0},
  or:{c1:'#a12a2a',c2:'#c9a24a',glow:0,gr:0},tb:{c1:'#27344d',c2:'#6b84b0',glow:0,gr:1},co:{c1:'#1f2226',c2:'#9aa3ad',glow:0,gr:0}};
-const SC={'kr-dan':{c1:'#2f6b4f',c2:'#b23a2e'},'or-plaque':{c1:'#2f8f83',c2:'#c9a24a'},'kr-flower':{c1:'#6b4a3a',c2:'#c9a24a'},'or-seal':{c1:'#2b2b2b',c2:'#b23a2e'},'or-cloud':{c1:'#2b2b2b',c2:'#b23a2e'},'kr-knot':{c1:'#2f6b4f',c2:'#b23a2e'},'co-left':{c1:'#b23a2e',c2:'#f3e7d9'},'co-label':{c1:'#b23a2e',c2:'#f3e7d9'}}; /* 디자인별 처음 색 */
+const SC={'kr-dan':{c1:'#2f6b4f',c2:'#b23a2e'},'or-plaque':{c1:'#2f8f83',c2:'#c9a24a'},'kr-flower':{c1:'#6b4a3a',c2:'#c9a24a'},'or-seal':{c1:'#8a6a3c',c2:'#b23a2e'},'or-cloud':{c1:'#9b2226',c2:'#b23a2e'},'kr-knot':{c1:'#2f6b4f',c2:'#b23a2e'},'co-left':{c1:'#b23a2e',c2:'#f3e7d9'},'co-label':{c1:'#b23a2e',c2:'#f3e7d9'}}; /* 디자인별 처음 색 */
 /* 특수문자 장식(왼쪽, 오른쪽). 글이 없으면 둘을 이어 한 줄로 쓴다 */
 const ORN=[['━━━━━━┓ ✠ ','┏━━━━━━'],['⊱ ──── {⋆','⋆} ──── ⊰'],['══✿══╡°˖✧','✧˖°╞══✿══'],['。☆✼★━━━━','━━━━★✼☆。'],['≿━━━━༺','༻━━━━≾'],['━─━─「','」─━─━'],
  ['◆:*:◇:*:','*:◇:*:◆'],['▬▬ι═════','═════ι▬▬'],['⋆｡˚ ☁︎ ˚｡⋆','⋆｡˚☽˚｡⋆'],['✦⋅.˳˳.⋅ॱ˙˙ॱ','ॱ˙˙ॱ⋅.˳˳.⋅✦'],['︵‿︵‿︵','︵‿︵‿︵'],['꒷꒦︶︶︶','︶︶︶꒷꒦'],['*꧁༺','༻꧂*'],['▰▱▰▱▰','▰▱▰▱▰'],['⫘⫘⫘⫘','⫘⫘⫘⫘'],['- - ┈┈∘┈˃̶','˂̶┈∘┈┈ - -']];
@@ -99,37 +99,58 @@ function art(d,W,H,tr){const s=DVS[d.st];if(!s||d.st==='ch')return'';const c1=ok
   g=L(6,cy-o,x0,cy-o)+L(6,cy+o,x0,cy+o)+L(x1,cy-o,W-6,cy-o)+L(x1,cy+o,W-6,cy+o)+cap(3,1)+cap(W-3,-1);break}
  case'sm-pill':{const r=H/2,pw=has?tr.w+tr.x+12:0;g=`<rect x="0" y="0" width="${W}" height="${H}" rx="${n(r)}" fill="${PL}"/>`+(has?`<rect x="2" y="2" width="${n(pw)}" height="${n(H-4)}" rx="${n(r-2)}" fill="${onC(c1)}"/><circle cx="${n(tr.x-6)}" cy="${n(H/2)}" r="2.2" fill="${c1}"/>`:'');break}
  case'sm-rail':{const r=H/2;g=`<rect x="0" y="0" width="${W}" height="${H}" rx="${n(r)}" fill="${PL}"/>`+`<line x1="${n(r)}" y1="${n(cy)}" x2="${n(x0)}" y2="${n(cy)}" stroke="${onC(c1)}" stroke-width="${n(th*.8)}"/><line x1="${n(x1)}" y1="${n(cy)}" x2="${n(W-r)}" y2="${n(cy)}" stroke="${onC(c1)}" stroke-width="${n(th*.8)}"/><circle cx="${n(r)}" cy="${n(cy)}" r="2.4" fill="${onC(c1)}"/><circle cx="${n(W-r)}" cy="${n(cy)}" r="2.4" fill="${onC(c1)}"/>`;break}
- case'cy-hud':{const k=8,X=bx,Y=by,R=bx+bw,B=by+bh,pp=`fill="none" stroke="${P}" stroke-width="${th}"`;
-  g=`<path d="M${X} ${Y+k}V${Y}H${X+k}M${R-k} ${Y}H${R}V${Y+k}M${R} ${B-k}V${B}H${R-k}M${X+k} ${B}H${X}V${B-k}" ${pp}/>`
-   +L(0,cy,X-10,cy)+L(R+10,cy,W,cy)+`<path d="M${X-10} ${cy}l4 -4h4M${R+10} ${cy}l-4 4h-4" ${pp}/>`
-   +[0,6,12].map(o=>`<rect x="${o}" y="${n(cy-6)}" width="3" height="3" fill="${c2}"/><rect x="${n(W-3-o)}" y="${n(cy+3)}" width="3" height="3" fill="${c2}"/>`).join('')
-   +L(18,cy+5,Math.max(18,X-24),cy+5,`stroke-dasharray="1 3" opacity=".7"`);break}
- case'cy-seg':{const h=Math.max(4,th*3),sl=(x,dir)=>[0,1,2,3].map(i=>`<path d="M${n(x+i*5*dir)} ${n(cy+h/2)}l${n(3*dir)} ${n(-h)}h${n(2.4*dir)}l${n(-3*dir)} ${n(h)}Z" fill="${c1}"/>`).join('');
-  g=`<rect x="0" y="${n(cy-h/2)}" width="12" height="${n(h)}" fill="${P}"/><rect x="${n(W-12)}" y="${n(cy-h/2)}" width="12" height="${n(h)}" fill="${P}"/>`
-   +`<rect x="12" y="${n(cy-th/2-1)}" width="7" height="${n(th+2)}" fill="none" stroke="${c1}" stroke-width=".8"/><rect x="${n(W-19)}" y="${n(cy-th/2-1)}" width="7" height="${n(th+2)}" fill="none" stroke="${c1}" stroke-width=".8"/>`
-   +L(22,cy,x0-30,cy)+L(x1+30,cy,W-22,cy)+sl(x0-26,1)+sl(x1+26,-1)
-   +(has?`<rect x="${n(tr.x)}" y="${n(Math.min(H-2,tr.y+tr.h+2))}" width="${n(tr.w)}" height="2" fill="${c2}"/>`:'');break}
- case'cy-notch':{const X=Math.max(10,tr.x-10),R=Math.min(W-10,tr.x+tr.w+10),Y=Math.max(1,tr.y-3),B=Math.min(H-1,tr.y+tr.h+3),k=Math.min(10,(B-Y)/2+2),
-   ch=(x,dir)=>[0,1,2].map(i=>`<path d="M${n(x+i*5*dir)} ${n(cy-3)}l${n(3*dir)} 3l${n(-3*dir)} 3" fill="none" stroke="${c2}" stroke-width="1.2"/>`).join('');
-  g=`<path d="M${n(X-k)} ${n(cy)}L${n(X)} ${n(Y)}H${n(R)}L${n(R+k)} ${n(cy)}L${n(R)} ${n(B)}H${n(X)}Z" fill="${c1}" fill-opacity=".12" stroke="${P}" stroke-width="${th}"/>`
-   +L(0,cy,X-k-2,cy)+L(R+k+2,cy,W,cy)
-   +`<path d="M${n(W*.06)} ${n(cy+5)}H${n(X-k-14)}l5 -5M${n(W*.94)} ${n(cy+5)}H${n(R+k+14)}l-5 -5" fill="none" stroke="${c2}" stroke-width="${n(th*.8)}"/>`
-   +ch(X-k-30,1)+ch(R+k+30,-1)+`<rect x="${n(X+4)}" y="${n(Y-2.5)}" width="${n(Math.max(6,(R-X)*.3))}" height="2" fill="${c1}"/><rect x="${n(R-4-Math.max(6,(R-X)*.3))}" y="${n(B+.5)}" width="${n(Math.max(6,(R-X)*.3))}" height="2" fill="${c1}"/>`;break}
- case'cy-plate':{const X=Math.max(0,tr.x-10),R=Math.min(W-40,tr.x+tr.w+16),Y=Math.max(2,tr.y-3),B=Math.min(H-4,tr.y+tr.h+3),sk=(B-Y)*.6;
-  g=`<path d="M${n(X)} ${n(Y)}H${n(R)}L${n(R+sk)} ${n(B)}H${n(X)}Z" fill="${PL}"/>`
-   +`<path d="M${n(X+6)} ${n(Y-2.5)}H${n(R+sk+12)}L${n(R+sk+22)} ${n(B-2)}H${n(W*.96)}" fill="none" stroke="${c1}" stroke-width="${n(th*.7)}" opacity=".7"/>`
-   +[0,1,2,3,4].map(i=>`<path d="M${n(R+sk+28+i*5)} ${n(B+2)}l3 -4h2l-3 4Z" fill="${c2}" opacity=".8"/>`).join('')
-   +`<path d="M${n(X)} ${n(B+3)}H${n(R)}l3 3H${n(X+20)}Z" fill="${c1}" opacity=".55"/>`;break}
- case'cy-tag':{const X=Math.max(1,tr.x-10),Y=Math.max(1,tr.y-3),R=Math.min(W-30,tr.x+tr.w+12),B=Math.min(H-1,tr.y+tr.h+3),k=7;g+=[0,1,2,3,4,5,6,7].map(i=>`<path d="M${n(R+10+i*7)} ${n(cy+3)}l3 -6h3l-3 6Z" fill="${c1}" opacity="${n(.9-i*.09)}"/>`).join('');
-  g+=`<path d="M${n(X+k)} ${n(Y)}H${n(R)}V${n(B-k)}L${n(R-k)} ${n(B)}H${n(X)}V${n(Y+k)}Z" fill="${PL}"/>`+L(R+66,cy,W-16,cy)+`<line x1="${n(R+6)}" y1="${n(B+2)}" x2="${n(W-16)}" y2="${n(B+2)}" stroke="${c1}" stroke-width=".7" stroke-dasharray="2 2"/>`
-   +`<path d="M${n(W-14)} ${n(cy-4)}l4 4l-4 4M${n(W-8)} ${n(cy-4)}l4 4l-4 4" fill="none" stroke="${c1}" stroke-width="${th}"/>`
-   +`<rect x="${n(R-k-14)}" y="${n(B-2)}" width="14" height="2" fill="${c2}"/>`;break}
- case'cs-orbit':{const rx=Math.max(24,tr.w/2+18),ry=Math.max(8,Math.min(H/2-1,tr.h/2+6)),a=-.5,px=cx+rx*Math.cos(a),py=ty+ry*Math.sin(a);
-  g=`<ellipse cx="${n(cx)}" cy="${n(ty)}" rx="${n(rx)}" ry="${n(ry)}" fill="none" stroke="${P}" stroke-width="${n(th*.8)}"/><circle cx="${n(px)}" cy="${n(py)}" r="${n(2+th)}" fill="${c2}"/>`
-   +L(0,cy,cx-rx-6,cy)+L(cx+rx+6,cy,W,cy)+[[.18,-5],[.3,4],[.7,-4],[.83,5],[.06,3],[.94,-3]].map(([f,o])=>`<circle cx="${n(W*f)}" cy="${n(cy+o)}" r="${n(.6+th*.3)}" fill="${c1}"/>`).join('');break}
- case'cs-moon':{const r=5+th;
-  g=cres(x0-r*1.1,cy,r,-1)+cres(x0-r*3.3,cy,r*.8,-1)+cres(x1+r*1.1,cy,r,1)+cres(x1+r*3.3,cy,r*.8,1)+dots(x0-r*5.2-28,x0-r*5.2,cy)+dots(x1+r*5.2+28,x1+r*5.2,cy)
-   +tap(0,x0-r*5.2-32,cy)+tap(W,x1+r*5.2+32,cy)+spark(x0-r*2.2,cy-r*1.6,1.6,c2)+spark(x1+r*2.2,cy+r*1.6,1.6,c2);break}
+ case'cy-hud':{/* 원형 HUD: 글 양옆 원호 + 계단식 회로선 + 색 조각 */
+  const r=Math.max(8,H/2-2),pp=`fill="none" stroke="${P}" stroke-width="${th}"`,pq=`fill="none" stroke="${c1}" stroke-width="${n(th*.6)}" opacity=".7"`;
+  const arc=(x,dir)=>{const a1=-1.05,a2=1.05,p=(a)=>[x-dir*r+dir*r*Math.cos(a),cy+r*Math.sin(a)];const [sx,sy]=p(a1),[ex,ey]=p(a2);
+   const [qx,qy]=p(-.35),[wx,wy]=p(.35);return`<path d="M${n(sx)} ${n(sy)}A${n(r)} ${n(r)} 0 0 ${dir>0?1:0} ${n(ex)} ${n(ey)}" ${pp}/><path d="M${n(qx)} ${n(qy)}A${n(r)} ${n(r)} 0 0 ${dir>0?1:0} ${n(wx)} ${n(wy)}" fill="none" stroke="${c2}" stroke-width="${n(th*2.4)}"/>`};
+  const side=(o,D,dir)=>{if(D<40)return'';const a=o(r*.15),y1=cy-r*.55,y2=cy+r*.55,m=o(D*.42),e=o(D-4);
+   return`<path d="M${n(a)} ${n(cy)}H${n(o(D*.3))}L${n(o(D*.3+6))} ${n(y1)}H${n(o(D*.75))}L${n(o(D*.75+6))} ${n(cy)}H${n(e)}" ${pp}/>`
+   +`<path d="M${n(o(r*.3))} ${n(y2)}H${n(o(D*.22))}L${n(o(D*.22+5))} ${n(y2+4)}H${n(m)}" ${pq}/>`
+   +`<path d="M${n(o(D*.34))} ${n(y1-1)}H${n(o(D*.52))}L${n(o(D*.52-4*1))} ${n(y1+3)}H${n(o(D*.34+4))}Z" fill="${c2}" transform=""/>`
+   +[0,1,2].map(i=>`<rect x="${n(Math.min(o(D*.6+i*6),o(D*.6+i*6)+2*dir)-(dir<0?2:0))}" y="${n(y2+2)}" width="2" height="2" fill="${c1}"/>`).join('')
+   +`<line x1="${n(e)}" y1="${n(cy-4)}" x2="${n(e)}" y2="${n(cy+4)}" stroke="${c1}" stroke-width="${n(th*1.4)}"/>`};
+  g=(has?arc(x0-2,-1)+arc(x1+2,1):'')+side(v=>x0-2-r-v,x0-2-r,-1)+side(v=>x1+2+r+v,W-x1-2-r,1);break}
+ case'cy-seg':{/* 마디 막대: 굵은 토막, 빗금, 가는 선, 끝 마개와 점 */
+  const h=Math.max(3,th*2.6),sl=(x,dir)=>[0,1,2,3,4].map(i=>`<path d="M${n(x+i*4.5*dir)} ${n(cy+h/2)}l${n(2.6*dir)} ${n(-h)}h${n(2*dir)}l${n(-2.6*dir)} ${n(h)}Z" fill="${c1}"/>`).join('');
+  const side=(o,D,dir)=>{if(D<50)return'';const lo=(a,b)=>Math.min(o(a),o(b)),wd=(a,b)=>Math.abs(o(b)-o(a));
+   return`<rect x="${n(lo(4,4+D*.2))}" y="${n(cy-h/2)}" width="${n(wd(4,4+D*.2))}" height="${n(h)}" fill="${P}"/>`
+   +sl(o(D*.2+12),dir)+L(lo(D*.2+38,D-26),cy,lo(D*.2+38,D-26)+wd(D*.2+38,D-26),cy)
+   +`<rect x="${n(lo(D-22,D-10))}" y="${n(cy-1.2)}" width="${n(wd(D-22,D-10))}" height="2.4" fill="none" stroke="${c1}" stroke-width=".7"/>`
+   +`<rect x="${n(lo(D-8,D))}" y="${n(cy-h/2-1)}" width="8" height="${n(h+2)}" fill="${P}"/>`
+   +[0,1,2].map(i=>`<rect x="${n(lo(D*.5+i*5,D*.5+i*5+2))}" y="${n(cy+h/2+2)}" width="2" height="2" fill="${c2}"/>`).join('')};
+  g=side(v=>x0-v,x0,-1)+side(v=>x1+v,W-x1,1);break}
+ case'cy-notch':{/* 네온 계단 레일: 글 위를 덮는 사다리꼴, 아래 받침선, 빗금, 겹화살 */
+  const Yt=Math.max(1,tr.y-3),Yb=Math.min(H-3,tr.y+tr.h+3),k=Math.max(6,(Yb-Yt)*.55),a=Math.max(k+30,x0-4),b=Math.min(W-k-30,x1+4),yr=Math.min(H-2,Yb+1);
+  const pp=`fill="none" stroke="${P}" stroke-width="${th}" stroke-linejoin="round"`,ch=(x,dir)=>[0,1,2,3].map(i=>`<path d="M${n(x+i*4*dir)} ${n(cy-2.6)}l${n(2.6*dir)} 2.6l${n(-2.6*dir)} 2.6" fill="none" stroke="${c2}" stroke-width="1.1"/>`).join('');
+  const s1=W*.04,s2=W*.1;
+  g=`<path d="M0 ${n(yr-5)}H${n(s1)}L${n(s1+5)} ${n(yr)}H${n(a-k)}L${n(a)} ${n(Yt)}H${n(b)}L${n(b+k)} ${n(yr)}H${n(W-s1-5)}L${n(W-s1)} ${n(yr-5)}H${W}" ${pp}/>`
+   +`<path d="M${n(a+k*.6)} ${n(Yb+3.5)}H${n(b-k*.6)}" stroke="${c1}" stroke-width="${n(th*.8)}" opacity=".8"/>`
+   +`<path d="M${n(s2)} ${n(yr-4)}H${n(a-k-6)}L${n(a-k*.4)} ${n(Yt+1)}M${n(W-s2)} ${n(yr-4)}H${n(b+k+6)}L${n(b+k*.4)} ${n(Yt+1)}" fill="none" stroke="${c1}" stroke-width="${n(th*.6)}" opacity=".7"/>`
+   +[0,1,2,3].map(i=>`<path d="M${n(s2+8+i*4)} ${n(yr+3)}l2 -3M${n(W-s2-8-i*4)} ${n(yr+3)}l-2 -3" stroke="${c1}" stroke-width=".9"/>`).join('')
+   +ch(Math.max(s2+30,a-k-40),1)+ch(Math.min(W-s2-30,b+k+40),-1)
+   +`<rect x="${n((a+b)/2-6)}" y="${n(Math.min(H-2,Yb+3))}" width="12" height="2" fill="${c2}"/>`;break}
+ case'cy-plate':{/* 아래 자막판: 기운 검은 판 + 아래 밝은 조각 + 빗금 + 끝이 꺾인 가는 선 */
+  const Y=Math.max(4,tr.y-3),B=Math.min(H-6,tr.y+tr.h+3),sk=(B-Y)*.55,X=Math.max(sk+14,tr.x-12),R=Math.min(W-24,tr.x+tr.w+14),k=(B-Y)*.45;
+  g=`<path d="M${n(X-sk-10)} ${n(B+4)}L${n(X-4)} ${n(Y+3)}H${n(X+2)}L${n(X-sk+6)} ${n(B+4)}Z" fill="${c2}" opacity=".85"/>`
+   +`<path d="M${n(X-sk)} ${n(B)}L${n(X)} ${n(Y)}H${n(R)}L${n(R+k)} ${n(Y+k)}V${n(B)}Z" fill="${PL}"/>`
+   +[0,1,2,3,4,5,6,7].map(i=>`<path d="M${n(X+4+i*3.2)} ${n(Y-1.2)}l2 -3" stroke="${c1}" stroke-width=".8" opacity=".75"/>`).join('')
+   +`<path d="M${n(X-sk-4)} ${n(B+3.2)}H${n(R+k+18)}L${n(R+k+24)} ${n(B-3)}" fill="none" stroke="${c1}" stroke-width="${n(th*.8)}"/>`
+   +`<path d="M${n(R+k+6)} ${n(Y)}H${n(R+k+14)}L${n(R+k+20)} ${n(Y+6)}" fill="none" stroke="${c1}" stroke-width="${n(th*.6)}" opacity=".6"/>`;break}
+ case'cy-tag':{/* 로딩 막대: 왼쪽 겹고리, 글이 얹힌 판, 빗금 채움, 겹화살, 바깥 테 */
+  const r=Math.max(7,H/2-2),rx=Math.max(r+1,tr.x-r-10),Y=Math.max(2,tr.y-3),B=Math.min(H-2,tr.y+tr.h+3),R=Math.min(W-40,tr.x+tr.w+12),E=W-22;
+  g=`<circle cx="${n(rx)}" cy="${n(cy)}" r="${n(r)}" fill="none" stroke="${P}" stroke-width="${th}"/><circle cx="${n(rx)}" cy="${n(cy)}" r="${n(r-3)}" fill="none" stroke="${c1}" stroke-width=".6" stroke-dasharray="2 2"/>`
+   +`<path d="M${n(rx+r*Math.cos(-.9))} ${n(cy+r*Math.sin(-.9))}A${n(r)} ${n(r)} 0 0 1 ${n(rx+r*Math.cos(.9))} ${n(cy+r*Math.sin(.9))}" fill="none" stroke="${c2}" stroke-width="${n(th*2.2)}"/>`
+   +`<path d="M${n(rx+r+3)} ${n(Y-2)}H${n(E-4)}L${n(E+2)} ${n(cy)}L${n(E-4)} ${n(B+2)}H${n(rx+r+3)}" fill="none" stroke="${c1}" stroke-width=".7" opacity=".7"/>`
+   +`<path d="M${n(rx+r+6)} ${n(Y)}H${n(R)}L${n(R+6)} ${n(cy)}L${n(R)} ${n(B)}H${n(rx+r+6)}Z" fill="${PL}"/>`
+   +Array.from({length:Math.max(0,Math.floor((E-R-24)/5))},(_,i)=>`<path d="M${n(R+10+i*5)} ${n(B-1)}l${n((B-Y-2)*.5)} ${n(-(B-Y-2))}h2.2l${n(-(B-Y-2)*.5)} ${n(B-Y-2)}Z" fill="${c1}" opacity="${n(.95-i*.012)}"/>`).join('')
+   +[0,1,2].map(i=>`<path d="M${n(E+4+i*5)} ${n(cy-4)}l4 4l-4 4" fill="none" stroke="${c1}" stroke-width="${n(th*1.2)}" opacity="${n(1-i*.25)}"/>`).join('');break}
+ case'cs-orbit':{/* 고리 점: 끝이 가는 선, 겹고리, 점 줄, 작은 별 */
+  const r=3.4+th,ring=(x)=>`<circle cx="${n(x)}" cy="${n(cy)}" r="${n(r)}" fill="none" stroke="${c1}" stroke-width="${n(Math.max(.6,th*.6))}"/><circle cx="${n(x)}" cy="${n(cy)}" r="${n(r*.38)}" fill="${c1}"/>`;
+  const side=(o,D)=>D<r*14?'':ring(o(r*2.2))+`<circle cx="${n(o(r*4.2))}" cy="${n(cy)}" r="${n(r*.3)}" fill="${c1}"/>`+s8(o(r*6.4),cy,r*1.5)+`<circle cx="${n(o(r*8.6))}" cy="${n(cy)}" r="${n(r*.3)}" fill="${c1}"/>`+ring(o(r*10.6))+tap(o(D),o(r*13),cy);
+  g=side(v=>x0-v,x0)+side(v=>x1+v,W-x1);break}
+ case'cs-moon':{/* 달 위상: 보름달에서 초승달로, 점과 별, 끝이 가는 선 */
+  const r=4.6+th,side=(o,D,dir)=>D<r*14?'':`<circle cx="${n(o(r*1.3))}" cy="${n(cy)}" r="${n(r*.78)}" fill="${c1}"/>`+cres(o(r*3.2),cy,r*.85,dir)+cres(o(r*5),cy,r*.7,dir)+`<circle cx="${n(o(r*6.5))}" cy="${n(cy)}" r="${n(r*.22)}" fill="${c1}"/>`+spark(o(r*8),cy,r*.9)+dots(o(r*9.5),o(r*12.5),cy,4)+tap(o(D),o(r*13.2),cy);
+  g=side(v=>x0-v,x0,-1)+side(v=>x1+v,W-x1,1);break}
  case'cs-sun':{const r=3.6+th;
   g=sun(x0-r-6,cy,r)+sun(x1+r+6,cy,r)+dots(x0-r*2-34,x0-r*2-12,cy,4)+dots(x1+r*2+34,x1+r*2+12,cy,4)+tap(0,x0-r*2-38,cy)+tap(W,x1+r*2+38,cy)
    +[[-1,-.8],[1,.8]].map(([sd,o])=>`<circle cx="${n(sd<0?x0-r*2-46:x1+r*2+46)}" cy="${n(cy+o*4)}" r=".7" fill="${c1}"/>`).join('');break}
@@ -153,16 +174,22 @@ function art(d,W,H,tr){const s=DVS[d.st];if(!s||d.st==='ch')return'';const c1=ok
  case'kr-flower':{const r=6+th*1.2,fl=(x)=>{let o='';for(let i=0;i<8;i++){const a=i/8*6.283;o+=`<circle cx="${n(x+Math.cos(a)*r*.55)}" cy="${n(cy+Math.sin(a)*r*.55)}" r="${n(r*.38)}" fill="none" stroke="${c1}" stroke-width=".8"/>`}return o+`<circle cx="${n(x)}" cy="${n(cy)}" r="${n(r*.28)}" fill="${c2}" stroke="${c1}" stroke-width=".8"/>`},
    lk=(x,dir)=>`<circle cx="${n(x)}" cy="${n(cy)}" r="1.6" fill="none" stroke="${c1}" stroke-width=".8"/><circle cx="${n(x+3.6*dir)}" cy="${n(cy)}" r="1.6" fill="none" stroke="${c1}" stroke-width=".8"/>`;
   g=fl(x0-r-2)+fl(x1+r+2)+lk(x0-r*2-6,-1)+lk(x1+r*2+6,1)+L(0,cy,x0-r*2-12,cy)+L(x1+r*2+12,cy,W,cy);break}
- case'or-cloud':{const sw=(x,y,m)=>`<path transform="translate(${n(x)} ${n(y)}) scale(${m} 1)" d="M0 0a5 5 0 1 1 5 5a2.6 2.6 0 1 1 -2.6 -2.6M5 5c4 0 6 -3 10 -3" fill="none" stroke="${P}" stroke-width="${th}" stroke-linecap="round"/>`;
-  g=sw(x0-6,cy-4,-1)+sw(x1+6,cy-4,1)+L(0,cy-2,x0-24,cy-2)+L(x1+24,cy-2,W,cy-2);break}
- case'or-seal':{const z=Math.min(H-2,Math.max(12,tr.h+4)),sx=x0-z-2,sy=ty-z/2,br=(a,b,dir)=>{const t1=th*2.4,t0=th*.4,y=cy;return dir>0?`<path d="M${n(a)} ${n(y-t1/2)}C${n((a+b)/2)} ${n(y-t1/2)} ${n((a+b)/2)} ${n(y-t0/2)} ${n(b)} ${n(y)}C${n((a+b)/2)} ${n(y+t0/2)} ${n((a+b)/2)} ${n(y+t1/2)} ${n(a)} ${n(y+t1/2)}Z" fill="${P}"/>`:`<path d="M${n(b)} ${n(y-t1/2)}C${n((a+b)/2)} ${n(y-t1/2)} ${n((a+b)/2)} ${n(y-t0/2)} ${n(a)} ${n(y)}C${n((a+b)/2)} ${n(y+t0/2)} ${n((a+b)/2)} ${n(y+t1/2)} ${n(b)} ${n(y+t1/2)}Z" fill="${P}"/>`};
-  g=`<rect x="${n(sx)}" y="${n(sy)}" width="${n(z)}" height="${n(z)}" rx="1.5" fill="${c2}"/><rect x="${n(sx+2)}" y="${n(sy+2)}" width="${n(z-4)}" height="${n(z-4)}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width=".8"/>`
-   +br(0,sx-4,-1)+br(x1+2,W,1);break}
+ case'or-cloud':{/* 구름 반원: 선 위에 앉은 겹반원 */
+  const r=Math.min(H/2-1,6+th*2),yl=Math.min(H-1.5,cy+r*.55),sw=n(Math.max(.7,th*.8)),dome=(x)=>[1,.68,.36].map(k=>`<path d="M${n(x-r*k)} ${n(yl)}A${n(r*k)} ${n(r*k)} 0 0 1 ${n(x+r*k)} ${n(yl)}" fill="none" stroke="${P}" stroke-width="${sw}"/>`).join('')
+   +[-1,1].map(s=>`<path d="M${n(x+s*r*1.05)} ${n(yl)}a${n(r*.42)} ${n(r*.42)} 0 0 ${s>0?1:0} ${n(s*r*.84)} 0" fill="none" stroke="${P}" stroke-width="${sw}"/>`).join('');
+  const side=(o,D)=>D<r*5?'':dome(o(r*2))+`<path d="M${n(o(r*4))} ${n(yl-th*.9)}L${n(o(D))} ${n(yl)}L${n(o(r*4))} ${n(yl+th*.9)}Z" fill="${P}"/>`;
+  g=side(v=>x0-v,x0)+side(v=>x1+v,W-x1);break}
+ case'or-seal':{/* 둥근 문양: 원 안 격자, 작은 고리, 가는 선 */
+  const r=Math.min(H/2-1,6.5+th*1.6),sw=n(Math.max(.6,th*.7)),med=(x)=>{const q=r*.42;return`<circle cx="${n(x)}" cy="${n(cy)}" r="${n(r)}" fill="none" stroke="${P}" stroke-width="${n(sw*1.6)}"/><circle cx="${n(x)}" cy="${n(cy)}" r="${n(r*.78)}" fill="none" stroke="${P}" stroke-width="${sw}"/>`
+   +`<path d="M${n(x-q)} ${n(cy-q)}h${n(q*2)}v${n(q*2)}h${n(-q*2)}ZM${n(x)} ${n(cy-r*.78)}V${n(cy+r*.78)}M${n(x-r*.78)} ${n(cy)}H${n(x+r*.78)}M${n(x-q*.5)} ${n(cy-q*.5)}h${n(q)}v${n(q)}h${n(-q)}Z" fill="none" stroke="${P}" stroke-width="${sw}"/>`};
+  const ring=(x)=>`<circle cx="${n(x)}" cy="${n(cy)}" r="1.6" fill="none" stroke="${P}" stroke-width="${sw}"/>`;
+  const side=(o,D)=>D<r*5?'':med(o(r+4))+ring(o(r*2+7))+L(Math.min(o(r*2+9),o(D)),cy,Math.max(o(r*2+9),o(D)),cy);
+  g=side(v=>x0-v,x0)+side(v=>x1+v,W-x1);break}
  case'kr-dan':{const cs=[okHex(d.c1),okHex(d.c2),'#e7b53c','#f4efe3','#2b3a67'],h=4,yt=Math.max(0,tr.y-h-3),yb=Math.min(H-h,tr.y+tr.h+3),band=y=>{let s='';for(let x=0,i=0;x<W;x+=7,i++)s+=`<rect x="${x}" y="${n(y)}" width="${Math.min(7,W-x)}" height="${h}" fill="${cs[i%5]}"/>`;return s+`<rect x="0" y="${n(y-.6)}" width="${W}" height=".6" fill="${cs[0]}"/><rect x="0" y="${n(y+h)}" width="${W}" height=".6" fill="${cs[0]}"/>`};
   g=band(yt)+band(yb);break}
  case'kr-knot':{const r=4+th,k=(x)=>[-r*1.2,0,r*1.2].map(o=>`<path d="M${n(x+o)} ${n(cy-r)}L${n(x+o+r)} ${n(cy)}L${n(x+o)} ${n(cy+r)}L${n(x+o-r)} ${n(cy)}Z" fill="none" stroke="${P}" stroke-width="${n(th*.9)}"/>`).join('');
   g=k(x0-r*2.4)+k(x1+r*2.4)+L(0,cy,x0-r*4.8,cy)+L(x1+r*4.8,cy,W,cy);break}
- case'tb-num':{const y=H-th/2-.5;g=L(0,y,W,y,`opacity=".5"`)+`<rect x="0" y="${n(y-th*1.2)}" width="${n(Math.max(24,tr.x-6))}" height="${n(th*2.4)}" fill="${P}"/>`;break}
+ case'tb-num':{const y=H-th/2-.5,cw=Math.min(W*.28,Math.max(0,W-(tr.x+tr.w)-16)),ch=Math.max(5,th*4.5);g=L(0,y,W,y,`opacity=".5"`)+`<rect x="0" y="${n(y-th*1.2)}" width="${n(Math.max(24,tr.x-6))}" height="${n(th*2.4)}" fill="${P}"/>`+(cw>30?`<rect x="${n(W-cw)}" y="${n(y-ch+th/2)}" width="${n(cw)}" height="${n(ch)}" fill="${c2}"/>`:'');break}
  case'tb-chev':{const h=Math.max(8,Math.min(tr.h,16)),y=ty-h/2,w=h*.7,cv=x=>`<path d="M${n(x)} ${n(y)}L${n(x+w)} ${n(ty)}L${n(x)} ${n(y+h)}Z" fill="${P}"/>`;g=cv(2)+cv(2+w*.95)+L(x1+6,ty,W,ty,`opacity=".35"`);break}
  case'tb-block':{const h=Math.max(6,tr.h*.62),y=ty-h/2+1;g=`<rect x="${n(x1+2)}" y="${n(y)}" width="${n(Math.max(0,W-x1-2))}" height="${n(h)}" fill="${PL}"/>`;break}
  case'tb-bar':g=`<rect x="0" y="0" width="${W}" height="${H}" rx="2" fill="${PL}"/><rect x="0" y="0" width="4" height="${H}" rx="1" fill="${c2}"/>`;break;
