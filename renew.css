@@ -52,7 +52,7 @@ button.main{border-radius:var(--rn-rad)}
 #tl .rw:is(:hover,:focus-within,.off) .ic{opacity:1}
 @media(hover:none){#tl .rw .ic{opacity:1}}
 #tl .pg{order:4;font-size:var(--rn-fs);min-width:30px;color:var(--tx);padding:0 var(--sp-4);justify-content:flex-end}
-#tl li.cur .pg{color:var(--red);font-weight:600}
+#tl li.cur .pg{color:var(--red)}
 #tl .rw:has(>.pg:only-child)::after{display:none}
 
 /* 조판 패널: 묶음 이름이 위에 붙어 남는다 */
@@ -181,3 +181,9 @@ dialog::backdrop{background:var(--c-scrim)}
  #top>:is(button,#ttl),:is(#bar,#cbar)>:is(button,select,input),#nav>:is(button,select),#pgo>#pgn,#rail button{min-width:var(--ctl-touch);height:auto;min-height:var(--ctl-touch)}
  #cvs button{min-width:var(--ctl-touch)}.pr input{height:auto}
  #pgo{height:var(--ctl-touch)}#chs button{min-height:0}}
+/* 표지 치수표 */
+.cdim{width:100%;border-collapse:collapse;font-size:var(--text-sm);font-variant-numeric:tabular-nums}
+.cdim :is(th,td){padding:var(--sp-4) var(--sp-4);border-bottom:1px solid var(--ln);text-align:right;white-space:nowrap}
+.cdim :is(th[scope=row],thead th:first-child){text-align:left;font-weight:600;white-space:normal;word-break:keep-all}
+.cdim thead th{color:var(--mut);font-weight:normal}
+.cdim .lo{color:var(--red)}

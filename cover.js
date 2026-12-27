@@ -58,7 +58,7 @@ function drawCover(){const c=CV(),g=geo(c),v=ui.cv&&g.p[ui.cv]?g.p[ui.cv]:{x:0,w
  $('#clb').innerHTML=Object.entries(g.p).filter(([,p])=>p.x>=v.x&&p.x+p.w<=v.x+v.w+.01).map(([k,p])=>`<span style="left:${(p.x-v.x+p.w/2)*MM*z}px">${SIDES[k]}</span>`).join('');
  $$('#cvs button').forEach(b=>b.setAttribute('aria-pressed',(ui.cv||'')===b.dataset.v));$('#b-gd').setAttribute('aria-pressed',ui.gd!==false);$('#tag').hidden=!ccmp;
  markSel();
- const low=LK.map(k=>[k,bgRect(c,g,k)]).filter(([,b])=>b&&b.dpi<200),notes=[`펼친 표지 ${g.tw.toFixed(1)}×${g.h}mm. 지금 ${cbk()}쪽으로 계산한 책등은 약 ${spineCalc(c)}mm예요. 인쇄 전에 인쇄소 수치로 확인하세요.`];if(low.length)notes.push(`${low.map(([k])=>LAY[k]).join(', ')} 그림이 약 ${Math.round(Math.min(...low.map(x=>x[1].dpi)))}dpi라 인쇄하면 흐릴 수 있어요. 더 큰 그림을 쓰면 좋아요.`);$('#cnote').textContent=notes.join(' ')}
+ const f1=v=>+v.toFixed(1),px=v=>Math.round(v/25.4*300),row=(k,w,h,n=LAY[k])=>{const b=bgRect(c,g,k),d=b&&Math.round(b.dpi);return`<tr><th scope="row">${n}</th><td>${f1(w)}×${f1(h)}</td><td>${px(w)}×${px(h)}</td><td${d&&d<200?' class="lo"':''}>${d?d+'dpi':'—'}</td></tr>`};$('#cnote').innerHTML=`<table class="cdim"><thead><tr><th scope="col">면</th><th scope="col">크기 mm</th><th scope="col">300dpi px</th><th scope="col">지금 그림</th></tr></thead><tbody>${Object.entries(g.p).map(([k,v])=>row(k,v.w,g.h)).join('')+row('all',g.tw+6,g.h+6,'펼친 전체(+3mm)')}</tbody></table>`}
 const cur1=()=>CV().items.find(i=>i.id===csel);
 function markSel(){$$('#cin .ci').forEach(e=>e.classList.toggle('on',e.dataset.i===csel));$$('#cly li').forEach(e=>e.classList.toggle('cur',e.dataset.i===csel))}
 const iname=i=>i.k==='t'?(itemText(i).replace(/\s+/g,' ').slice(0,16)||'(빈 글)'):i.k==='i'?'그림':'색 상자';
