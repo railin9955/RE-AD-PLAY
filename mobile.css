@@ -1,0 +1,24 @@
+/* 휴대폰과 태블릿 배치 (mobile.js가 html에 mb, mb-ed, mb-kb 클래스를 붙인다). 값은 tokens.css의 토큰만 쓴다. */
+#b-done,#grip{display:none}
+
+/* ② 둘러볼 때(휴대폰): 서식 막대, 눈금자, 이전/다음 버튼, 배율을 숨긴다. 글을 누르면 서식 막대가 나온다 */
+@media(max-width:599.98px){
+ .mb:not(.mb-ed) #bar{display:none}
+ .mb .ruler{display:none}
+ .mb #nav #b-prev,.mb #nav #b-next,.mb #nav #zoom{display:none}
+ .mb #vp{touch-action:pan-x pan-y}
+ /* ③ 아래 시트: 손잡이로 끌어 높이를 바꾼다 */
+ .mb #side{height:var(--sheet,58%);transition:height var(--dur-zoom) var(--ease-zoom)}
+ .mb #side.drag{transition:none}
+ .mb #grip{display:block;flex:none;height:var(--ctl-touch);margin:calc(var(--sp-8)*-1) 0 calc(var(--sp-8)*-1);cursor:ns-resize;touch-action:none;position:relative}
+ .mb #grip::before{content:"";position:absolute;left:50%;top:50%;translate:-50% -50%;width:var(--sp-40);height:var(--sp-4);border-radius:var(--sp-4);background:var(--ln)}
+ .mb #grip:focus-visible::before{background:var(--red)}
+}
+.mb #vp{touch-action:pan-x pan-y}
+
+/* ① 글 고칠 때(키보드가 올라오면, 840px 미만): 책과 서식 막대만 남긴다 */
+.mb-kb #app,.mb-kb #app.noside{position:fixed;left:0;right:0;top:var(--vvt,0);height:var(--vvh,100%);grid-template:minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"desk" "bar"}
+.mb-kb :is(#top,#rail,#side,#nav,.ruler,.stack){display:none}
+.mb-kb #bar{display:flex;grid-area:bar;border-top:1px solid var(--ln);border-bottom:0;overflow-x:auto;scrollbar-width:none}
+.mb-kb #vp{padding:var(--sp-8)}
+.mb-ed #b-done{display:inline-flex;align-items:center;margin-left:auto;flex:none;position:sticky;right:0;padding:0 var(--sp-16);min-height:var(--ctl-touch);font-weight:700;color:var(--red);background:var(--pan)}
