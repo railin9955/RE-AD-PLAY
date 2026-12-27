@@ -364,7 +364,7 @@ async function boot(){if(small())$('#app').classList.add('noside');lbl();let d;t
 
 /* ── 선택한 쪽의 종이색 ── */
 function pgUI(){const e=$('#pgsel');if(!e)return;const g=ui.sp?pages.findIndex((p,i)=>pk(i)===ui.sp):-1;
- if(g<0){e.innerHTML='<p class="hint">책에서 쪽을 누르면 그 쪽의 종이색만 따로 바꿀 수 있어요.</p>';return}
+ if(g<0){e.innerHTML='<p class="hint">책에서 쪽을 누르면 그 쪽의 종이색만 따로 바꿀 수 있습니다.</p>';return}
  const v=D.pgc[ui.sp]||'';e.innerHTML=`<p class="hint">${g+A().st}쪽을 골랐어요.</p><div class="ct w"><label for="pg-hex">종이색</label><div class="hx"><button id="pg-sw" class="cw" style="background:${v||G.paper}" aria-label="팔레트에서 종이색 고르기"></button><input id="pg-hex" type="text" maxlength="7" spellcheck="false" autocomplete="off" placeholder="${G.paper}" value="${v}"></div></div><div class="rowx"><button id="pg-rs"${v?'':' disabled'}>기본 종이색으로</button></div>`}
 function setPg(v,typing){if(!ui.sp)return;if(v)D.pgc[ui.sp]=v.toLowerCase();else delete D.pgc[ui.sp];draw();if(typing){const w=$('#pg-sw');if(w)w.style.background=v||G.paper;$('#pg-rs').disabled=!v}else pgUI();pushSoon();saveSoon()}
 $('#ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='pg-sw')pickColor(v=>{if(v)setPg(v)},b);else if(b.id==='pg-rs')setPg(null)});
