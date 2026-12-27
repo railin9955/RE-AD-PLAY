@@ -5,7 +5,6 @@
 @media(max-width:599.98px){
  .mb:not(.mb-ed) #bar{display:none}
  .mb .ruler{display:none}
- .mb #nav #b-prev,.mb #nav #b-next,.mb #nav #zoom{display:none}
  .mb #vp{touch-action:pan-x pan-y}
  /* ③ 아래 시트: 손잡이로 끌어 높이를 바꾼다 */
  .mb #side{height:var(--sheet,58%);transition:height var(--dur-zoom) var(--ease-zoom)}
@@ -37,4 +36,6 @@
 .mb #nav #edge{order:0;flex:0 0 70%;min-width:0;margin-bottom:0}
 .mb #nav #pgo{display:flex;align-items:center;gap:var(--sp-4);flex:1 1 0;min-width:0;justify-content:center}
 .mb #nav #pgn{width:var(--sp-48);flex:none}
-@media(max-width:599.98px){.mb #nav #b-one{display:none}}
+/* 막대가 70%를 쓰므로 이전/다음 버튼과 배율은 숨기고(밀어서 넘기기), 좁으면 맞쪽 버튼도 숨긴다 */
+.mb #nav :is(#b-prev,#b-next,#zoom){display:none}
+@container desk (max-width:599.98px){.mb #nav #b-one{display:none}}
