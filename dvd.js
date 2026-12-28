@@ -65,6 +65,9 @@ const ORNG=[['장식',[['━━━━━━┓ ✠ ','┏━━━━━━'],['
 ['혼합 기호',[['·:*¨༺','༻¨*:·',' ♱✮♱ '],['≪━─━─━─━─','─━─━─━─━≫','◈'],['◈ ━━━━━━━','━━━━━━━ ◈',' ◆ '],['꧁༒☬','☬༒꧂'],['▀▄▀▄▀▄','▄▀▄▀▄▀',' '],['⌇⌇⌇⌇⌇','⌇⌇⌇⌇⌇'],['⟐ ⟐ ⟐','⟐ ⟐ ⟐',' '],['⊱ ────── {⋆','⋆} ────── ⊰','⌘']]]],ORN=ORNG.flatMap(g=>g[1]);
 const D0=()=>({st:'sm-line',t:'',s:'',b:'',n:'01',al:'c',mp:'t',...FC.sm,tc:'',th:1,fs:10,w:100,mt:4,mb:4,py:2,ol:ORN[0][0],om:'',or:ORN[0][1]});
 const STY=['st','al','mp','c1','c2','tc','glow','gr','th','fs','w','mt','mb','py','ol','om','or'];
+/* 글자 순서를 뒤집고, 짝이 있는 괄호와 화살표, 모서리는 반대쪽 모양으로 바꾼다. 붙어 있는 결합 문자와 이모지는 한 글자로 다룬다 */
+const MIR=(()=>{const m={};for(const p of['()','[]','{}','<>','«»','‹›','≪≫','「」','『』','【】','《》','〈〉','（）','｛｝','［］','༺༻','⊱⊰','≿≾','꧁꧂','𓆩𓆪','ʚɞ','→←','⇢⇠','⇒⇐','➤◀','▶◀','▷◁','►◄','┏┓','┗┛','┌┐','└┘','╔╗','╚╝','╭╮','╰╯','╞╡','├┤','┣┫','╠╣','◜◝','◟◞','/\\','ｏｏ']){const[a,b]=[...p];m[a]??=b;m[b]??=a}return m})();
+const mirror=t=>{const g=window.Intl?.Segmenter?[...new Intl.Segmenter('ko',{granularity:'grapheme'}).segment(t)].map(x=>x.segment):[...t];return g.reverse().map(c=>MIR[c]||c).join('')};
 const dStyle=d=>Object.fromEntries(STY.map(k=>[k,d[k]]));
 const SL=[['크기',[['fs','글자 크기',6,24,.5,'pt'],['w','너비',30,100,1,'%'],['py','위아래 안쪽',0,8,.25,'mm'],['mt','위 간격',0,16,.5,'mm'],['mb','아래 간격',0,16,.5,'mm']]],
  ['효과',[['th','선 굵기',.5,4,.25,'px'],['glow','빛번짐',0,1,.05,'']]]];
@@ -300,13 +303,15 @@ function fitPv(){const p=$d('#dv-pv'),b=p.parentElement,cs=getComputedStyle(b),a
   else if(x.dh){if(!/^#[0-9a-f]{6}$/i.test(t.value))return;dd[x.dh]=t.value.toLowerCase();dl.querySelector(`[data-dc="${x.dh}"]`).value=dd[x.dh]}
   else if(x.ds){dd[x.ds]=+t.value;t.nextElementSibling.textContent=t.value+SL.flatMap(g=>g[1]).find(m=>m[0]===x.ds)[5]}
   else if(t.id==='dv-n')dd.n=t.value;else if(t.id==='dv-t')dd.t=t.value;else if(t.id==='dv-s')dd.s=t.value;else if(t.id==='dv-b')dd.b=t.value;else if(t.id==='dv-ol')dd.ol=t.value;else if(t.id==='dv-or')dd.or=t.value;else if(t.id==='dv-om')dd.om=t.value;
-  else return;pv()});
+  else return;if(/^dv-o[lrm]$/.test(t.id))ornOn();pv()});
  dl.addEventListener('change',e=>{const t=e.target;if(t.id==='dv-gr')dd.gr=t.checked?1:0;else if(t.id==='dv-q'){if(!t.value)return;dd.t=t.value;$d('#dv-t').value=t.value;t.value=''}else return;pv()});
  dl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset;
   if(x.fam){const k=Object.keys(DVS).find(s=>DVS[s].f===x.fam);Object.assign(dd,{st:k,...FC[x.fam],tc:''},SC[k]||{});dd.al=alOf(k);ui_()}
   else if(x.st){const pd={...FC[DVS[dd.st].f],...SC[dd.st]},same=dd.c1===pd.c1&&dd.c2===pd.c2,fw=DVS[x.st].f!==DVS[dd.st].f;dd.st=x.st;if(same||fw)Object.assign(dd,FC[DVS[x.st].f],SC[x.st]||{});dd.al=alOf(x.st);ui_()}
   else if(x.mp){dd.mp=x.mp;ui_()}
   else if(x.orn!=null){[dd.ol,dd.or,dd.om='']=ORN[+x.orn];$d('#dv-ol').value=dd.ol;$d('#dv-or').value=dd.or;$d('#dv-om').value=dd.om;ornOn();pv()}
+  else if(b.id==='dv-own'){dd.ol=dd.or=dd.om='';for(const k of['ol','or','om'])$d('#dv-'+k).value='';ornOn();pv();$d('#dv-ol').focus()}
+  else if(b.id==='dv-mir'){dd.or=mirror(dd.ol);$d('#dv-or').value=dd.or;ornOn();pv()}
   else if(x.al){dd.al=x.al;ui_()}
   else if(x.pal!=null){palDv(PALS[+x.pal][1]);col();pv()}
   else if(x.tca!=null){dd.tc='';col();pv()}
