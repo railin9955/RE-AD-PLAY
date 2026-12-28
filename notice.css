@@ -1,0 +1,15 @@
+/* 이용 안내: 따로 여는 페이지(.ntp)와 편집기의 대화상자(#d-nt)가 같은 모양을 쓴다 */
+@font-face{font-family:GB;src:url(fonts/gb4.woff2)}@font-face{font-family:GB;font-weight:700;src:url(fonts/gb7.woff2)}@font-face{font-family:GD;src:url(fonts/gd4.woff2)}
+.ntp{color-scheme:light dark;--tx:light-dark(var(--c-tx-light),var(--c-tx-dark));--mut:light-dark(var(--c-mut-light),var(--c-mut-dark));--ln:light-dark(var(--c-ln-light),var(--c-ln-dark));
+ margin:0;background:light-dark(var(--c-pan-light),var(--c-pan-dark));color:var(--tx);font:var(--text-lg)/1.7 var(--font-ui)}
+.ntp .nt{max-width:42rem;margin:0 auto;padding:var(--sp-48) var(--sp-20)}
+.nt{color:var(--tx);word-break:keep-all;overflow-wrap:break-word}
+.nt h1{margin:0 0 var(--sp-12);font:700 var(--text-2xl)/var(--lead-tight) var(--font-book)}
+.nt h2{margin:var(--sp-32) 0 var(--sp-8);font:700 var(--text-xl)/var(--lead-tight) var(--font-book)}
+.nt p{margin:0 0 var(--sp-12);color:inherit}.nt .lead{padding-bottom:var(--sp-16);border-bottom:1px solid var(--ln)}
+.nt ul{margin:0;padding-left:var(--sp-20)}.nt li{margin:var(--sp-6) 0}
+.nt dl{margin:var(--sp-8) 0 var(--sp-16)}.nt dt{font-weight:700}.nt dd{margin:0 0 var(--sp-12)}
+.nt a,.ntl a{color:inherit;text-decoration:underline;text-underline-offset:.2em}.nt a:focus-visible,.ntl a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.nt .end{margin-top:var(--sp-24);color:var(--mut)}
+dialog .ntl{margin:var(--sp-12) 0;font-size:var(--text-sm);line-height:var(--lead-body);word-break:keep-all}
+#d-nt{width:min(640px,calc(100vw - 32px))}#d-nt .nt{max-height:calc(100dvh - 160px);overflow:auto;font-size:var(--text-md);line-height:1.65;padding-right:var(--sp-8)}

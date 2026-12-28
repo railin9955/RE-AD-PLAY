@@ -6,12 +6,26 @@ const tick=()=>new Promise(r=>setTimeout(r));
 const parseCol=c=>{const m=c.match(/[\d.]+/g)?.map(Number)||[0,0,0];return{c:m.slice(0,3),a:m[3]??1}};
 let out=null;
 
+/* fontkit은 글자 자료가 4바이트에 맞지 않으면 추려 넣을 때 글자를 빠뜨리고, 힌트 표(cvt 등)가 있으면 멈춘다.
+   배포하는 글꼴 파일은 원본 그대로 두고, 읽은 뒤 메모리에서만 힌트를 빼고 자리를 맞춘다. 글자 모양은 그대로다 */
+function plainTtf(buf){const v=new DataView(buf),n=v.getUint16(4),T=[],HINT=['fpgm','prep','cvt '];if(![0x10000,0x74727565].includes(v.getUint32(0)))return buf;
+ for(let i=0;i<n;i++){const p=12+i*16;T.push({t:String.fromCharCode(...new Uint8Array(buf,p,4)),p,o:v.getUint32(p+8),l:v.getUint32(p+12)})}
+ const tb=k=>T.find(x=>x.t===k),glyf=tb('glyf'),loca=tb('loca'),head=tb('head'),maxp=tb('maxp');if(!glyf||!loca||!head||!maxp)return buf;
+ const N=v.getUint16(maxp.o+4),lg=v.getInt16(head.o+50),L=Array.from({length:N+1},(_,i)=>lg?v.getUint32(loca.o+i*4):v.getUint16(loca.o+i*2)*2);if(!T.some(x=>HINT.includes(x.t))&&L.every(x=>x%4===0))return buf;
+ const G=new Uint8Array(glyf.l+N*4),g=new DataView(G.buffer),S=[];let e=0;
+ for(let i=0;i<N;i++){S.push(e);const a=glyf.o+L[i],l=L[i+1]-L[i];if(l<=0)continue;const src=new Uint8Array(buf,a,l),nc=v.getInt16(a);let q=l;
+  if(nc>=0){const p=10+nc*2,il=v.getUint16(a+p);G.set(src.subarray(0,p),e);g.setUint16(e+p,0);G.set(src.subarray(p+2+il),e+p+2);q=l-il}
+  else{let p=10,f;do{f=v.getUint16(a+p);p+=4+(f&1?4:2)+(f&8?2:f&64?4:f&128?8:0)}while(f&32);G.set(src.subarray(0,p),e);for(let r=10,h;r<p;r+=4+(h&1?4:2)+(h&8?2:h&64?4:h&128?8:0)){h=v.getUint16(a+r);g.setUint16(e+r,h&~0x100)}q=p}
+  e+=(q+3)&~3}
+ S.push(e);const at=(buf.byteLength+3)&~3,lo=at+e,out=new Uint8Array(lo+S.length*4),w=new DataView(out.buffer);out.set(new Uint8Array(buf));out.set(G.subarray(0,e),at);S.forEach((s,i)=>w.setUint32(lo+i*4,s));w.setInt16(head.o+50,1);
+ const K=T.filter(x=>!HINT.includes(x.t));w.setUint16(4,K.length);K.forEach((x,i)=>{const p=12+i*16;out.set(new Uint8Array(buf,x.p,16),p);if(x===glyf){w.setUint32(p+8,at);w.setUint32(p+12,e)}if(x===loca){w.setUint32(p+8,lo);w.setUint32(p+12,S.length*4)}});return out.buffer}
 async function build({range,bg,bleed,progress}){
  if(!window.PDFLib)await script('lib/pdf-lib.min.js');if(!window.fontkit)await script('lib/fontkit.min.js');
  const L=PDFLib,doc=await L.PDFDocument.create();doc.registerFontkit(fontkit);doc.setTitle(D.title||'로그북');if(D.author)doc.setAuthor(D.author);doc.setCreator('로그북 편집기');
  const S=D.S,K=.75,BL=bleed?3*MM:0,PH=(G.H+2*BL)*K,fc={},ic={};
  const warn=new Set();
  const font=async file=>fc[file]??=(async()=>{const u=CF[file];if(u?.w2){warn.add(u.n);return null}let buf;if(u)buf=await u.b.arrayBuffer();else{const r=await fetch(`fonts/${file}.ttf`);if(!r.ok)throw Error('글꼴을 불러오지 못했어요');buf=await r.arrayBuffer()}
+  if(!u?.cff)buf=plainTtf(buf);
   let f;try{f=await doc.embedFont(buf,{subset:!u?.cff,features:{liga:false,kern:false}})}catch(e){if(!u)throw e;warn.add(u.n);return null}f.set=new Set(f.getCharacterSet());return f})();
  const pageSet=pages.map((p,g)=>({p,g})).filter(({p})=>range==='all'||range==='ebook'||p.id===range),P=new Map();
  for(const{p,g}of pageSet){const pg=doc.addPage([(G.W+2*BL)*K,PH]);if(BL)pg.setTrimBox(BL*K,BL*K,G.W*K,G.H*K);P.set(g,{pg,f:new Map(),o:new Map()});

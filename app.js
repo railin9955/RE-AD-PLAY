@@ -309,21 +309,28 @@ function dataBlob(u){const[h,b]=u.split(','),m=h.match(/data:([^;]+)/)[1],s=/bas
 const toData=b=>new Promise(r=>{const f=new FileReader;f.onload=()=>r(f.result);f.readAsDataURL(b)});
 
 /* 백업 */
-const clean=h=>DOMPurify.sanitize(h,{ALLOWED_TAGS:['p','h1','h2','b','strong','i','em','u','span','br','figure','figcaption','img','font','div'],ALLOWED_ATTR:['class','style','data-a','data-al','data-m','alt','color']}).replace(/url\s*\(/gi,'(');
+/* 백업 속 글은 남이 만든 것일 수 있어 태그, 속성, 스타일 값을 허용한 것만 남긴다. 메시지와 구분선은 자료를 검사한 뒤 새로 그린다 */
+const CSSOK=/^(color|background-color|font-(size|family|weight|style)|text-(align|decoration|decoration-line|indent)|letter-spacing|line-height|--[a-z]{1,3})$/,CSSBAD=/[\\@{}<>]|(url|image|set|src|element|expression|attr|var)\s*\(/i;
+function clean(h){const t=document.createElement('template');t.innerHTML=DOMPurify.sanitize(h,{ALLOWED_TAGS:['p','h1','h2','b','strong','i','em','u','span','br','figure','figcaption','img','font','div'],ALLOWED_ATTR:['class','style','data-a','data-al','data-m','data-d','alt','color'],ALLOW_DATA_ATTR:false,ALLOW_ARIA_ATTR:false});
+ for(const e of t.content.querySelectorAll('[style]')){const o=[];for(const k of e.style){const v=e.style.getPropertyValue(k);if(CSSOK.test(k)&&v.length<200&&!CSSBAD.test(v))o.push([k,v])}e.removeAttribute('style');for(const[k,v]of o)e.style.setProperty(k,v)}
+ const re=(q,k,f)=>{for(const e of t.content.querySelectorAll(q)){let n=null;try{n=f(JSON.parse(e.dataset[k]))}catch{}if(n)e.replaceWith(n);else e.remove()}};
+ re('.msg','m',d=>msgEl(okMsg(d)));re('.dvd','d',d=>dvEl(okDv(d)));
+ for(const e of t.content.querySelectorAll('[data-m],[data-d]'))if(!e.matches('.msg,.dvd')){e.removeAttribute('data-m');e.removeAttribute('data-d')}
+ return t.innerHTML}
 async function openBackup(t){const j=JSON.parse(t);if(j.kind!=='logbook'||!Array.isArray(j.ch)||!j.ch.length)return toast('로그북 백업 파일이 아니에요');await save();
  for(const[k,f]of Object.entries(j.fonts||{}).slice(0,30))if(/^U\w{6,20}$/.test(k)&&!CF[k]&&typeof f?.d==='string'&&/^data:[\w/+.-]*;base64,/.test(f.d))await storeFont(dataBlob(f.d),String(f.n||'내 글꼴').slice(0,60),k).catch(()=>{});
  const okS=s=>{const o=mk();for(const k in DEF)if(typeof s?.[k]===typeof DEF[k]&&(typeof s[k]!=='string'||/^#[0-9a-f]{6}$|^\w{1,24}$/i.test(s[k])))o[k]=s[k];if(!SIZES[o.size])o.size='sin';for(const k of['fb','fn','fh'])if(!FONTS[o[k]])o[k]='GB';return o};
  const b={v:1,id:uid(),title:String(j.title||''),sub:String(j.sub||''),author:String(j.author||''),sp:{},assets:{},ch:j.ch.map(c=>({id:uid(),html:clean(String(c.html))})),S:okS(j.S),base:okS(j.base)};
  for(const[k,s]of Object.entries(j.sp||{}))if(/^\d+$/.test(k))b.sp[k]={n:String(s.n),c:okHex(s.c),a:/^a\w+$/.test(s.a)?s.a:undefined};
  for(const[k,a]of Object.entries(j.assets||{}))if(/^a\w+$/.test(k)&&/^data:image\/(png|jpeg);/.test(a.d))b.assets[k]={b:dataBlob(a.d),w:+a.w||1,h:+a.h||1};
- b.hf=Object.fromEntries(Object.keys(HF0).map(k=>[k,typeof j.hf?.[k]==='string'?j.hf[k].slice(0,80):HF0[k]]));b.pgc=Object.fromEntries(Object.entries(j.pgc&&typeof j.pgc==='object'?j.pgc:{}).filter(([k,v])=>/^[\w:]{1,40}$/.test(k)&&/^#[0-9a-f]{6}$/i.test(v)).slice(0,3000));b.cover=okCover(j.cover,b.assets);b.cbase=okCover(j.cbase,b.assets);
+ b.hf=Object.fromEntries(Object.keys(HF0).map(k=>[k,typeof j.hf?.[k]==='string'?j.hf[k].slice(0,80):HF0[k]]));b.pgc=Object.fromEntries(Object.entries(j.pgc&&typeof j.pgc==='object'?j.pgc:{}).filter(([k,v])=>/^[\w:]{1,40}$/.test(k)&&/^#[0-9a-f]{6}$/i.test(v)).slice(0,3000));if(j.rdv&&typeof j.rdv==='object')b.rdv=okDv(j.rdv);if([1,2,3,4].includes(j.cyv))b.cyv=j.cyv;b.cover=okCover(j.cover,b.assets);b.cbase=okCover(j.cbase,b.assets);
  $('#d-open').close();load(b);save();toast('백업한 책을 열었어요')}
 const dlP=(async()=>{try{return await window.claude?.use?.('downloads')}catch{return null}})();
 async function saveFile(name,blob){const dl=window.claude?.use?await dlP:null;if(dl){try{await dl.save({filename:name,data:blob});return true}catch(e){toast(e.code==='declined'?'저장을 취소했어요':'여기서는 파일을 저장할 수 없어요 ('+(e.code||'오류')+')');return false}}
  if(window.claude?.use){toast('이 화면에서는 파일 저장을 쓸 수 없어요. claude.ai에서 페이지를 직접 열어 주세요');return false}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);return true}
 const fname=x=>(D.title||'로그북').replace(/[\\/:*?"<>|]/g,' ').trim()+x;
-on('bak',async()=>{const as={};for(const[k,a]of Object.entries(D.assets))as[k]={d:await toData(a.b),w:a.w,h:a.h};const{title,sub,author,sp,ch,S,base,cover,cbase,pgc,hf}=D,used=JSON.stringify({ch,S,base,cover,cbase}),fonts={};for(const k in CF)if(used.includes(k))fonts[k]={n:CF[k].n,d:await toData(CF[k].b)};await saveFile(fname(' 백업.json'),new Blob([JSON.stringify({kind:'logbook',v:1,title,sub,author,sp,ch:ch.map(c=>({html:c.html})),S,base,cover,cbase,pgc,hf,assets:as,fonts})],{type:'application/json'}))});
+on('bak',async()=>{const as={};for(const[k,a]of Object.entries(D.assets))as[k]={d:await toData(a.b),w:a.w,h:a.h};const{title,sub,author,sp,ch,S,base,cover,cbase,pgc,hf,rdv,cyv}=D,used=JSON.stringify({ch,S,base,cover,cbase}),fonts={};for(const k in CF)if(used.includes(k))fonts[k]={n:CF[k].n,d:await toData(CF[k].b)};await saveFile(fname(' 백업.json'),new Blob([JSON.stringify({kind:'logbook',v:1,title,sub,author,sp,ch:ch.map(c=>({html:c.html})),S,base,cover,cbase,pgc,hf,rdv,cyv,assets:as,fonts})],{type:'application/json'}))});
 
 /* 열기 대화상자 */
 on('open',async()=>{$('#d-open').showModal();let ix={};try{await save();ix=await kv('get','index')||{}}catch{}$('#bks').innerHTML=Object.entries(ix).sort((a,b)=>b[1].at-a[1].at).map(([k,v])=>`<div><button data-b="${esc(k)}"><span>${esc(v.t||'제목 없는 책')}${k===D.id?' (편집 중)':''}</span><span>${new Date(v.at).toLocaleDateString('ko-KR')}</span></button>${k===D.id?'':`<button data-rm="${esc(k)}" aria-label="${esc(v.t)} 삭제">${icon('trash-2')}</button>`}</div>`).join('')||'<p>아직 없어요.</p>'});
@@ -428,11 +435,13 @@ const MSK=[['me','내 말풍선'],['mt','내 글자'],['ot','상대 말풍선'],
 const MSL=[['r','모서리',0,8,.5,'mm'],['fs','글자 크기',6,14,.5,'pt'],['w','말풍선 너비',40,95,1,'%'],['gap','말풍선 간격',.5,5,.25,'mm'],['pad','안쪽 여백',1,5,.25,'mm']];
 const mStyle=d=>{const o={};for(const k of['st',...MSK.map(x=>x[0]),...MSL.map(x=>x[0]),'hd','nm'])o[k]=d[k];return o};
 const M0=()=>{const{lb,...k}=MST.kakao;return{st:'kakao',...k,fs:9,w:72,gap:1.5,pad:2,hd:1,ti:'대화방',nm:1,list:[{me:0,n:'상대',t:'지금 어디야?'},{me:1,n:'나',t:'거의 다 왔어!'},{me:0,n:'상대',t:'빨리 와'}]}};
+/* 저장된 메시지 자료를 아는 값으로만 채운다: 숫자는 범위 안으로, 색은 헥스로, 글은 문자열로 */
+const okMsg=j=>{const o=M0();if(!j||typeof j!=='object')return o;if(typeof j.st==='string'&&Object.hasOwn(MST,j.st))o.st=j.st;for(const[k]of MSK)if(k in j)o[k]=okHex(j[k]);for(const[k,,a,b]of MSL){const v=+j[k];if(j[k]!=null&&isFinite(v))o[k]=Math.max(a,Math.min(b,v))}for(const k of['hd','nm'])if(k in j)o[k]=j[k]?1:0;if('ti'in j)o.ti=String(j.ti??'').slice(0,200);if(Array.isArray(j.list))o.list=j.list.slice(0,300).map(m=>({me:m?.me?1:0,n:String(m?.n??'').slice(0,100),t:String(m?.t??'').slice(0,5000)}));return o};
 function msgEl(d){const e=document.createElement('div');e.className='msg ms-'+d.st;e.dataset.m=JSON.stringify(d);
  e.style.cssText=`--qb:${okHex(d.bg)};--qme:${okHex(d.me)};--qmt:${okHex(d.mt)};--qo:${okHex(d.ot)};--qot:${okHex(d.ott)};--qn:${okHex(d.nc)};--qr:${+d.r}mm;--qf:${+d.fs}pt;--qw:${+d.w}%;--qg:${+d.gap}mm;--qp:${+d.pad}mm`;
  let pv=null;e.innerHTML=(d.hd&&d.ti?`<div class="qh">${esc(d.ti)}</div>`:'')+d.list.map(m=>{const who=m.me?'\u0000':m.n,show=d.nm&&!m.me&&m.n&&pv!==who;pv=who;return`<div class="qm${m.me?' me':''}">${show?`<b class="qn">${esc(m.n)}</b>`:''}<span class="qt">${nl(m.t||' ')}</span></div>`}).join('');return e}
 let mEd=null,mD=null;
-function msgOpen(el){mEd=el||null;try{mD=el?{...M0(),...JSON.parse(el.dataset.m)}:M0()}catch{mD=M0()}if(!el&&ui.msl){const p={...ui.msp}[ui.msl];if(p)Object.assign(mD,p)}
+function msgOpen(el){mEd=el||null;try{mD=el?okMsg(JSON.parse(el.dataset.m)):M0()}catch{mD=M0()}if(!el&&ui.msl){const p={...ui.msp}[ui.msl];if(p)Object.assign(mD,p)}
  $('#ms-go').textContent=el?'고치기':'넣기';$('#ms-rm').hidden=!el;msgUI();$('#d-msg').showModal()}
 function msgUI(){const d=mD;
  $('#ms-st').innerHTML=Object.entries(MST).map(([k,v])=>`<button data-st="${k}" aria-pressed="${d.st===k}">${v.lb}</button>`).join('');

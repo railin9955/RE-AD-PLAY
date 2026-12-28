@@ -69,6 +69,10 @@ const ORNG=[['장식',[['━━━━━━┓ ✠ ','┏━━━━━━'],['
 ['점과 원',[['• • • •','• • • •',' '],['· · · ·','· · · ·',' '],['∘ ∘ ∘','∘ ∘ ∘',' '],['◦ ◦ ◦','◦ ◦ ◦',' '],['⊹ ⊹ ⊹','⊹ ⊹ ⊹',' '],['˙ · ˙ ·','· ˙ · ˙',' ']]],
 ['혼합 기호',[['·:*¨༺','༻¨*:·',' ♱✮♱ '],['≪━─━─━─━─','─━─━─━─━≫','◈'],['◈ ━━━━━━━','━━━━━━━ ◈',' ◆ '],['꧁༒☬','☬༒꧂'],['▀▄▀▄▀▄','▄▀▄▀▄▀',' '],['⌇⌇⌇⌇⌇','⌇⌇⌇⌇⌇'],['⟐ ⟐ ⟐','⟐ ⟐ ⟐',' '],['⊱ ────── {⋆','⋆} ────── ⊰','⌘']]]],ORN=ORNG.flatMap(g=>g[1]);
 const D0=()=>({st:'sm-line',t:'',s:'',b:'',n:'01',al:'c',mp:'t',...FC.sm,tc:'',th:1,fs:10,w:100,mt:4,mb:4,py:2,ol:ORN[0][0],om:'',or:ORN[0][1]});
+/* 저장된 꾸밈 자료를 아는 값으로만 채운다: 디자인은 있는 것만, 숫자는 막대의 범위 안으로, 색은 헥스로, 글은 문자열로 */
+const okDv=window.okDv=j=>{const o=D0();if(!j||typeof j!=='object')return o;if(typeof j.st==='string'&&Object.hasOwn(DVS,j.st))o.st=j.st;for(const k of['c1','c2'])if(k in j)o[k]=okHex(j[k]);o.tc=j.tc?okHex(j.tc):'';o.gr=j.gr?1:0;
+ if(['l','c','r'].includes(j.al))o.al=j.al;if(['t','b','tb'].includes(j.mp))o.mp=j.mp;for(const[k,,a,b]of SL.flatMap(g=>g[1])){const v=+j[k];if(j[k]!=null&&isFinite(v))o[k]=Math.max(a,Math.min(b,v))}
+ for(const[k,m]of[['t',500],['s',500],['b',5000],['n',12],['ol',120],['om',120],['or',120]])if(j[k]!=null)o[k]=String(j[k]).slice(0,m);return o};
 const STY=['st','al','mp','c1','c2','tc','glow','gr','th','fs','w','mt','mb','py','ol','om','or'];
 /* 글자 순서를 뒤집고, 짝이 있는 괄호와 화살표, 모서리는 반대쪽 모양으로 바꾼다. 붙어 있는 결합 문자와 이모지는 한 글자로 다룬다 */
 const MIR=(()=>{const m={};for(const p of['()','[]','{}','<>','«»','‹›','≪≫','「」','『』','【】','《》','〈〉','（）','｛｝','［］','༺༻','⊱⊰','≿≾','꧁꧂','𓆩𓆪','ʚɞ','→←','⇢⇠','⇒⇐','➤◀','▶◀','▷◁','►◄','┏┓','┗┛','┌┐','└┘','╔╗','╚╝','╭╮','╰╯','╞╡','├┤','┣┫','╠╣','◜◝','◟◞','/\\','ｏｏ']){const[a,b]=[...p];m[a]??=b;m[b]??=a}return m})();
@@ -87,6 +91,7 @@ window.dvPl=d=>!!(d&&DVS[d.st]?.pad);
 const tcOf=window.dvTc=d=>d.tc?okHex(d.tc):DVS[d.st]?.tc==='on'?onC(okHex(d.c1)):'';
 
 /* ── 블록 만들기 ── */
+window.dvEl=dvEl;
 function dvEl(d){const e=document.createElement('div'),s=DVS[d.st]||DVS['sm-line'];e.className=`dvd dv-${s.lay} st-${d.st} al-${d.al}`;e.dataset.d=JSON.stringify(d);e.contentEditable='false';
  e.style.cssText=dvVars(d);
  const t=d.t?`<span class="d1">${esc(d.t)}</span>`:'',sub=d.s?`<span class="d2">${esc(d.s)}</span>`:'';
@@ -249,7 +254,7 @@ function textRect(el){const t=el.querySelector(':scope>.dvt');if(t){const r=t.qu
  const rg=document.createRange();rg.selectNodeContents(el);const o=el.getBoundingClientRect(),z=o.width/el.offsetWidth||1;let a=1e9,b=1e9,c=-1e9,e=-1e9;
  for(const nd of el.childNodes){if(nd.classList?.contains('dvg'))continue;rg.selectNode(nd);for(const r of rg.getClientRects()){if(!r.width)continue;a=Math.min(a,r.left);b=Math.min(b,r.top);c=Math.max(c,r.right);e=Math.max(e,r.bottom)}}
  return c<a?{x:0,y:0,w:0,h:0}:{x:(a-o.left)/z,y:(b-o.top)/z,w:(c-a)/z,h:(e-b)/z}}
-const dataOf=el=>{if(el.classList.contains('dvd'))try{return{...D0(),...JSON.parse(el.dataset.d)}}catch{return null}return D.rdv?{...D0(),...D.rdv,t:'',s:'',roll:1}:null};
+const dataOf=el=>{if(el.classList.contains('dvd'))try{return okDv(JSON.parse(el.dataset.d))}catch{return null}return D.rdv?{...okDv(D.rdv),t:'',s:'',roll:1}:null};
 /* 판정 줄에 왼쪽 자리가 있는 틀을 씌우면 줄을 그만큼 밀고, 그림은 밀린 자리부터 그린다 */
 const plOf=el=>{const d=dataOf(el);return d&&DVS[d.st]?.pad?Math.max(0,parseFloat(getComputedStyle(el).marginLeft)||0):0};
 const artL=(d,W,H,tr,l)=>l?`<g transform="translate(${-l} 0)">${art(d,W+l,H,{...tr,x:tr.x+l},1)}</g>`:art(d,W,H,tr);
@@ -268,7 +273,7 @@ let ed=null,dd=null,mode='blk';
 const $d=s=>document.querySelector('#d-dv '+s);
 window.dvOpen=(el,m='blk')=>{mode=m;ed=el||null;
  if(m==='roll')dd={...D0(),...(D.rdv||{st:'tb-bar',...FC.tb})};
- else{try{dd=el?{...D0(),...JSON.parse(el.dataset.d)}:D0()}catch{dd=D0()}if(!el&&ui.dvl&&ui.dvp?.[ui.dvl])Object.assign(dd,ui.dvp[ui.dvl])}
+ else{try{dd=el?okDv(JSON.parse(el.dataset.d)):D0()}catch{dd=D0()}if(!el&&ui.dvl&&ui.dvp?.[ui.dvl])Object.assign(dd,ui.dvp[ui.dvl])}
  if(!el&&m==='blk'&&!dd.t){const f=lastR&&flowOf(lastR.startContainer);dd.t=f?.querySelector('h1')?.textContent.trim()||D.title||''}
  $d('h2').textContent=m==='roll'?'판정 꾸미기':'타이틀바와 구분선';$d('#dv-go').textContent=m==='roll'?'판정에 쓰기':el?'고치기':'넣기';$d('#dv-rm').hidden=m==='roll'?!D.rdv:!el;$d('#dv-rm').textContent=m==='roll'?'판정 꾸밈 끄기':'블록 지우기';
  $d('#dv-txt').hidden=m==='roll';ui_();document.getElementById('d-dv').showModal();pv();seeSt()};
