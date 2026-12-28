@@ -224,3 +224,4 @@ dialog::backdrop{background:var(--c-scrim)}
 /* 지문으로 볼 캐릭터 */
 .nrw{display:flex;align-items:center;gap:var(--sp-8);min-height:32px;cursor:pointer}.nrw span{flex:1;min-width:0;word-break:keep-all;overflow-wrap:anywhere}.nrw small{color:var(--mut);flex:none}.nrw input{flex:none;margin:0}
 @media(max-width:839.98px){.nrw{min-height:var(--ctl-touch)}}
+dialog h2:focus{outline:none}

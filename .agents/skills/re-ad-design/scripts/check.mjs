@@ -15,11 +15,14 @@ for(const f of['renew.css','themes.css','mobile.css','lab.css']){if(!existsSync(
 console.log(`토큰 검사: ${bad?bad+'건':'통과'}`);if(process.argv.includes('--lint'))process.exit(bad?1:0);
 
 /* 2. 렌더링 */
-let pw;const req=createRequire(import.meta.url);try{pw=req('playwright')}catch{console.log('Playwright가 없어요: npm i -g playwright 뒤에 npx playwright install chromium');process.exit(2)}
+let pw;const req=createRequire(import.meta.url);try{pw=req('playwright')}catch{console.log('Playwright가 없습니다: npm i -g playwright 뒤에 npx playwright install chromium');process.exit(2)}
 const MT={'.html':'text/html','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2'};
 const srv=createServer((q,r)=>{const p=resolve(root,'.'+decodeURIComponent(q.url.split('?')[0]).replace(/\/$/,'/index.html'));if(!p.startsWith(root+sep)||!existsSync(p)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':MT[extname(p)]||'application/octet-stream'});r.end(readFileSync(p))});
 await new Promise(r=>srv.listen(0,'127.0.0.1',r));const url=`http://127.0.0.1:${srv.address().port}/`;mkdirSync(out,{recursive:true});
 const VIEW=[['desktop',1440,900,false],['tablet',768,1024,true],['mobile',390,844,true]];
+/* 점검용 책: 배포하는 화면에는 예시 책이 없으므로 여기서 만들어 연다 */
+const LINE=(k,n,t,c='')=>`<p class="l s-${k}${c}"><span class="av"></span><b class="nm">${n}</b>${t}</p>`,CH=n=>({html:`<h1>${n}장 점검용 제목</h1>`+Array.from({length:9},(_,i)=>`<p class="n">지문 자리입니다. 줄바꿈과 여백을 보려고 조금 길게 적은 문장이 이어집니다.</p>`+LINE(0,'진행자','짧은 대사입니다.')+LINE(1,'이름이 긴 캐릭터','조금 더 긴 대사로 두 줄이 되는지, 이름 칸과 글이 어긋나지 않는지 봅니다.')+LINE(1,'이름이 긴 캐릭터','이어지는 대사입니다.',' c')+(i%3?'':`<h2>소제목 ${i/3+1}</h2><p class="r s-1"><b class="nm">이름이 긴 캐릭터</b>관찰력 65 <span class="ok">44 → 보통 성공</span></p>`)).join('')});
+const BOOK=JSON.stringify({kind:'logbook',v:1,title:'화면 점검용 책',sub:'세션 로그북',author:'편집부',sp:{0:{n:'진행자',c:'#555555'},1:{n:'이름이 긴 캐릭터',c:'#3566c8'}},ch:[1,2,3].map(CH),S:{},base:{},assets:{}});
 /* 화면마다 볼 상태: [이름, 준비] */
 const open=t=>p=>p.evaluate(t=>{if(document.querySelector('#app').classList.contains('noside'))document.querySelector('#b-side').click();if(document.querySelector('#t-'+t).getAttribute('aria-selected')!=='true')document.querySelector('#t-'+t).click()},t);
 const close=p=>p.evaluate(()=>{if(!document.querySelector('#app').classList.contains('noside'))document.querySelector('#b-side').click()});
@@ -42,7 +45,7 @@ const audit=touch=>{const o=[],vis=e=>e.checkVisibility({opacityProperty:true,vi
  const sd=document.querySelector('#side');if(top.id==='app'&&vis(sd)){const L={};for(const e of sd.querySelectorAll('#sh,.lh,summary,.g>.ct>label')){if(!vis(e))continue;const g=document.createRange();g.selectNodeContents(e);const x=Math.round(g.getBoundingClientRect().left-sd.getBoundingClientRect().left);(L[x]||=[]).push(e.textContent.trim().slice(0,12))}const k=Object.keys(L);if(k.length>1)o.push('왼쪽 맞춤이 어긋남 '+k.map(x=>`${x}px: ${L[x][0]}`).join(', '))}
  return[...new Set(o)]};
 const b=await pw.chromium.launch();try{for(const[n,w,h,touch]of VIEW){const found={},c=await b.newContext({viewport:{width:w,height:h},hasTouch:touch,isMobile:touch}),p=await c.newPage();p.on('pageerror',e=>say(n,'스크립트 오류: '+e.message));
- await p.goto(url);await p.waitForFunction('window.ready');await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(800);
+ await p.goto(url);await p.waitForFunction(()=>window.ready);await p.evaluate(b=>openBackup(b),BOOK);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(800);
  for(const[s,go]of STATE){await go(p);await p.waitForTimeout(350);await p.screenshot({path:join(out,`${n}-${s}.png`)});for(const m of await p.evaluate(audit,touch))(found[m]||=[]).push(s)}
  for(const[m,s]of Object.entries(found))say(`${n}/${s.length===STATE.length?'전체':s.join(',')}`,m);
  await c.close()}}finally{await b.close();srv.close()}

@@ -49,7 +49,7 @@ const A=()=>cmp?D.base:D.S,mk=(o={})=>({...DEF,...o});
 const DB=new Promise(r=>{try{const q=indexedDB.open('logbook',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch{r(null)}});
 const kv=async(m,...a)=>{const d=await DB;if(!d)throw Error('nodb');return new Promise((r,j)=>{const t=d.transaction('kv',m==='get'||m==='getAllKeys'?'readonly':'readwrite'),q=t.objectStore('kv')[m](...a);t.oncomplete=()=>r(q.result);t.onabort=t.onerror=()=>j(t.error)})};
 let sT;const saveSoon=()=>{$('#stat').textContent='저장 중';clearTimeout(sT);sT=setTimeout(save,700)};
-async function save(){clearTimeout(sT);try{D.at=Date.now();await kv('put',{...D,blobs:undefined},'b:'+D.id);const ix=await kv('get','index')||{};ix[D.id]={t:D.title,at:D.at};await kv('put',ix,'index');await kv('put',{...ui,last:D.id},'ui');
+async function save(){clearTimeout(sT);try{const nw=untouched();if(!nw){delete D.nw;D.at=Date.now();await kv('put',{...D,blobs:undefined},'b:'+D.id);const ix=await kv('get','index')||{};ix[D.id]={t:D.title,at:D.at};await kv('put',ix,'index')}await kv('put',{...ui,last:nw?null:D.id},'ui');if(nw)return void($('#stat').textContent='');
  $('#stat').textContent='자동저장됨 '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}catch(e){$('#stat').textContent='이 브라우저에서는 자동저장이 안 됩니다. 백업을 저장해 주십시오'}}
 addEventListener('visibilitychange',()=>{if(document.hidden&&D)save()});
 let tT;const toast=t=>{const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(tT);tT=setTimeout(()=>e.hidden=true,3600)};
@@ -360,14 +360,15 @@ addEventListener('keydown',e=>{const m=e.ctrlKey||e.metaKey,k=e.key.toLowerCase(
 matchMedia('(max-width:839.98px)').addEventListener('change',e=>side(!e.matches));
 const ro=new ResizeObserver(()=>{if(pages.length)draw()});ro.observe($('#vp'));
 
-function load(d){d.pgc||={};window.rdvMig?.(d);if(d.id==='sample'&&!d.spv){d.spv=1;if(!Object.values(d.sp).some(s=>s.a))personAsset().then(a=>{if(D!==d)return;D.assets.aperson=a;for(const k in D.sp)D.sp[k].a='aperson';D.S.avs=true;vars();paginate();draw();panel();saveSoon()}).catch(()=>{})}d.hf={...HF0,...d.hf};for(const k in urls){URL.revokeObjectURL(urls[k]);delete urls[k]}D=d;D.S=mk(D.S);D.base=mk(D.base);cmp=false;lastR=null;ui.k=0;flows.forEach(f=>f.remove());flows.clear();pages=[];H=[];hi=-1;panel();vars();M.clear();paginate();coverInit();if(isCov())covPanel();draw();toc();push()}
-async function sample(){const names=SAMPLE.sp.map(s=>s[0]),sp={};SAMPLE.sp.forEach(([n,c],i)=>sp[i]={n,c});const a=await shrink(new Blob([SAMPLE_IMG],{type:'image/svg+xml'})).catch(()=>null),assets=a?{asample:a}:{},ch=[];let pn='';const pa=await personAsset().catch(()=>null);if(pa){assets.aperson=pa;for(const k in sp)sp[k].a='aperson'}
- const tx=t=>t.split(/(\{\w+:[^}]*\})/).map(x=>{const m=x.match(/^\{(\w+):([^}]*)\}$/);return m?fxHtml(m[1],m[2]):esc(x)}).join('');
- for(const[k,n,t,r]of SAMPLE.b){const s=names.indexOf(n);let h;if(k==='h1'){ch.push({id:uid(),html:''})}
-  if(k[0]==='h')h=`<${k}>${esc(t)}</${k}>`;else if(k==='n')h=`<p class="n">${tx(t)}</p>`;else if(k==='s')h=`<p class="n solo dark">${tx(t)}</p>`;else if(k==='img')h=a?figHtml('asample',a,t):'';else if(k==='r'){const[x,o]=r.split('|');h=`<p class="r s-${s}"><b class="nm">${esc(n)}</b>${esc(t)} <span class="${o}">${esc(x)}</span></p>`}else h=`<p class="l s-${s}${pn===n?' c':''}"><span class="av"></span><b class="nm">${esc(n)}</b>${tx(t)}</p>`;
-  ch.at(-1).html+=h;pn=k==='l'?n:''}
- return{v:1,id:'sample',title:SAMPLE.title,sub:SAMPLE.sub,author:SAMPLE.author,sp,assets,ch,S:Object.assign(mk(),{avs:true}),base:mk(PRE['로그 원본'])}}
-async function boot(){if(small())$('#app').classList.add('noside');lbl();let d;try{const u=await kv('get','ui');if(u){Object.assign(ui,u,{k:0});d=u.last&&await kv('get','b:'+u.last)}}catch{}const fresh=!d;await loadFonts();d||=await sample();theme();tab(['pan','cov','uic'].includes(ui.tab)?ui.tab:'toc');$('#zoom').value=ui.zoom;load(d);if(fresh){ui.k=kOf(D.ch[0].g+1);draw()}save();
+function load(d){d.pgc||={};window.rdvMig?.(d);d.hf={...HF0,...d.hf};for(const k in urls){URL.revokeObjectURL(urls[k]);delete urls[k]}D=d;D.S=mk(D.S);D.base=mk(D.base);cmp=false;lastR=null;ui.k=0;flows.forEach(f=>f.remove());flows.clear();pages=[];H=[];hi=-1;panel();vars();M.clear();paginate();coverInit();if(isCov())covPanel();draw();toc();push()}
+/* 처음 화면은 빈 책이다. nw는 아직 손대지 않았다는 표시로, 그동안은 책 목록에 저장하지 않는다 */
+const blank=()=>({v:1,id:uid(),nw:1,title:'제목 없는 책',sub:'',author:'',sp:{},assets:{},ch:[{id:uid(),html:'<h1>1장</h1><p class="n">여기에 글을 쓰십시오.</p>'}],S:mk(),base:mk(PRE['로그 원본'])});
+const untouched=()=>D.nw&&hi<1&&(!H[0]||JSON.stringify(snap())===H[0].j);
+/* 예전 판이 브라우저에 저장해 둔 예시 책을 지운다. 글, 그림, 표지 글을 고친 흔적이 있으면 사용자의 책으로 보고 남긴다 */
+async function dropOld(){const k='b:sample',d=await kv('get',k);if(!d)return;const t=[d.title,d.sub,d.author,...d.ch.map(c=>c.html.replace(/<[^>]*>/g,''))].join('|');let h=0;for(const c of t)h=(h*31+c.codePointAt(0))|0;
+ if(h!==-936531258||Object.keys(d.assets||{}).some(a=>a!=='asample'&&a!=='aperson')||(d.cover?.items||[]).some(i=>i.k==='t'&&!i.bind&&!/^여기에 뒤표지 글을/.test(i.t)))return;
+ await kv('delete',k);const ix=await kv('get','index')||{};delete ix.sample;await kv('put',ix,'index')}
+async function boot(){if(small())$('#app').classList.add('noside');lbl();let d;try{await dropOld();const u=await kv('get','ui');if(u){Object.assign(ui,u,{k:0});d=u.last&&await kv('get','b:'+u.last)}}catch{}const fresh=!d;await loadFonts();d||=blank();theme();tab(['pan','cov','uic'].includes(ui.tab)?ui.tab:'toc');$('#zoom').value=ui.zoom;load(d);if(fresh){goto(pages.findIndex(p=>p.id===D.ch[0].id));$('#b-open').click()}else save();
  // 글꼴이 도착하면 쪽을 다시 나눈다
  const need=()=>Promise.all(Object.keys(FONTS).flatMap(k=>[document.fonts.load(`16px ${k}`,'가'),FONTS[k][2]&&document.fonts.load(`700 16px ${k}`,'가')]));need().then(relay,()=>{});window.ready=true}
 
