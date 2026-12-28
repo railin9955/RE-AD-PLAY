@@ -53,10 +53,10 @@ const SC={'kr-dan':{c1:'#2f6b4f',c2:'#b23a2e'},'or-plaque':{c1:'#2f8f83',c2:'#c9
 /* 추가 디자인(dvx.js) */
 Object.assign(DVS,DVX.S);Object.assign(FC,DVX.FC);Object.assign(SC,DVX.SC);
 /* 디자인의 처음 색. 판정 꾸미기의 사이버 갈래는 모두 같은 두 색을 쓴다 */
-const ROLL_CY={c1:'#006d71',c2:'#00ffee'},ROLL_CY0={c1:'#6ccee7',c2:'#00ffee'};
+const ROLL_CY={c1:'#17acb1',c2:'#00ffee'},ROLL_CY0=[,'#6ccee7','#006d71'];/* 전에 쓰던 색1. 자리 번호는 책에 적힌 cyv */
 const colOf=(k,roll=mode==='roll')=>({...FC[DVS[k].f],...SC[k],...(roll&&DVS[k].f==='cy'?ROLL_CY:{})});
 /* 전에 처음 색 그대로 쓰던 책은 한 번만 새 색으로 옮긴다. 직접 고른 색은 두고, 뒤에 다시 고른 색도 건드리지 않는다 */
-window.rdvMig=d=>{const r=d.rdv;if(d.cyv===2)return;const old=d.cyv?ROLL_CY0:null;d.cyv=2;if(!r||DVS[r.st]?.f!=='cy')return;const o=old||colOf(r.st,false);if(okHex(r.c1)===o.c1&&okHex(r.c2)===o.c2)Object.assign(r,ROLL_CY)};
+window.rdvMig=d=>{const r=d.rdv;if(d.cyv===3)return;const old=d.cyv?{...ROLL_CY,c1:ROLL_CY0[d.cyv]}:null;d.cyv=3;if(!r||DVS[r.st]?.f!=='cy')return;const o=old||colOf(r.st,false);if(okHex(r.c1)===o.c1&&okHex(r.c2)===o.c2)Object.assign(r,ROLL_CY)};
 /* 특수문자 장식(왼쪽, 오른쪽). 글이 없으면 둘을 이어 한 줄로 쓴다 */
 /* 특수문자 구분선: [왼쪽, 오른쪽, 가운데]. 가운데는 제목이 없을 때만 나온다. 종류는 not-ai.tools/ko/text-divider의 문자 조합을 참고했다 */
 const ORNG=[['장식',[['━━━━━━┓ ✠ ','┏━━━━━━'],['⊱ ──── {⋆','⋆} ──── ⊰'],['══✿══╡°˖✧','✧˖°╞══✿══'],['。☆✼★━━━━','━━━━★✼☆。'],['≿━━━━༺','༻━━━━≾'],['━─━─「','」─━─━'],
