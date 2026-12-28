@@ -1,7 +1,7 @@
 'use strict';
 /* PDF 내보내기: 화면과 같은 조판을 재서 글자를 벡터로 옮긴다. 글꼴은 쓰인 글자만 심는다. */
 {
-const script=s=>new Promise((r,j)=>{const e=document.createElement('script');e.src=s;e.onload=r;e.onerror=()=>j(Error('라이브러리를 불러오지 못했어요'));document.head.append(e)});
+const script=s=>new Promise((r,j)=>{const e=document.createElement('script');e.src=s;e.onload=r;e.onerror=()=>j(Error('라이브러리를 불러오지 못했습니다'));document.head.append(e)});
 const tick=()=>new Promise(r=>setTimeout(r));
 const parseCol=c=>{const m=c.match(/[\d.]+/g)?.map(Number)||[0,0,0];return{c:m.slice(0,3),a:m[3]??1}};
 let out=null;
@@ -24,7 +24,7 @@ async function build({range,bg,bleed,progress}){
  const L=PDFLib,doc=await L.PDFDocument.create();doc.registerFontkit(fontkit);doc.setTitle(D.title||'로그북');if(D.author)doc.setAuthor(D.author);doc.setCreator('로그북 편집기');
  const S=D.S,K=.75,BL=bleed?3*MM:0,PH=(G.H+2*BL)*K,fc={},ic={};
  const warn=new Set();
- const font=async file=>fc[file]??=(async()=>{const u=CF[file];if(u?.w2){warn.add(u.n);return null}let buf;if(u)buf=await u.b.arrayBuffer();else{const r=await fetch(`fonts/${file}.ttf`);if(!r.ok)throw Error('글꼴을 불러오지 못했어요');buf=await r.arrayBuffer()}
+ const font=async file=>fc[file]??=(async()=>{const u=CF[file];if(u?.w2){warn.add(u.n);return null}let buf;if(u)buf=await u.b.arrayBuffer();else{const r=await fetch(`fonts/${file}.ttf`);if(!r.ok)throw Error('글꼴을 불러오지 못했습니다');buf=await r.arrayBuffer()}
   if(!u?.cff)buf=plainTtf(buf);
   let f;try{f=await doc.embedFont(buf,{subset:!u?.cff,features:{liga:false,kern:false}})}catch(e){if(!u)throw e;warn.add(u.n);return null}f.set=new Set(f.getCharacterSet());return f})();
  const pageSet=pages.map((p,g)=>({p,g})).filter(({p})=>range==='all'||range==='ebook'||p.id===range),P=new Map();
@@ -107,15 +107,15 @@ async function build({range,bg,bleed,progress}){
 }
 window.buildPdf=build;
 
-$('#b-pdf').onclick=()=>{hidePops();out=null;$('#x-sv').hidden=true;$('#x-go').hidden=false;$('#x-p').hidden=true;if(isCov())xs('cover');else if(xv()==='cover')xs('all');xr();$('#x-m').textContent='글자는 선택하고 검색할 수 있는 상태로 저장돼요.';$('#d-pdf').showModal()};
+$('#b-pdf').onclick=()=>{hidePops();out=null;$('#x-sv').hidden=true;$('#x-go').hidden=false;$('#x-p').hidden=true;if(isCov())xs('cover');else if(xv()==='cover')xs('all');xr();$('#x-m').textContent='글자는 선택하고 검색할 수 있는 상태로 저장됩니다.';$('#d-pdf').showModal()};
 const xv=()=>$('#x-r input:checked')?.value||'all',xs=v=>{const i=$(`#x-r input[value="${v}"]`);if(i)i.checked=true},xch=()=>xv()==='all'&&$('#x-ch').checked;
 const xr=()=>{const v=xv(),c=v==='cover';$('#x-chl').hidden=v!=='all';$('#x-bg').closest('label').hidden=c;$('#x-bl').checked=c};$('#x-r').addEventListener('change',xr);
 for(const i of['x-r','x-ch','x-bg','x-bl'])$('#'+i).addEventListener('change',()=>{out=null;$('#x-sv').hidden=true;$('#x-go').hidden=false});
 $('#x-go').onclick=async()=>{const b=$('#x-go'),m=$('#x-m'),p=$('#x-p');
- const cid=cur().map(g=>pages[g]?.id).find(i=>i&&i[0]!=='_');if(xch()&&!cid){m.textContent='지금 보는 쪽에는 본문 장이 없어요. 본문으로 이동한 뒤 다시 눌러 주세요.';return}
- b.disabled=true;p.hidden=false;p.value=0;m.textContent='글자를 앉히는 중이에요.';if(cmp)setCmp(false);if(ccmp)cset(false);
+ const cid=cur().map(g=>pages[g]?.id).find(i=>i&&i[0]!=='_');if(xch()&&!cid){m.textContent='지금 보는 쪽에는 본문 장이 없습니다. 본문으로 이동한 뒤 다시 눌러 주십시오.';return}
+ b.disabled=true;p.hidden=false;p.value=0;m.textContent='글자를 앉히는 중입니다.';if(cmp)setCmp(false);if(ccmp)cset(false);
  try{await document.fonts.ready;vars();M.clear();paginate();draw();const r=await build({range:xch()?cid:xv(),bg:$('#x-bg').checked,bleed:$('#x-bl').checked,progress:v=>p.value=v});out=new Blob([r.bytes],{type:'application/pdf'});
-  m.textContent=`${r.n}쪽, ${(out.size/1048576).toFixed(1)}MB로 만들었어요. 저장을 눌러 주세요.`+(r.missing.length?` 글꼴에 없는 글자 ${r.missing.slice(0,8).join(' ')} 는 그림으로 넣었어요.`:'')+(r.warn.length?` ${r.warn.join(', ')} 글꼴은 PDF에 넣지 못해서 고운바탕으로 바꿨어요. TTF나 OTF 파일로 다시 올려 보세요.`:'');b.hidden=true;$('#x-sv').hidden=false}
- catch(e){console.error(e);m.textContent='PDF를 만들지 못했어요: '+e.message}finally{b.disabled=false;p.hidden=true}};
-$('#x-sv').onclick=async()=>{if(out&&await saveFile(fname(xv()==='cover'?' 표지.pdf':xv()==='ebook'?' 표지와 본문.pdf':'.pdf'),out)){$('#d-pdf').close();toast('PDF를 저장했어요')}};
+  m.textContent=`${r.n}쪽, ${(out.size/1048576).toFixed(1)}MB로 만들었습니다. 저장을 눌러 주십시오.`+(r.missing.length?` 글꼴에 없는 글자 ${r.missing.slice(0,8).join(' ')} 는 그림으로 넣었습니다.`:'')+(r.warn.length?` ${r.warn.join(', ')} 글꼴은 PDF에 넣지 못해서 고운바탕으로 바꿨습니다. TTF나 OTF 파일로 다시 올려 보십시오.`:'');b.hidden=true;$('#x-sv').hidden=false}
+ catch(e){console.error(e);m.textContent='PDF를 만들지 못했습니다: '+e.message}finally{b.disabled=false;p.hidden=true}};
+$('#x-sv').onclick=async()=>{if(out&&await saveFile(fname(xv()==='cover'?' 표지.pdf':xv()==='ebook'?' 표지와 본문.pdf':'.pdf'),out)){$('#d-pdf').close();toast('PDF를 저장했습니다')}};
 }

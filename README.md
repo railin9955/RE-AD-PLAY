@@ -17,10 +17,10 @@
 - Netlify Drop (app.netlify.com/drop): 폴더를 끌어다 놓으면 바로 주소가 생깁니다.
 
 ## 이용 범위
-- 코코포리아(CCFOLIA)와 관계없는 비공식·비영리 도구입니다. 개인 소장 등 비상업 용도로만 사용해 주세요.
+- 코코포리아(CCFOLIA)와 관계없는 비공식·비영리 도구입니다. 개인 소장 등 비상업 용도로만 사용해 주십시오.
 - 로그의 저작권, 개인정보, 문의 방법은 [이용 안내](notice.html)에 있습니다.
 
 ## 포함된 글꼴과 라이브러리
 - 라이선스 전문은 `licenses/` 폴더에 있습니다.
 - pdf-lib (MIT), fontkit (MIT), DOMPurify (Apache-2.0 / MPL-2.0), Lucide 아이콘 (ISC)
-- `fonts/`의 글꼴은 모두 SIL Open Font License 1.1입니다. 나눔 글꼴은 이름 사용 조건(Reserved Font Name) 때문에 원본 파일을 고치지 않고 넣었고, woff2는 원본을 압축만 한 것입니다. 바꿀 때도 추리거나 고친 나눔 글꼴을 넣지 마세요.
+- `fonts/`의 글꼴은 모두 SIL Open Font License 1.1입니다. 나눔 글꼴은 이름 사용 조건(Reserved Font Name) 때문에 원본 파일을 고치지 않고 넣었고, woff2는 원본을 압축만 한 것입니다. 바꿀 때도 추리거나 고친 나눔 글꼴을 넣지 마십시오.

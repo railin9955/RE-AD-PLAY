@@ -11,19 +11,19 @@ const fontOpt=Object.entries(FONTS).map(([k,v])=>[k,v[0]]);
 const CF={};
 function sfnt(buf){try{const v=new DataView(buf),sig=v.getUint32(0);if(![0x10000,0x4F54544F,0x74727565].includes(sig))return null;const o={};for(let i=0,n=v.getUint16(4);i<n;i++){const p=12+i*16;o[String.fromCharCode(...new Uint8Array(buf,p,4))]=v.getUint32(p+8)}const os=o['OS/2'];return{cff:!!(o['CFF ']||o.CFF2),lock:os!=null&&(v.getUint16(os+8)&15)===2}}catch{return null}}
 async function addFont(blob,name,key='U'+uid()){const buf=await blob.arrayBuffer(),ff=new FontFace(key,buf);await ff.load();document.fonts.add(ff);const t=sfnt(buf)||{},sig=new Uint8Array(buf,0,4).join();CF[key]={n:name,b:blob,ff,...t,w2:sig==='119,79,70,50'};FONTS[key]=[name,key];if(!fontOpt.some(o=>o[0]===key))fontOpt.push([key,name]);fontUI();return key}
-async function storeFont(blob,name,key){if(blob.size>40e6){toast('글꼴 파일이 너무 커요. 40MB까지 올릴 수 있어요');return null}let k;try{k=await addFont(blob,name,key)}catch{toast('글꼴 파일을 읽지 못했어요. TTF, OTF, WOFF, WOFF2 파일인지 확인해 주세요');return null}
- try{await kv('put',{n:name,b:blob},'font:'+k);const ix=await kv('get','fonts')||{};ix[k]={n:name,size:blob.size,at:Date.now()};await kv('put',ix,'fonts')}catch{toast('글꼴을 이 브라우저에 저장하지 못했어요. 새로고침하면 다시 올려야 해요')}
- if(CF[k].w2)toast(`'${name}'은 WOFF2라서 PDF에는 고운바탕으로 들어가요. PDF에도 쓰려면 TTF나 OTF 파일을 올려 주세요`);else if(CF[k].lock)toast(`'${name}' 파일에는 PDF에 넣지 말라는 표시가 있어요. 글꼴 사용 허락을 확인해 주세요`);return k}
+async function storeFont(blob,name,key){if(blob.size>40e6){toast('글꼴 파일이 너무 큽니다. 40MB까지 올릴 수 있습니다');return null}let k;try{k=await addFont(blob,name,key)}catch{toast('글꼴 파일을 읽지 못했습니다. TTF, OTF, WOFF, WOFF2 파일인지 확인해 주십시오');return null}
+ try{await kv('put',{n:name,b:blob},'font:'+k);const ix=await kv('get','fonts')||{};ix[k]={n:name,size:blob.size,at:Date.now()};await kv('put',ix,'fonts')}catch{toast('글꼴을 이 브라우저에 저장하지 못했습니다. 새로고침하면 다시 올려야 합니다')}
+ if(CF[k].w2)toast(`'${name}'은 WOFF2라서 PDF에는 고운바탕으로 들어갑니다. PDF에도 쓰려면 TTF나 OTF 파일을 올려 주십시오`);else if(CF[k].lock)toast(`'${name}' 파일에는 PDF에 넣지 말라는 표시가 있습니다. 글꼴 사용 허락을 확인해 주십시오`);return k}
 async function loadFonts(){try{const ix=await kv('get','fonts')||{};await Promise.all(Object.keys(ix).map(async k=>{const f=await kv('get','font:'+k);if(f)await addFont(f.b,f.n,k).catch(()=>{})}))}catch{}}
 function fontUI(){const e=$('#f-font');if(e)e.innerHTML='<option value="">본문 글꼴</option>'+fontOpt.map(([k,n])=>`<option value="${esc(k)}" style="font-family:${esc(k)},GB">${esc(n)}</option>`).join('')+'<option value="__up">+ 내 글꼴 올리기…</option>'}
 async function dropFont(k){const f=CF[k];if(!f)return;document.fonts.delete(f.ff);delete CF[k];delete FONTS[k];fontOpt.splice(fontOpt.findIndex(o=>o[0]===k),1);try{await kv('delete','font:'+k);const ix=await kv('get','fonts')||{};delete ix[k];await kv('put',ix,'fonts')}catch{}
- for(const s of[D.S,D.base])for(const x of['fb','fn','fh'])if(s[x]===k)s[x]='GB';for(const c of[D.cover,D.cbase])for(const i of c?.items||[])if(i.font===k)i.font='GB';fontUI();panel();if(isCov())covPanel();relay();saveSoon();toast(`'${f.n}' 글꼴을 지웠어요`)}
-function myFonts(){const e=$('#myf');if(!e)return;e.innerHTML=(Object.entries(CF).map(([k,f])=>`<div class="mf"><span style="font-family:${esc(k)},GB">${esc(f.n)}</span><small>${(f.b.size/1048576).toFixed(1)}MB</small><button data-fdel="${esc(k)}" aria-label="${esc(f.n)} 지우기">${icon('trash-2')}</button></div>`).join('')||'<p class="hint">아직 올린 글꼴이 없어요.</p>')+`<button class="line" data-fup>${icon('upload')}글꼴 파일 올리기</button><p class="hint">TTF, OTF, WOFF, WOFF2를 쓸 수 있어요. WOFF2는 화면에만 쓰이고 PDF에는 고운바탕으로 들어가니, PDF까지 쓰려면 TTF나 OTF를 올려 주세요. 이 브라우저에만 저장되고, 백업 파일에는 이 책에서 쓴 글꼴이 함께 들어가요. PDF에 넣어도 되는 글꼴인지 사용 허락을 확인해 주세요.</p>`}
+ for(const s of[D.S,D.base])for(const x of['fb','fn','fh'])if(s[x]===k)s[x]='GB';for(const c of[D.cover,D.cbase])for(const i of c?.items||[])if(i.font===k)i.font='GB';fontUI();panel();if(isCov())covPanel();relay();saveSoon();toast(`'${f.n}' 글꼴을 지웠습니다`)}
+function myFonts(){const e=$('#myf');if(!e)return;e.innerHTML=(Object.entries(CF).map(([k,f])=>`<div class="mf"><span style="font-family:${esc(k)},GB">${esc(f.n)}</span><small>${(f.b.size/1048576).toFixed(1)}MB</small><button data-fdel="${esc(k)}" aria-label="${esc(f.n)} 지우기">${icon('trash-2')}</button></div>`).join('')||'<p class="hint">아직 올린 글꼴이 없습니다.</p>')+`<button class="line" data-fup>${icon('upload')}글꼴 파일 올리기</button><p class="hint">TTF, OTF, WOFF, WOFF2를 쓸 수 있습니다. WOFF2는 화면에만 쓰이고 PDF에는 고운바탕으로 들어가니, PDF까지 쓰려면 TTF나 OTF를 올려 주십시오. 이 브라우저에만 저장되고, 백업 파일에는 이 책에서 쓴 글꼴이 함께 들어갑니다. PDF에 넣어도 되는 글꼴인지 사용 허락을 확인해 주십시오.</p>`}
 // 글꼴 목록의 '내 글꼴 올리기'를 고르면 파일을 받고, 다 올리면 그 목록에서 새 글꼴을 고른다
 let upSel=null;for(const ev of['input','change'])document.addEventListener(ev,e=>{const t=e.target;if(t.tagName!=='SELECT'||t.value!=='__up')return;e.stopImmediatePropagation();if(ev==='change'){t.value=[...t.options].find(o=>o.defaultSelected)?.value??'';upSel=t;$('#d-font').showModal()}},true);
-async function fontFile(f){if(!f)return;const t=upSel;upSel=null;$('#d-font').close();if(!/\.(ttf|otf|woff2?)$/i.test(f.name))return toast('TTF, OTF, WOFF, WOFF2 파일만 올릴 수 있어요');const k=await storeFont(f,f.name.replace(/\.[^.]+$/,'').slice(0,60),undefined);if(!k)return;
+async function fontFile(f){if(!f)return;const t=upSel;upSel=null;$('#d-font').close();if(!/\.(ttf|otf|woff2?)$/i.test(f.name))return toast('TTF, OTF, WOFF, WOFF2 파일만 올릴 수 있습니다');const k=await storeFont(f,f.name.replace(/\.[^.]+$/,'').slice(0,60),undefined);if(!k)return;
  if(t?.isConnected){if(!t.querySelector(`option[value="${k}"]`))t.add(new Option(FONTS[k][0],k),t.querySelector('option[value="__up"]'));t.value=k;for(const x of['input','change'])t.dispatchEvent(new Event(x,{bubbles:true}))}
- if(t?.id!=='f-font'){panel();if(isCov())covPanel()}else myFonts();toast(`'${FONTS[k][0]}' 글꼴을 추가했어요`)}
+ if(t?.id!=='f-font'){panel();if(isCov())covPanel()}else myFonts();toast(`'${FONTS[k][0]}' 글꼴을 추가했습니다`)}
 
 /* ── 조판 설정: 컨트롤 패널이 이 표에서 그려진다 ── */
 const HPOS=[['out','바깥쪽'],['c','가운데'],['in','안쪽']],HF0={hl:'{책제목}',hr:'{장제목}',fl:'{지은이}',fr:'{책제목}'};
@@ -50,7 +50,7 @@ const DB=new Promise(r=>{try{const q=indexedDB.open('logbook',1);q.onupgradeneed
 const kv=async(m,...a)=>{const d=await DB;if(!d)throw Error('nodb');return new Promise((r,j)=>{const t=d.transaction('kv',m==='get'||m==='getAllKeys'?'readonly':'readwrite'),q=t.objectStore('kv')[m](...a);t.oncomplete=()=>r(q.result);t.onabort=t.onerror=()=>j(t.error)})};
 let sT;const saveSoon=()=>{$('#stat').textContent='저장 중';clearTimeout(sT);sT=setTimeout(save,700)};
 async function save(){clearTimeout(sT);try{D.at=Date.now();await kv('put',{...D,blobs:undefined},'b:'+D.id);const ix=await kv('get','index')||{};ix[D.id]={t:D.title,at:D.at};await kv('put',ix,'index');await kv('put',{...ui,last:D.id},'ui');
- $('#stat').textContent='자동저장됨 '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}catch(e){$('#stat').textContent='이 브라우저에서는 자동저장이 안 돼요. 백업을 저장해 주세요'}}
+ $('#stat').textContent='자동저장됨 '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}catch(e){$('#stat').textContent='이 브라우저에서는 자동저장이 안 됩니다. 백업을 저장해 주십시오'}}
 addEventListener('visibilitychange',()=>{if(document.hidden&&D)save()});
 let tT;const toast=t=>{const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(tT);tT=setTimeout(()=>e.hidden=true,3600)};
 
@@ -149,13 +149,13 @@ $('#tl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.dataset.g)return goto(+b.dataset.g);
  if(b.dataset.eye){edit(c,f=>f.querySelectorAll('h1,h2')[b.dataset.eye].classList.toggle('nt'));return changed()}
  const o=b.dataset.o,mv=d=>{if(D.ch[i+d]){[D.ch[i],D.ch[i+d]]=[D.ch[i+d],D.ch[i]]}};push();
- if(o==='up')mv(-1);if(o==='dn')mv(1);if(o==='mg'){D.ch[i-1].html+=c.html;D.ch.splice(i,1)}if(o==='rm'){if(D.ch.length<2)return toast('마지막 남은 장은 지울 수 없어요');D.ch.splice(i,1);toast('장을 지웠어요. 되돌리기로 살릴 수 있어요')}
+ if(o==='up')mv(-1);if(o==='dn')mv(1);if(o==='mg'){D.ch[i-1].html+=c.html;D.ch.splice(i,1)}if(o==='rm'){if(D.ch.length<2)return toast('마지막 남은 장은 지울 수 없습니다');D.ch.splice(i,1);toast('장을 지웠습니다. 되돌리기로 살릴 수 있습니다')}
  changed();if(o==='up'||o==='dn')goto(c.g)});
 let drag;$('#tl').addEventListener('dragstart',e=>{if(e.target.tagName==='INPUT')return e.preventDefault();drag=e.target.closest('li')?.dataset.i;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','')});
 $('#tl').addEventListener('dragover',e=>{if(drag==null)return;e.preventDefault();$$('#tl li').forEach(l=>l.classList.toggle('over',l===e.target.closest('li')))});
 $('#tl').addEventListener('drop',e=>{const l=e.target.closest('li');if(drag==null||!l)return;e.preventDefault();const[c]=D.ch.splice(+drag,1);D.ch.splice(+l.dataset.i,0,c);drag=null;changed()});
 $('#tl').addEventListener('dragend',()=>{drag=null;$$('.over').forEach(l=>l.classList.remove('over'))});
-$('#b-add').onclick=()=>{const c={id:uid(),html:'<h1>새 장</h1><p class="n">여기에 글을 쓰세요.</p>'};D.ch.push(c);changed();goto(c.g)};
+$('#b-add').onclick=()=>{const c={id:uid(),html:'<h1>새 장</h1><p class="n">여기에 글을 쓰십시오.</p>'};D.ch.push(c);changed();goto(c.g)};
 
 /* ── 컨트롤 패널 ── */
 const num=(v,st)=>+(+v).toFixed(st<.01?3:st<1?2:0);
@@ -176,7 +176,7 @@ $('#ctl').addEventListener('input',e=>{const t=e.target;if(t.dataset.hf){D.hf={.
  if(cmp){cmp=false;D.S[k]=v;panel()}else D.S[k]=v;
  const r=$('#s-'+k),n=$('#s-'+k+'-n');if(n){if(t!==r)r.value=v;if(t!==n)n.value=num(v,+n.step)}relaySoon();presets();pushSoon();saveSoon()});
 $('#ps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.del){delete ui.presets[b.dataset.del];presets();return saveSoon()}push();cmp=false;D.S=mk(PRE[b.dataset.p]||ui.presets[b.dataset.p]);panel();relay();push();saveSoon()});
-$('#b-ps').onclick=()=>{const n=$('#pn').value.trim();if(!n)return toast('스타일 이름을 먼저 적어 주세요');if(PRE[n])return toast('기본 스타일과 다른 이름을 써 주세요');ui.presets[n]={...D.S};$('#pn').value='';presets();save();toast(`'${n}' 작성 스타일을 저장했어요`)};
+$('#b-ps').onclick=()=>{const n=$('#pn').value.trim();if(!n)return toast('스타일 이름을 먼저 적어 주십시오');if(PRE[n])return toast('기본 스타일과 다른 이름을 써 주십시오');ui.presets[n]={...D.S};$('#pn').value='';presets();save();toast(`'${n}' 작성 스타일을 저장했습니다`)};
 const setCmp=v=>{if(cmp===v)return;cmp=v;panel();relay()};
 $('#ttl').oninput=e=>{D.title=e.target.value;const m=$('#m-title');if(m)m.value=D.title;changed()};
 
@@ -194,10 +194,10 @@ $('#in').addEventListener('keyup',e=>{if(/Arrow|Page|Home|End/.test(e.key))follo
 document.addEventListener('selectionchange',()=>{const s=getSelection();if(!s.rangeCount||!flowOf(s.anchorNode))return;lastR=s.getRangeAt(0).cloneRange();fsShow();
  const b=blockOf(s.anchorNode);if(b)$('#f-kind').value=b.tagName==='P'?['r','o','l','n'].find(k=>b.classList.contains(k))||'n':b.tagName==='FIGURE'?'n':b.tagName.toLowerCase();
  for(const[i,c]of[['bold','bold'],['italic','italic'],['under','underline']])$('#b-'+i).classList.toggle('on',document.queryCommandState(c))});
-function sel(){if(!lastR||!flowOf(lastR.startContainer)){toast('책 본문에서 글을 먼저 선택해 주세요');return null}const f=flowOf(lastR.startContainer);f.focus({preventScroll:true});const s=getSelection();s.removeAllRanges();s.addRange(lastR);return f}
+function sel(){if(!lastR||!flowOf(lastR.startContainer)){toast('책 본문에서 글을 먼저 선택해 주십시오');return null}const f=flowOf(lastR.startContainer);f.focus({preventScroll:true});const s=getSelection();s.removeAllRanges();s.addRange(lastR);return f}
 const cmd=(c,v,css=false)=>{const f=sel();if(!f)return;document.execCommand('styleWithCSS',false,css);document.execCommand(c,false,v);sync(f);settle()};
 // 선택 범위 안의 글자 노드를 하나씩 돌려준다
-function texts(){const r=lastR,f=sel();if(!f)return null;if(r.collapsed){toast('꾸밀 글을 먼저 선택해 주세요');return null}
+function texts(){const r=lastR,f=sel();if(!f)return null;if(r.collapsed){toast('꾸밀 글을 먼저 선택해 주십시오');return null}
  const root=r.commonAncestorContainer.nodeType===3?r.commonAncestorContainer.parentNode:r.commonAncestorContainer,w=document.createTreeWalker(root,4),o=[];let n;while(n=w.nextNode())if(r.intersectsNode(n))o.push(n);
  const{startContainer:sc,startOffset:so,endContainer:ec,endOffset:eo}=r;const out=[];for(let t of o){let a=t===sc?so:0,b=t===ec?eo:t.length;if(b<=a)continue;if(b<t.length)t.splitText(b);if(a)t=t.splitText(a);if(t.data.trim())out.push(t)}return{f,out}}
 function styled(fn){const t=texts();if(!t)return;const ns=t.out.map(n=>{const p=n.parentNode;let s;if(p.tagName==='SPAN'&&p.childNodes.length===1&&!p.className)s=p;else{s=document.createElement('span');n.replaceWith(s);s.append(n)}fn(s.style);return s});reselect(ns);sync(t.f);settle()}
@@ -244,7 +244,7 @@ on('bold',()=>cmd('bold'));on('italic',()=>cmd('italic'));on('under',()=>cmd('un
 const align=v=>{const f=sel();if(!f)return;let b=blockOf(lastR.startContainer);const z=blockOf(lastR.endContainer)||b;for(;b;b=b.nextElementSibling){b.style.textAlign=b.style.textAlign===v?'':v;if(b===z)break}sync(f);settle()};
 on('left',()=>align('left'));on('center',()=>align('center'));on('right',()=>align('right'));
 on('clear',()=>{const t=texts();if(!t)return;const seen=new Set();for(const n of t.out){const o=n.isConnected&&n.parentElement.closest('.fx');if(o&&!seen.has(o)){seen.add(o);unfx(o)}}sel();document.execCommand('removeFormat');sync(t.f);settle()});
-on('split',()=>{const f=sel();if(!f)return;const b=blockOf(lastR.startContainer);if(!b||!b.previousElementSibling)return toast('장의 첫 문단에서는 나눌 수 없어요');push();const rest=[];for(let x=b;x;x=x.nextElementSibling)rest.push(x);const d=document.createElement('div');if(rest[0].tagName!=='H1')d.innerHTML='<h1>새 장</h1>';d.append(...rest);const c={id:uid(),html:serial(d)};sync(f);D.ch.splice(D.ch.findIndex(x=>x.id===f.dataset.id)+1,0,c);changed();goto(c.g);toast('새 장으로 나눴어요. 왼쪽 차례에서 제목을 고칠 수 있어요')});
+on('split',()=>{const f=sel();if(!f)return;const b=blockOf(lastR.startContainer);if(!b||!b.previousElementSibling)return toast('장의 첫 문단에서는 나눌 수 없습니다');push();const rest=[];for(let x=b;x;x=x.nextElementSibling)rest.push(x);const d=document.createElement('div');if(rest[0].tagName!=='H1')d.innerHTML='<h1>새 장</h1>';d.append(...rest);const c={id:uid(),html:serial(d)};sync(f);D.ch.splice(D.ch.findIndex(x=>x.id===f.dataset.id)+1,0,c);changed();goto(c.g);toast('새 장으로 나눴습니다. 왼쪽 차례에서 제목을 고칠 수 있습니다')});
 
 /* 색 팔레트 */
 const PAL='#1d1a1c #5c5358 #9a8f95 #ffffff #8c1d18 #c0341d #e8663c #f2a65a #7a4b12 #b8860b #e0b62f #ffe27a #2f5d34 #4c8c4a #8fbf6a #cfe8b4 #0f4c5c #1f7a8c #6bb6c4 #c9e8ee #1f2f6b #3a5bbf #7d9be8 #d3defa #4a2560 #7b3f98 #b483cc #ead6f3 #7a1f4a #c2417c #ea8fb3 #fbd9e5'.split(' ');let cpm='color';
@@ -262,8 +262,8 @@ async function shrink(blob,max=2000){const u=URL.createObjectURL(blob),i=new Ima
  return{b:await new Promise(r=>c.toBlob(r,png?'image/png':'image/jpeg',.9)),w:c.width,h:c.height}}
 const figHtml=(id,a,cap='',w=100)=>`<figure data-al="c" style="--w:${w}%;--ar:${(a.w/a.h).toFixed(4)}"><img data-a="${id}" alt="${esc(cap)}"><figcaption>${esc(cap)}</figcaption></figure>`;
 async function addImage(file,at){try{const a=await shrink(file),id='a'+uid();D.assets[id]=a;let f=at?flowOf(at):lastR&&flowOf(lastR.startContainer),b=f&&blockOf(at||lastR.startContainer);
- if(!f){const p=cur().map(g=>pages[g]).find(p=>p?.id&&p.id[0]!=='_');if(!p)return toast('본문이 있는 쪽을 먼저 열어 주세요');f=flows.get(p.id)}
- const h=figHtml(id,a);if(b)b.insertAdjacentHTML('afterend',h);else f.insertAdjacentHTML('beforeend',h);sync(f);f._h=null;paginate();draw();toc();toast('이미지를 넣었어요. 누르면 크기와 위치를 바꿀 수 있어요')}catch{toast('이 이미지는 열 수 없어요. PNG나 JPG로 다시 시도해 주세요')}}
+ if(!f){const p=cur().map(g=>pages[g]).find(p=>p?.id&&p.id[0]!=='_');if(!p)return toast('본문이 있는 쪽을 먼저 열어 주십시오');f=flows.get(p.id)}
+ const h=figHtml(id,a);if(b)b.insertAdjacentHTML('afterend',h);else f.insertAdjacentHTML('beforeend',h);sync(f);f._h=null;paginate();draw();toc();toast('이미지를 넣었습니다. 누르면 크기와 위치를 바꿀 수 있습니다')}catch{toast('이 이미지는 열 수 없습니다. PNG나 JPG로 다시 시도해 주십시오')}}
 on('img',()=>$('#imgf').click());$('#imgf').onchange=e=>{if(e.target.files[0])addImage(e.target.files[0]);e.target.value=''};
 let fig;$('#in').addEventListener('click',e=>{const t=e.target.closest('.te');if(t)return goto(+t.dataset.g);const g=e.target.closest('figure');if(!g||e.target.closest('figcaption'))return;hidePops();fig=g;const w=parseFloat(g.style.getPropertyValue('--w'))||100;$('#iw').value=w;$('#iwo').textContent=w+'%';showPop('#impop',g);g.classList.add('sel')});
 const figDone=()=>{const f=flowOf(fig);sync(f);settle()};
@@ -295,16 +295,16 @@ function bookFrom(msgs,{title,sub='',author='',narr='',split='time'}){const sp={
   else cur.h.push(`<p class="l s-${k}${same?' c':''}${side?' o':''}">${nm}${nl(m.t)}</p>`);
   prev=m;cnt++}
  return{v:1,id:uid(),title,sub,author,sp,assets:{},ch:ch.map(c=>({id:c.id,html:c.h.join('')})),S:mk(),base:mk(PRE['로그 원본'])}}
-let IMP;async function openFile(f){hidePops();try{const t=await f.text();if(/\.json$/i.test(f.name))return await openBackup(t);IMP=parseLog(t);if(!IMP.msgs.length)return toast('이 파일에서 대화를 찾지 못했어요. 코코포리아의 로그 출력으로 받은 html인지 확인해 주세요');
+let IMP;async function openFile(f){hidePops();try{const t=await f.text();if(/\.json$/i.test(f.name))return await openBackup(t);IMP=parseLog(t);if(!IMP.msgs.length)return toast('이 파일에서 대화를 찾지 못했습니다. 코코포리아의 로그 출력으로 받은 html인지 확인해 주십시오');
  const tabs={},ns={};for(const m of IMP.msgs){(tabs[m.tab]??={n:0,ch:m.ch}).n++;ns[m.n]=(ns[m.n]||0)+1}
- $('#d-open').close();$('#im-s').textContent=`${f.name}에서 메시지 ${IMP.msgs.length.toLocaleString()}개, 캐릭터 ${Object.keys(ns).length}명을 찾았어요. 지금 편집 중인 책은 '로그 불러오기' 목록에 그대로 남아요.`;
+ $('#d-open').close();$('#im-s').textContent=`${f.name}에서 메시지 ${IMP.msgs.length.toLocaleString()}개, 캐릭터 ${Object.keys(ns).length}명을 찾았습니다. 지금 편집 중인 책은 '로그 불러오기' 목록에 그대로 남습니다.`;
  $('#im-t').value=IMP.title||f.name.replace(/\.html?$/i,'').replace(/\s*\[[^\]]*\]$/,'');$('#im-tabs').innerHTML=Object.entries(tabs).map(([t,x],i)=>`<label><input type="checkbox" id="im-tab${i}" value="${esc(t)}"${/雑談|잡담|other/i.test(t)||x.ch==='other'?'':' checked'}>${esc(t)} (${x.n.toLocaleString()}개)</label>`).join('');
  const o=Object.entries(ns).sort((a,b)=>b[1]-a[1]),g=o.find(([n])=>/^(kp|gm|dm|마스터|키퍼|나레이션|내레이션|지문)$/i.test(n)||!n);$('#im-n').innerHTML='<option value="">없음 (모두 대사로)</option>'+o.map(([n,c])=>`<option value="${esc(n)}"${g&&g[0]===n&&n?' selected':''}>${esc(n||'(이름 없음)')} (${c})</option>`).join('');
- $('#im-c').value=IMP.msgs.some(m=>m.at)?'time':'none';$('#d-imp').showModal()}catch(e){console.error(e);toast('파일을 읽지 못했어요')}}
-$('#im-go').onclick=async()=>{const tabs=new Set($$('#im-tabs input:checked').map(i=>i.value)),ms=IMP.msgs.filter(m=>tabs.has(m.tab));if(!ms.length)return toast('담을 탭을 하나 이상 골라 주세요');await save();
+ $('#im-c').value=IMP.msgs.some(m=>m.at)?'time':'none';$('#d-imp').showModal()}catch(e){console.error(e);toast('파일을 읽지 못했습니다')}}
+$('#im-go').onclick=async()=>{const tabs=new Set($$('#im-tabs input:checked').map(i=>i.value)),ms=IMP.msgs.filter(m=>tabs.has(m.tab));if(!ms.length)return toast('담을 탭을 하나 이상 골라 주십시오');await save();
  const b=bookFrom(ms,{title:$('#im-t').value.trim()||'제목 없는 책',sub:'세션 로그북',narr:$('#im-n').value,split:$('#im-c').value});b.S=mk(D.S);
  for(const s of Object.values(b.sp)){if(!s.av)continue;try{const bl=dataBlob(IMP.av[s.av]),u=URL.createObjectURL(bl),i=new Image;i.src=u;await i.decode();const c=document.createElement('canvas'),q=Math.min(i.naturalWidth,i.naturalHeight);c.width=c.height=200;c.getContext('2d').drawImage(i,(i.naturalWidth-q)/2,0,q,q,0,0,200,200);URL.revokeObjectURL(u);const id='a'+uid();b.assets[id]={b:await new Promise(r=>c.toBlob(r,'image/png')),w:200,h:200};s.a=id}catch{}delete s.av}
- $('#d-imp').close();load(b);save();toast(`${b.ch.length}개 장, ${pages.length}쪽으로 옮겼어요`)};
+ $('#d-imp').close();load(b);save();toast(`${b.ch.length}개 장, ${pages.length}쪽으로 옮겼습니다`)};
 function dataBlob(u){const[h,b]=u.split(','),m=h.match(/data:([^;]+)/)[1],s=/base64/.test(h)?atob(b):decodeURIComponent(b);return new Blob([Uint8Array.from(s,c=>c.charCodeAt(0))],{type:m})}
 const toData=b=>new Promise(r=>{const f=new FileReader;f.onload=()=>r(f.result);f.readAsDataURL(b)});
 
@@ -317,23 +317,23 @@ function clean(h){const t=document.createElement('template');t.innerHTML=DOMPuri
  re('.msg','m',d=>msgEl(okMsg(d)));re('.dvd','d',d=>dvEl(okDv(d)));
  for(const e of t.content.querySelectorAll('[data-m],[data-d]'))if(!e.matches('.msg,.dvd')){e.removeAttribute('data-m');e.removeAttribute('data-d')}
  return t.innerHTML}
-async function openBackup(t){const j=JSON.parse(t);if(j.kind!=='logbook'||!Array.isArray(j.ch)||!j.ch.length)return toast('로그북 백업 파일이 아니에요');await save();
+async function openBackup(t){const j=JSON.parse(t);if(j.kind!=='logbook'||!Array.isArray(j.ch)||!j.ch.length)return toast('로그북 백업 파일이 아닙니다');await save();
  for(const[k,f]of Object.entries(j.fonts||{}).slice(0,30))if(/^U\w{6,20}$/.test(k)&&!CF[k]&&typeof f?.d==='string'&&/^data:[\w/+.-]*;base64,/.test(f.d))await storeFont(dataBlob(f.d),String(f.n||'내 글꼴').slice(0,60),k).catch(()=>{});
  const okS=s=>{const o=mk();for(const k in DEF)if(typeof s?.[k]===typeof DEF[k]&&(typeof s[k]!=='string'||/^#[0-9a-f]{6}$|^\w{1,24}$/i.test(s[k])))o[k]=s[k];if(!SIZES[o.size])o.size='sin';for(const k of['fb','fn','fh'])if(!FONTS[o[k]])o[k]='GB';return o};
  const b={v:1,id:uid(),title:String(j.title||''),sub:String(j.sub||''),author:String(j.author||''),sp:{},assets:{},ch:j.ch.map(c=>({id:uid(),html:clean(String(c.html))})),S:okS(j.S),base:okS(j.base)};
  for(const[k,s]of Object.entries(j.sp||{}))if(/^\d+$/.test(k))b.sp[k]={n:String(s.n),c:okHex(s.c),a:/^a\w+$/.test(s.a)?s.a:undefined};
  for(const[k,a]of Object.entries(j.assets||{}))if(/^a\w+$/.test(k)&&/^data:image\/(png|jpeg);/.test(a.d))b.assets[k]={b:dataBlob(a.d),w:+a.w||1,h:+a.h||1};
  b.hf=Object.fromEntries(Object.keys(HF0).map(k=>[k,typeof j.hf?.[k]==='string'?j.hf[k].slice(0,80):HF0[k]]));b.pgc=Object.fromEntries(Object.entries(j.pgc&&typeof j.pgc==='object'?j.pgc:{}).filter(([k,v])=>/^[\w:]{1,40}$/.test(k)&&/^#[0-9a-f]{6}$/i.test(v)).slice(0,3000));if(j.rdv&&typeof j.rdv==='object')b.rdv=okDv(j.rdv);if([1,2,3,4].includes(j.cyv))b.cyv=j.cyv;b.cover=okCover(j.cover,b.assets);b.cbase=okCover(j.cbase,b.assets);
- $('#d-open').close();load(b);save();toast('백업한 책을 열었어요')}
+ $('#d-open').close();load(b);save();toast('백업한 책을 열었습니다')}
 const dlP=(async()=>{try{return await window.claude?.use?.('downloads')}catch{return null}})();
-async function saveFile(name,blob){const dl=window.claude?.use?await dlP:null;if(dl){try{await dl.save({filename:name,data:blob});return true}catch(e){toast(e.code==='declined'?'저장을 취소했어요':'여기서는 파일을 저장할 수 없어요 ('+(e.code||'오류')+')');return false}}
- if(window.claude?.use){toast('이 화면에서는 파일 저장을 쓸 수 없어요. claude.ai에서 페이지를 직접 열어 주세요');return false}
+async function saveFile(name,blob){const dl=window.claude?.use?await dlP:null;if(dl){try{await dl.save({filename:name,data:blob});return true}catch(e){toast(e.code==='declined'?'저장을 취소했습니다':'여기서는 파일을 저장할 수 없습니다 ('+(e.code||'오류')+')');return false}}
+ if(window.claude?.use){toast('이 화면에서는 파일 저장을 쓸 수 없습니다. claude.ai에서 페이지를 직접 열어 주십시오');return false}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);return true}
 const fname=x=>(D.title||'로그북').replace(/[\\/:*?"<>|]/g,' ').trim()+x;
 on('bak',async()=>{const as={};for(const[k,a]of Object.entries(D.assets))as[k]={d:await toData(a.b),w:a.w,h:a.h};const{title,sub,author,sp,ch,S,base,cover,cbase,pgc,hf,rdv,cyv}=D,used=JSON.stringify({ch,S,base,cover,cbase}),fonts={};for(const k in CF)if(used.includes(k))fonts[k]={n:CF[k].n,d:await toData(CF[k].b)};await saveFile(fname(' 백업.json'),new Blob([JSON.stringify({kind:'logbook',v:1,title,sub,author,sp,ch:ch.map(c=>({html:c.html})),S,base,cover,cbase,pgc,hf,rdv,cyv,assets:as,fonts})],{type:'application/json'}))});
 
 /* 열기 대화상자 */
-on('open',async()=>{$('#d-open').showModal();let ix={};try{await save();ix=await kv('get','index')||{}}catch{}$('#bks').innerHTML=Object.entries(ix).sort((a,b)=>b[1].at-a[1].at).map(([k,v])=>`<div><button data-b="${esc(k)}"><span>${esc(v.t||'제목 없는 책')}${k===D.id?' (편집 중)':''}</span><span>${new Date(v.at).toLocaleDateString('ko-KR')}</span></button>${k===D.id?'':`<button data-rm="${esc(k)}" aria-label="${esc(v.t)} 삭제">${icon('trash-2')}</button>`}</div>`).join('')||'<p>아직 없어요.</p>'});
+on('open',async()=>{$('#d-open').showModal();let ix={};try{await save();ix=await kv('get','index')||{}}catch{}$('#bks').innerHTML=Object.entries(ix).sort((a,b)=>b[1].at-a[1].at).map(([k,v])=>`<div><button data-b="${esc(k)}"><span>${esc(v.t||'제목 없는 책')}${k===D.id?' (편집 중)':''}</span><span>${new Date(v.at).toLocaleDateString('ko-KR')}</span></button>${k===D.id?'':`<button data-rm="${esc(k)}" aria-label="${esc(v.t)} 삭제">${icon('trash-2')}</button>`}</div>`).join('')||'<p>아직 없습니다.</p>'});
 $('#bks').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.rm){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='정말 삭제';b.classList.add('on');return}await kv('delete','b:'+b.dataset.rm);const ix=await kv('get','index');delete ix[b.dataset.rm];await kv('put',ix,'index');return b.parentNode.remove()}const d=await kv('get','b:'+b.dataset.b);if(d){$('#d-open').close();load(d);save()}});
 $('#file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openFile(f)};
 const dr=$('#drop');dr.ondragover=e=>{e.preventDefault();dr.classList.add('over')};dr.ondragleave=()=>dr.classList.remove('over');dr.ondrop=e=>{e.preventDefault();dr.classList.remove('over');if(e.dataTransfer.files[0])openFile(e.dataTransfer.files[0])};
@@ -374,7 +374,7 @@ async function boot(){if(small())$('#app').classList.add('noside');lbl();let d;t
 /* ── 선택한 쪽의 종이색 ── */
 function pgUI(){const e=$('#pgsel');if(!e)return;const g=ui.sp?pages.findIndex((p,i)=>pk(i)===ui.sp):-1;
  if(g<0){e.innerHTML='<p class="hint">책에서 쪽을 누르면 그 쪽의 종이색만 따로 바꿀 수 있습니다.</p>';return}
- const v=D.pgc[ui.sp]||'';e.innerHTML=`<p class="hint">${g+A().st}쪽을 골랐어요.</p><div class="ct w"><label for="pg-hex">종이색</label><div class="hx"><button id="pg-sw" class="cw" style="background:${v||G.paper}" aria-label="팔레트에서 종이색 고르기"></button><input id="pg-hex" type="text" maxlength="7" spellcheck="false" autocomplete="off" placeholder="${G.paper}" value="${v}"></div></div><div class="rowx"><button id="pg-rs"${v?'':' disabled'}>기본 종이색으로</button></div>`}
+ const v=D.pgc[ui.sp]||'';e.innerHTML=`<p class="hint">${g+A().st}쪽을 골랐습니다.</p><div class="ct w"><label for="pg-hex">종이색</label><div class="hx"><button id="pg-sw" class="cw" style="background:${v||G.paper}" aria-label="팔레트에서 종이색 고르기"></button><input id="pg-hex" type="text" maxlength="7" spellcheck="false" autocomplete="off" placeholder="${G.paper}" value="${v}"></div></div><div class="rowx"><button id="pg-rs"${v?'':' disabled'}>기본 종이색으로</button></div>`}
 function setPg(v,typing){if(!ui.sp)return;if(v)D.pgc[ui.sp]=v.toLowerCase();else delete D.pgc[ui.sp];draw();if(typing){const w=$('#pg-sw');if(w)w.style.background=v||G.paper;$('#pg-rs').disabled=!v}else pgUI();pushSoon();saveSoon()}
 $('#ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='pg-sw')pickColor(v=>{if(v)setPg(v)},b);else if(b.id==='pg-rs')setPg(null)});
 $('#ctl').addEventListener('input',e=>{if(e.target.id!=='pg-hex')return;const m=e.target.value.trim().match(/^#?([0-9a-f]{6})$/i);if(m)setPg('#'+m[1],true);else if(!e.target.value.trim())setPg(null,true)});
@@ -390,7 +390,7 @@ function tpEdit(p){const key={t:'title',s:'sub',a:'author'}[p.dataset.tp];if(!ke
  p.addEventListener('blur',fin);p.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();p.blur()}else if(e.key==='Escape'){p.textContent=D[key]||'';p.blur()}}}
 
 /* ── 머리글과 꼬리글 내용 ── */
-function hfHtml(){const hf={...HF0,...D.hf};return[['hl','머리글 (왼쪽 쪽)'],['hr','머리글 (오른쪽 쪽)'],['fl','꼬리글 (왼쪽 쪽)'],['fr','꼬리글 (오른쪽 쪽)']].map(([k,l])=>`<div class="ct w"><label for="hf-${k}">${l}</label><input id="hf-${k}" type="text" maxlength="80" data-hf="${k}" value="${esc(hf[k])}"></div>`).join('')+'<p class="hint">{책제목} {장제목} {부제} {지은이} {쪽} 은 자동으로 바뀌어요. 비우면 그 쪽에는 나오지 않아요. 책에서 머리글이나 꼬리글을 두 번 누르면 여기로 와요.</p>'}
+function hfHtml(){const hf={...HF0,...D.hf};return[['hl','머리글 (왼쪽 쪽)'],['hr','머리글 (오른쪽 쪽)'],['fl','꼬리글 (왼쪽 쪽)'],['fr','꼬리글 (오른쪽 쪽)']].map(([k,l])=>`<div class="ct w"><label for="hf-${k}">${l}</label><input id="hf-${k}" type="text" maxlength="80" data-hf="${k}" value="${esc(hf[k])}"></div>`).join('')+'<p class="hint">{책제목} {장제목} {부제} {지은이} {쪽} 은 자동으로 바뀝니다. 비우면 그 쪽에는 나오지 않습니다. 책에서 머리글이나 꼬리글을 두 번 누르면 여기로 옵니다.</p>'}
 $('#stage').addEventListener('dblclick',e=>{const f=e.target.closest('.fu[data-k]');if(!f)return;const k=f.dataset.k;if(ui.tab!=='pan')tab('pan');if($('#app').classList.contains('noside'))side(true);const g=$('#hfg');if(g)g.open=true;const i=$('#hf-'+k);if(i){i.scrollIntoView({block:'center'});i.focus();i.select()}});
 /* ── 쪽 번호로 이동 ── */
 $('#pgn').addEventListener('change',e=>{const n=Math.round(+e.target.value);if(!isFinite(n)||!pages.length)return;goto(Math.max(1,Math.min(pages.length,n))-1)});
@@ -410,16 +410,16 @@ const hsl=h=>{let[r,g,b]=rgb(h).map(v=>v/255);const mx=Math.max(r,g,b),mn=Math.m
 const fromHsl=(H,S,L)=>{S/=100;L/=100;const k=n=>(n+H/30)%12,a=S*Math.min(L,1-L),f=n=>Math.round(255*(L-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1))));return'#'+[0,8,4].map(n=>f(n).toString(16).padStart(2,'0')).join('')};
 function ucPanel(){const m=isDark()?'dark':'light',c=ucOf(m),sel=ui.uck&&c[ui.uck]?ui.uck:'red',[H,S,L]=hsl(c[sel]),all={...UIP,...ui.ucp},cur=JSON.stringify(c);
  $('#ups').innerHTML=Object.entries(all).map(([n,p])=>{const v={...UID[m],...p[m]},on=JSON.stringify(v)===cur;return`<li class="${on?'on':''}"><button data-up="${esc(n)}" aria-current="${on}"><span class="pn">${esc(n)}</span><small><i class="dots">${['desk','pan','red','tx'].map(k=>`<b style="background:${v[k]}"></b>`).join('')}</i></small></button>${UIP[n]?'':`<button class="x" data-updel="${esc(n)}" aria-label="${esc(n)} 화면 색 삭제">${icon('x')}</button>`}</li>`}).join('');
- $('#uctl').innerHTML=`<details open><summary>${m==='dark'?'다크':'라이트'} 화면 색</summary><div class="g"><p class="hint">지금 화면 모드의 색만 바뀌어요. 위쪽 화면 모드 버튼으로 바꾸면 다른 모드의 색을 고칠 수 있어요.</p><ul class="ucl">${UIK.map(([k,l])=>`<li class="${k===sel?'on':''}"><button class="cw" data-uk="${k}" style="background:${c[k]}" aria-label="${l} 팔레트에서 고르기"></button><button class="un" data-us="${k}">${l}</button><input type="text" maxlength="7" spellcheck="false" data-uh="${k}" value="${c[k]}" aria-label="${l} 헥스 코드"></li>`).join('')}</ul>
+ $('#uctl').innerHTML=`<details open><summary>${m==='dark'?'다크':'라이트'} 화면 색</summary><div class="g"><p class="hint">지금 화면 모드의 색만 바뀝니다. 위쪽 화면 모드 버튼으로 바꾸면 다른 모드의 색을 고칠 수 있습니다.</p><ul class="ucl">${UIK.map(([k,l])=>`<li class="${k===sel?'on':''}"><button class="cw" data-uk="${k}" style="background:${c[k]}" aria-label="${l} 팔레트에서 고르기"></button><button class="un" data-us="${k}">${l}</button><input type="text" maxlength="7" spellcheck="false" data-uh="${k}" value="${c[k]}" aria-label="${l} 헥스 코드"></li>`).join('')}</ul>
  <p class="lh" style="margin:8px 0 0">${UIK.find(x=>x[0]===sel)[1]} 다듬기</p>${[['h','색상',0,360,1,'°',H],['s','채도',0,100,1,'%',S],['l','밝기',0,100,1,'%',L]].map(([k,l,a,b,st,u,v])=>`<div class="ct"><label for="uc-${k}">${l} (${u})</label><input id="uc-${k}" data-uv="${k}" type="range" min="${a}" max="${b}" step="${st}" value="${v}"><input id="uc-${k}-n" data-uv="${k}" type="number" min="${a}" max="${b}" step="${st}" value="${v}" aria-label="${l} 숫자"></div>`).join('')}
  <div class="rowx"><button data-ur="1">${m==='dark'?'다크':'라이트'} 색 기본으로</button></div></div></details>`}
 function ucSet(k,v,re=true){const m=isDark()?'dark':'light';ui.uc||={};ui.uc[m]={...ui.uc[m],[k]:v};ucApply();if(re)ucPanel();else{const b=$(`#uctl [data-uk="${k}"]`);if(b)b.style.background=v;const h=$(`#uctl [data-uh="${k}"]`);if(h&&document.activeElement!==h)h.value=v}saveSoon()}
 $('#uctl').addEventListener('input',e=>{const t=e.target,m=isDark()?'dark':'light';if(t.dataset.uh){const x=t.value.trim().match(/^#?([0-9a-f]{6})$/i);if(x)ucSet(t.dataset.uh,'#'+x[1].toLowerCase(),false);return}
  if(t.dataset.uv){const sel=ui.uck&&UID[m][ui.uck]?ui.uck:'red',v={};for(const k of['h','s','l']){const r=$('#uc-'+k);v[k]=+(t.dataset.uv===k?t.value:r.value);if(t.dataset.uv===k){r.value=t.value;$('#uc-'+k+'-n').value=t.value}}ucSet(sel,fromHsl(v.h,v.s,v.l),false);$$('#ups li').forEach(l=>l.classList.remove('on'))}});
 $('#uctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.uk){ui.uck=b.dataset.uk;return pickColor(v=>{if(v)ucSet(b.dataset.uk,v)},b)}if(b.dataset.us){ui.uck=b.dataset.us;ucPanel();return}
- if(b.dataset.ur){const m=isDark()?'dark':'light';if(ui.uc)delete ui.uc[m];ucApply();ucPanel();saveSoon();toast('화면 색을 기본으로 되돌렸어요')}});
+ if(b.dataset.ur){const m=isDark()?'dark':'light';if(ui.uc)delete ui.uc[m];ucApply();ucPanel();saveSoon();toast('화면 색을 기본으로 되돌렸습니다')}});
 $('#ups').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.updel){delete ui.ucp[b.dataset.updel];ucPanel();return saveSoon()}const p={...UIP,...ui.ucp}[b.dataset.up];if(!p)return;ui.uc={light:{...p.light},dark:{...p.dark}};ucApply();ucPanel();saveSoon()});
-$('#b-ups').onclick=()=>{const n=$('#upn').value.trim();if(!n)return toast('화면 색 이름을 먼저 적어 주세요');if(UIP[n])return toast('기본 화면 색과 다른 이름을 써 주세요');ui.ucp||={};ui.ucp[n]={light:ucOf('light'),dark:ucOf('dark')};$('#upn').value='';ucPanel();saveSoon();toast(`'${n}' 화면 색을 저장했어요`)};
+$('#b-ups').onclick=()=>{const n=$('#upn').value.trim();if(!n)return toast('화면 색 이름을 먼저 적어 주십시오');if(UIP[n])return toast('기본 화면 색과 다른 이름을 써 주십시오');ui.ucp||={};ui.ucp[n]={light:ucOf('light'),dark:ucOf('dark')};$('#upn').value='';ucPanel();saveSoon();toast(`'${n}' 화면 색을 저장했습니다`)};
 $('#b-ui').addEventListener('click',()=>{if(ui.tab==='uic')ucPanel()});
 
 /* ── 메시지 대화 블록 (카톡, DM, 아이메시지) ── */
@@ -451,7 +451,7 @@ function msgUI(){const d=mD;
  $('#ms-ti').value=d.ti||'';$('#ms-hd').checked=!!d.hd;$('#ms-nm').checked=!!d.nm;msgList();msgPs();msgPv()}
 function msgCol(){$('#ms-col').innerHTML=MSK.map(([k,n])=>`<label class="mc"><span>${n}</span><input type="color" data-mc="${k}" value="${okHex(mD[k])}" aria-label="${n}"><input type="text" data-mh="${k}" value="${okHex(mD[k])}" maxlength="7" spellcheck="false" aria-label="${n} 헥스 코드"></label>`).join('')}
 function msgList(){$('#ms-ls').innerHTML=mD.list.map((m,i)=>`<li data-i="${i}"><select data-k="me" aria-label="보낸 쪽"><option value="0"${m.me?'':' selected'}>상대</option><option value="1"${m.me?' selected':''}>나</option></select><input type="text" data-k="n" value="${esc(m.n||'')}" placeholder="이름" aria-label="이름"><textarea data-k="t" rows="2" aria-label="내용">${esc(m.t||'')}</textarea><span class="mbt"><button data-mv="-1" aria-label="위로" title="위로">${icon('chevron-up')}</button><button data-mv="1" aria-label="아래로" title="아래로">${icon('chevron-down')}</button><button data-del aria-label="지우기" title="지우기">${icon('x')}</button></span></li>`).join('')}
-function msgPs(){const a=Object.keys(ui.msp||{});$('#ms-ps').innerHTML=a.length?a.map(n=>`<li><button data-mp="${esc(n)}" aria-pressed="${ui.msl===n}">${esc(n)}</button><button data-mpd="${esc(n)}" aria-label="${esc(n)} 지우기" title="지우기">${icon('trash-2')}</button></li>`).join(''):'<li><small>저장한 메시지 스타일이 없어요</small></li>'}
+function msgPs(){const a=Object.keys(ui.msp||{});$('#ms-ps').innerHTML=a.length?a.map(n=>`<li><button data-mp="${esc(n)}" aria-pressed="${ui.msl===n}">${esc(n)}</button><button data-mpd="${esc(n)}" aria-label="${esc(n)} 지우기" title="지우기">${icon('trash-2')}</button></li>`).join(''):'<li><small>저장한 메시지 스타일이 없습니다</small></li>'}
 const msgPv=()=>$('#ms-pv').replaceChildren(msgEl(mD));
 function palMsg(c){const s=byL(c),bg=s[0];let ot=s[1];const rest=s.slice(2),me=(rest.length?rest:[s.at(-1)]).sort((a,b)=>satOf(b)-satOf(a))[0];
  if(con(rgb(bg),rgb(ot))<1.15)ot=hex(mix(rgb(ot),rgb(s.at(-1)),.2));Object.assign(mD,{bg,ot,me,mt:onC(me),ott:onC(ot),nc:readable(s.at(-1),bg)})}
@@ -470,14 +470,14 @@ function palMsg(c){const s=byL(c),bg=s[0];let ot=s[1];const rest=s.slice(2),me=(
   else if(x.mv){const j=i+ +x.mv;if(j<0||j>=mD.list.length)return;[mD.list[i],mD.list[j]]=[mD.list[j],mD.list[i]];msgList();msgPv()}
   else if(x.del!=null){mD.list.splice(i,1);msgList();msgPv()}
   else if(b.id==='ms-add'){const l=mD.list.at(-1);mD.list.push(l?{me:l.me?0:1,n:l.me?(mD.list.find(m=>!m.me)?.n||'상대'):(mD.list.find(m=>m.me)?.n||'나'),t:''}:{me:0,n:'상대',t:''});msgList();msgPv();d.querySelector('#ms-ls li:last-child textarea').focus()}
-  else if(b.id==='ms-sv'){const n=$('#ms-pn').value.trim();if(!n)return toast('저장할 이름을 적어 주세요');ui.msp={...ui.msp,[n]:mStyle(mD)};ui.msl=n;$('#ms-pn').value='';msgPs();saveSoon();toast(`'${n}' 메시지 스타일을 저장했어요`)}
+  else if(b.id==='ms-sv'){const n=$('#ms-pn').value.trim();if(!n)return toast('저장할 이름을 적어 주십시오');ui.msp={...ui.msp,[n]:mStyle(mD)};ui.msl=n;$('#ms-pn').value='';msgPs();saveSoon();toast(`'${n}' 메시지 스타일을 저장했습니다`)}
   else if(x.mp){const p=ui.msp?.[x.mp];if(!p)return;Object.assign(mD,p);ui.msl=x.mp;saveSoon();msgUI()}
   else if(x.mpd){delete ui.msp[x.mpd];if(ui.msl===x.mpd)ui.msl=null;saveSoon();msgPs()}
   else if(b.id==='ms-go')msgApply();
-  else if(b.id==='ms-rm'&&mEd){const f=flowOf(mEd);mEd.remove();sync(f);f._h=null;paginate();draw();toc();d.close();toast('메시지 대화를 지웠어요')}})}
-function msgApply(){mD.list=mD.list.filter(m=>(m.t||'').trim());if(!mD.list.length)return toast('메시지를 한 줄 이상 적어 주세요');const e=msgEl(mD);e.contentEditable='false';let f;
- if(mEd&&mEd.isConnected){f=flowOf(mEd);mEd.replaceWith(e)}else{f=lastR&&flowOf(lastR.startContainer);const b=f&&blockOf(lastR.startContainer);if(!f){const p=cur().map(g=>pages[g]).find(p=>p?.id&&p.id[0]!=='_');if(!p)return toast('본문이 있는 쪽을 먼저 열어 주세요');f=flows.get(p.id)}if(b)b.after(e);else f.append(e)}
- sync(f);f._h=null;paginate();draw();toc();$('#d-msg').close();toast(mEd?'메시지 대화를 고쳤어요':'메시지 대화를 넣었어요. 누르면 다시 고칠 수 있어요')}
+  else if(b.id==='ms-rm'&&mEd){const f=flowOf(mEd);mEd.remove();sync(f);f._h=null;paginate();draw();toc();d.close();toast('메시지 대화를 지웠습니다')}})}
+function msgApply(){mD.list=mD.list.filter(m=>(m.t||'').trim());if(!mD.list.length)return toast('메시지를 한 줄 이상 적어 주십시오');const e=msgEl(mD);e.contentEditable='false';let f;
+ if(mEd&&mEd.isConnected){f=flowOf(mEd);mEd.replaceWith(e)}else{f=lastR&&flowOf(lastR.startContainer);const b=f&&blockOf(lastR.startContainer);if(!f){const p=cur().map(g=>pages[g]).find(p=>p?.id&&p.id[0]!=='_');if(!p)return toast('본문이 있는 쪽을 먼저 열어 주십시오');f=flows.get(p.id)}if(b)b.after(e);else f.append(e)}
+ sync(f);f._h=null;paginate();draw();toc();$('#d-msg').close();toast(mEd?'메시지 대화를 고쳤습니다':'메시지 대화를 넣었습니다. 누르면 다시 고칠 수 있습니다')}
 $('#in').addEventListener('click',e=>{const m=e.target.closest('.msg');if(m){hidePops();msgOpen(m)}});
 
 /* ── 캐릭터와 초상 ── */
@@ -486,7 +486,7 @@ let personA=null,spK=null;
 async function personAsset(){return personA||=await shrink(new Blob([PERSON],{type:'image/svg+xml'}),256)}
 function spUI(){const e=$('#spl');if(!e)return;const s=A(),on=s.avs;
  e.innerHTML=`<p class="lh">모든 캐릭터 이름에 일괄 적용됩니다.</p>${ctlRow(NM_SZ,nzOf(s),'s-')}${ctlRow(NM_LONG,s.lnm,'s-')}<p class="lh">캐릭터별</p>`+Object.entries(D.sp).map(([k,x])=>{const u=x.a&&url(x.a);return`<div class="spr"><button class="spa" data-spa="${k}" title="스탠딩 바꾸기" aria-label="${esc(x.n)} 스탠딩 바꾸기"${u?` style="background-image:url(${u})"`:''}>${u?'':icon('image')}</button><input type="text" data-spn="${k}" value="${esc(x.n)}" aria-label="캐릭터 이름"><input type="color" data-spc="${k}" value="${okHex(x.c)}" aria-label="${esc(x.n)} 이름 색"><button data-spx="${k}" title="${x.a?'스탠딩 지우기':'기본 인물 그림 넣기'}" aria-label="${esc(x.n)} ${x.a?'스탠딩 지우기':'기본 인물 그림 넣기'}">${icon(x.a?'x':'plus')}</button></div>`}).join('')+
- `<p class="hint">스탠딩은 코코포리아 로그에 든 그림을 가져와요. 동그란 그림을 누르면 다른 그림으로 바꿀 수 있고, 이름을 고치면 책 속 이름도 모두 바뀌어요.${on?'':' 지금은 스탠딩이 꺼져 있어요. \'대사와 캐릭터\'의 \'스탠딩 이미지\'를 켜면 보여요.'}</p>${narUI()}<input type="file" id="avf" accept="image/*" hidden>`}
+ `<p class="hint">스탠딩은 코코포리아 로그에 든 그림을 가져옵니다. 동그란 그림을 누르면 다른 그림으로 바꿀 수 있고, 이름을 고치면 책 속 이름도 모두 바뀝니다.${on?'':' 지금은 스탠딩이 꺼져 있습니다. \'대사와 캐릭터\'의 \'스탠딩 이미지\'를 켜면 보입니다.'}</p>${narUI()}<input type="file" id="avf" accept="image/*" hidden>`}
 /* 지문으로 볼 캐릭터: 불러온 뒤에도 대사와 지문을 오간다. 지문 문단은 s-번호로 누구의 글인지, nj로 앞 문단과 한 메시지였는지, oz로 잡담이었는지 기억한다.
    이 표시가 없는 지문(전에 만든 책, 직접 쓴 지문)은 캐릭터를 골라 대사로 바꾼다 */
 const pCls=/<p\b[^>]*?\bclass="([^"]*)"[^>]*>(?!\s*(?:<br\/?>)?\s*<\/p>)/g;
@@ -506,26 +506,26 @@ function narSet(k,on,free){const x=D.sp[k],cl='s-'+k;if(!x)return;
 const spDone=()=>{vars();paginate();draw();spUI();pushSoon();saveSoon()};
 function spRename(k,n){n=n.trim().slice(0,40);const o=D.sp[k];if(!n||n===o.n)return spUI();o.n=n;
  for(const c of D.ch){const t=document.createElement('template');t.innerHTML=c.html;const b=t.content.querySelectorAll(`.s-${k} .nm`);if(!b.length)continue;b.forEach(x=>x.textContent=n);c.html=t.innerHTML}
- flows.forEach(f=>f._h=null);spDone();toc();toast(`이름을 '${n}'(으)로 바꿨어요`)}
+ flows.forEach(f=>f._h=null);spDone();toc();toast(`이름을 '${n}'(으)로 바꿨습니다`)}
 $('#ctl').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset;
  if(x.spa!=null){spK=x.spa;$('#avf').click()}
- else if(x.spx!=null){const s=D.sp[x.spx];if(s.a)delete s.a;else{try{D.assets.aperson=await personAsset();s.a='aperson'}catch{return toast('기본 그림을 만들지 못했어요')}}spDone()}
+ else if(x.spx!=null){const s=D.sp[x.spx];if(s.a)delete s.a;else{try{D.assets.aperson=await personAsset();s.a='aperson'}catch{return toast('기본 그림을 만들지 못했습니다')}}spDone()}
  else if(x.frg){const g=pages.findIndex(p=>p.id===x.frg);if(g>=0)goto(g)}
  else if(b.id==='fr-go')frAll()});
 $('#ctl').addEventListener('change',async e=>{const t=e.target;
- if(t.id==='avf'&&t.files[0]&&spK!=null){try{const a=await shrink(t.files[0],600),id='a'+uid();D.assets[id]=a;D.sp[spK].a=id;spDone();toast('스탠딩을 바꿨어요')}catch{toast('이 그림은 열 수 없어요. PNG나 JPG로 다시 시도해 주세요')}t.value=''}
+ if(t.id==='avf'&&t.files[0]&&spK!=null){try{const a=await shrink(t.files[0],600),id='a'+uid();D.assets[id]=a;D.sp[spK].a=id;spDone();toast('스탠딩을 바꿨습니다')}catch{toast('이 그림은 열 수 없습니다. PNG나 JPG로 다시 시도해 주십시오')}t.value=''}
  else if(t.dataset.spn!=null)spRename(t.dataset.spn,t.value);
  else if(t.dataset.nar!=null)narSet(t.dataset.nar,t.checked);else if(t.id==='nar-f'&&t.value)narSet(t.value,false,true)});
 $('#ctl').addEventListener('input',e=>{const t=e.target;if(t.dataset.spc!=null){D.sp[t.dataset.spc].c=t.value;vars();saveSoon()}else if(t.id==='fr-q')frFind()});
 /* ── 글 찾아 바꾸기 (오탈자 고치기) ── */
 function frUI(){const e=$('#frp');if(!e)return;e.innerHTML=`<div class="ct w"><label for="fr-q">찾을 글</label><input id="fr-q" type="text" spellcheck="false"></div><div class="ct w"><label for="fr-r">바꿀 글</label><input id="fr-r" type="text" spellcheck="false"></div><p class="hint" id="fr-n"></p><ol id="fr-l" class="frl"></ol><div><button id="fr-go" class="main">모두 바꾸기</button></div>`}
 const frTx=(html,fn)=>{const t=document.createElement('template');t.innerHTML=html;const w=document.createTreeWalker(t.content,4);let n;while(n=w.nextNode())fn(n);return t.innerHTML};
-function frFind(){const q=$('#fr-q').value,l=$('#fr-l'),m=$('#fr-n');if(!q){m.textContent='찾을 글을 적어 주세요.';l.innerHTML='';return 0}let cnt=0;const hits=[];
+function frFind(){const q=$('#fr-q').value,l=$('#fr-l'),m=$('#fr-n');if(!q){m.textContent='찾을 글을 적어 주십시오.';l.innerHTML='';return 0}let cnt=0;const hits=[];
  D.ch.forEach((c,ci)=>frTx(c.html,n=>{let i=n.data.indexOf(q);while(i>=0){cnt++;if(hits.length<30)hits.push({id:c.id,ci,s:n.data.slice(Math.max(0,i-10),i),e:n.data.slice(i+q.length,i+q.length+10)});i=n.data.indexOf(q,i+q.length)}}));
- m.textContent=cnt?`${cnt}곳을 찾았어요.${cnt>30?' 앞의 30곳만 보여요.':''} 누르면 그 장으로 가요.`:'찾는 글이 없어요.';
+ m.textContent=cnt?`${cnt}곳을 찾았습니다.${cnt>30?' 앞의 30곳만 보입니다.':''} 누르면 그 장으로 갑니다.`:'찾는 글이 없습니다.';
  l.innerHTML=hits.map(h=>`<li><button data-frg="${h.id}"><small>${h.ci+1}장</small> …${esc(h.s)}<mark>${esc(q)}</mark>${esc(h.e)}…</button></li>`).join('');return cnt}
-function frAll(){const q=$('#fr-q').value,r=$('#fr-r').value;if(!q)return toast('찾을 글을 적어 주세요');const cnt=frFind();if(!cnt)return toast('찾는 글이 없어요');
- for(const c of D.ch)c.html=frTx(c.html,n=>{if(n.data.includes(q))n.data=n.data.split(q).join(r)});flows.forEach(f=>f._h=null);paginate();draw();toc();pushSoon();saveSoon();frFind();toast(`${cnt}곳을 바꿨어요. 되돌리기로 취소할 수 있어요`)}
+function frAll(){const q=$('#fr-q').value,r=$('#fr-r').value;if(!q)return toast('찾을 글을 적어 주십시오');const cnt=frFind();if(!cnt)return toast('찾는 글이 없습니다');
+ for(const c of D.ch)c.html=frTx(c.html,n=>{if(n.data.includes(q))n.data=n.data.split(q).join(r)});flows.forEach(f=>f._h=null);paginate();draw();toc();pushSoon();saveSoon();frFind();toast(`${cnt}곳을 바꿨습니다. 되돌리기로 취소할 수 있습니다`)}
 
 /* 긴 이름: 가장 긴 이름에 맞춰 이름 칸을 넓힌다 (글자 크기는 그대로) */
 /* 긴 이름 '한 줄로, 긴 이름만 글자 줄이기': 이름 칸보다 긴 이름만 캐릭터별로 글자를 줄인다 */

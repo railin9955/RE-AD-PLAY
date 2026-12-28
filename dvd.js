@@ -327,7 +327,7 @@ function fitPv(){const p=$d('#dv-pv'),b=p.parentElement,cs=getComputedStyle(b),a
   else if(x.al){dd.al=x.al;ui_()}
   else if(x.pal!=null){palDv(PALS[+x.pal][1]);col();pv()}
   else if(x.tca!=null){dd.tc='';col();pv()}
-  else if(b.id==='dv-sv'){const n=$d('#dv-pn').value.trim();if(!n)return toast('저장할 이름을 적어 주세요');ui.dvp={...ui.dvp,[n]:dStyle(dd)};ui.dvl=n;$d('#dv-pn').value='';ps();saveSoon();toast(`'${n}' 스타일을 저장했습니다`)}
+  else if(b.id==='dv-sv'){const n=$d('#dv-pn').value.trim();if(!n)return toast('저장할 이름을 적어 주십시오');ui.dvp={...ui.dvp,[n]:dStyle(dd)};ui.dvl=n;$d('#dv-pn').value='';ps();saveSoon();toast(`'${n}' 스타일을 저장했습니다`)}
   else if(x.dp){const p=ui.dvp?.[x.dp];if(!p)return;Object.assign(dd,p);ui.dvl=x.dp;saveSoon();ui_()}
   else if(x.dpd){delete ui.dvp[x.dpd];if(ui.dvl===x.dpd)ui.dvl=null;saveSoon();ps()}
   else if(b.id==='dv-go')apply();
@@ -336,7 +336,7 @@ function rollChanged(){relay();saveSoon();window.rdvUI?.()}
 function apply(){const dl=document.getElementById('d-dv');
  if(mode==='roll'){D.rdv=dStyle(dd);rollChanged();dl.close();toast('판정 줄에 꾸밈을 씌웠습니다');return}
  const e=dvEl(dd);let f;
- if(ed&&ed.isConnected){f=flowOf(ed);ed.replaceWith(e)}else{f=lastR&&flowOf(lastR.startContainer);const b=f&&blockOf(lastR.startContainer);if(!f){const p=cur().map(g=>pages[g]).find(p=>p?.id&&p.id[0]!=='_');if(!p)return toast('본문이 있는 쪽을 먼저 열어 주세요');f=flows.get(p.id)}if(b)b.after(e);else f.append(e)}
+ if(ed&&ed.isConnected){f=flowOf(ed);ed.replaceWith(e)}else{f=lastR&&flowOf(lastR.startContainer);const b=f&&blockOf(lastR.startContainer);if(!f){const p=cur().map(g=>pages[g]).find(p=>p?.id&&p.id[0]!=='_');if(!p)return toast('본문이 있는 쪽을 먼저 열어 주십시오');f=flows.get(p.id)}if(b)b.after(e);else f.append(e)}
  sync(f);f._h=null;paginate();draw();toc();dl.close();toast(ed?'블록을 고쳤습니다':'블록을 넣었습니다. 누르면 다시 고칠 수 있습니다')}
 document.getElementById('in').addEventListener('click',e=>{const m=e.target.closest('.dvd');if(m){hidePops();dvOpen(m)}});
 document.getElementById('b-dv').onclick=()=>dvOpen();

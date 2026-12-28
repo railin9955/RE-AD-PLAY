@@ -120,7 +120,7 @@ dl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  else if(x.bg){m.bg=x.bg;m.tr=false;sync3();draw3();keep()}
  else if(x.mp){const p=ui.mkp?.[x.mp];if(p){cancelAnimationFrame(anim);m={...DF,...p};sync3();draw3();keep()}}
  else if(x.mpd){delete ui.mkp[x.mpd];saveSoon();list()}
- else if(b.id==='mk-ps-sv'){const n=$m('#mk-pn').value.trim();if(!n)return toast('저장할 이름을 적어 주세요');ui.mkp={...ui.mkp,[n]:{...m}};$m('#mk-pn').value='';list();saveSoon();toast(`'${n}' 프리셋을 저장했습니다`)}
+ else if(b.id==='mk-ps-sv'){const n=$m('#mk-pn').value.trim();if(!n)return toast('저장할 이름을 적어 주십시오');ui.mkp={...ui.mkp,[n]:{...m}};$m('#mk-pn').value='';list();saveSoon();toast(`'${n}' 프리셋을 저장했습니다`)}
  else if(b.id==='mk-rs'){m={...DF};sync3();draw3();keep()}
  else if(b.id==='mk-go')save3()});
 new ResizeObserver(draw3).observe(cv.parentElement);
