@@ -225,3 +225,5 @@ dialog::backdrop{background:var(--c-scrim)}
 .nrw{display:flex;align-items:center;gap:var(--sp-8);min-height:32px;cursor:pointer}.nrw span{flex:1;min-width:0;word-break:keep-all;overflow-wrap:anywhere}.nrw small{color:var(--mut);flex:none}.nrw input{flex:none;margin:0}
 @media(max-width:839.98px){.nrw{min-height:var(--ctl-touch)}}
 dialog h2:focus{outline:none}
+/* 저장된 책 목록: 긴 제목은 띄어쓰기에서 줄을 바꾸고 날짜와 겹치지 않는다 */
+#bks [data-b]{height:auto;min-width:0;gap:var(--sp-12);white-space:normal;text-align:left}#bks [data-b] span:first-child{flex:1;min-width:0;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}#bks [data-b] span:last-child{flex:none;white-space:nowrap}
