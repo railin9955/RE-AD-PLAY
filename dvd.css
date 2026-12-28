@@ -38,6 +38,8 @@
 
 /* 판정 줄 꾸미기(D.rdv) */
 .rdv .flow .r,.rdv .pvf .r{position:relative;isolation:isolate;padding-top:calc(var(--rvpy) + var(--rvpt,0px));padding-bottom:calc(var(--rvpy) + var(--rvpb,0px));padding-right:calc(3mm + var(--rvpr,0px));margin-top:var(--rvmt);margin-bottom:var(--rvmb);break-inside:avoid;color:var(--rvtc,var(--sub))}
+/* 사이버 갈래는 장식이 밝은 하늘색이라 판정 글을 본문 색으로 진하게 쓴다 */
+.rvcy :is(.flow,.pvf) .r{color:var(--rvtc,var(--ink))}
 .rdv .r>.dvg{z-index:-1}
 .rdv .r :is(.nm,.ok,.ng){text-shadow:0 0 calc(var(--rvg)*.5em) color-mix(in srgb,var(--rvgc) calc(var(--rvg)*100%),transparent)}
 .rdv .r .ok{color:var(--rvtc,var(--ink))}

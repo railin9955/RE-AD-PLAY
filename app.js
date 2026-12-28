@@ -79,7 +79,7 @@ function vars(){const s=A(),[,w,h]=SIZES[s.size],mo=Math.min(s.mo,s.mi*2);
  let css='.bk{'+Object.entries(v).map(([k,x])=>`--${k}:${x}`).join(';')+'}';
  for(const[k,x]of Object.entries(D.sp)){if(s.nc)css+=`.flow .s-${k} .nm{color:${readable(okHex(x.c),paper)}}`;const a=x.a&&url(x.a);if(a)css+=`.s-${k} .av{background-image:url(${a})}`;else css+=`.flow .s-${k} .av{visibility:hidden}`}
  if(D.rdv&&window.dvVars)css+=`.bk{${dvVars(D.rdv,'rv')}}`;$('#vars').textContent=css;
- const c='bk '+s.dl+(s.rep?' rep':'')+(s.avs?' avs':'')+(s.ava==='mid'?' avm':'')+(s.ra==='c'?' rac':'')+' r'+s.rm;const cx=(s.lnm==='shrink'?' nshr':'')+(D.rdv?' rdv'+(window.dvTc?.(D.rdv)?' rvon':'')+(window.dvPl?.(D.rdv)?' rvp':''):'');$('#stage').className=c+cx;$('#meas').className=c+cx;nwFit(s);tpFix()}
+ const c='bk '+s.dl+(s.rep?' rep':'')+(s.avs?' avs':'')+(s.ava==='mid'?' avm':'')+(s.ra==='c'?' rac':'')+' r'+s.rm;const cx=(s.lnm==='shrink'?' nshr':'')+(D.rdv?' rdv'+(window.dvTc?.(D.rdv)?' rvon':'')+(window.dvPl?.(D.rdv)?' rvp':'')+(window.dvCy?.(D.rdv)?' rvcy':''):'');$('#stage').className=c+cx;$('#meas').className=c+cx;nwFit(s);tpFix()}
 const urls={};const url=id=>{const a=D.assets[id];return a?urls[id]||=URL.createObjectURL(a.b):''};
 const hydrate=el=>{for(const i of $$('img[data-a]',el)){const u=url(i.dataset.a);if(u)i.src=u}};
 
@@ -353,7 +353,7 @@ addEventListener('keydown',e=>{const m=e.ctrlKey||e.metaKey,k=e.key.toLowerCase(
 matchMedia('(max-width:839.98px)').addEventListener('change',e=>side(!e.matches));
 const ro=new ResizeObserver(()=>{if(pages.length)draw()});ro.observe($('#vp'));
 
-function load(d){d.pgc||={};if(d.id==='sample'&&!d.spv){d.spv=1;if(!Object.values(d.sp).some(s=>s.a))personAsset().then(a=>{if(D!==d)return;D.assets.aperson=a;for(const k in D.sp)D.sp[k].a='aperson';D.S.avs=true;vars();paginate();draw();panel();saveSoon()}).catch(()=>{})}d.hf={...HF0,...d.hf};for(const k in urls){URL.revokeObjectURL(urls[k]);delete urls[k]}D=d;D.S=mk(D.S);D.base=mk(D.base);cmp=false;lastR=null;ui.k=0;flows.forEach(f=>f.remove());flows.clear();pages=[];H=[];hi=-1;panel();vars();M.clear();paginate();coverInit();if(isCov())covPanel();draw();toc();push()}
+function load(d){d.pgc||={};window.rdvMig?.(d);if(d.id==='sample'&&!d.spv){d.spv=1;if(!Object.values(d.sp).some(s=>s.a))personAsset().then(a=>{if(D!==d)return;D.assets.aperson=a;for(const k in D.sp)D.sp[k].a='aperson';D.S.avs=true;vars();paginate();draw();panel();saveSoon()}).catch(()=>{})}d.hf={...HF0,...d.hf};for(const k in urls){URL.revokeObjectURL(urls[k]);delete urls[k]}D=d;D.S=mk(D.S);D.base=mk(D.base);cmp=false;lastR=null;ui.k=0;flows.forEach(f=>f.remove());flows.clear();pages=[];H=[];hi=-1;panel();vars();M.clear();paginate();coverInit();if(isCov())covPanel();draw();toc();push()}
 async function sample(){const names=SAMPLE.sp.map(s=>s[0]),sp={};SAMPLE.sp.forEach(([n,c],i)=>sp[i]={n,c});const a=await shrink(new Blob([SAMPLE_IMG],{type:'image/svg+xml'})).catch(()=>null),assets=a?{asample:a}:{},ch=[];let pn='';const pa=await personAsset().catch(()=>null);if(pa){assets.aperson=pa;for(const k in sp)sp[k].a='aperson'}
  const tx=t=>t.split(/(\{\w+:[^}]*\})/).map(x=>{const m=x.match(/^\{(\w+):([^}]*)\}$/);return m?fxHtml(m[1],m[2]):esc(x)}).join('');
  for(const[k,n,t,r]of SAMPLE.b){const s=names.indexOf(n);let h;if(k==='h1'){ch.push({id:uid(),html:''})}

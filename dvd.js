@@ -52,6 +52,11 @@ const FC={sm:{c1:'#1f2226',c2:'#9aa3ad',glow:0,gr:0},cy:{c1:'#1aa7e0',c2:'#ff2bd
 const SC={'kr-dan':{c1:'#2f6b4f',c2:'#b23a2e'},'or-plaque':{c1:'#2f8f83',c2:'#c9a24a'},'kr-flower':{c1:'#6b4a3a',c2:'#c9a24a'},'or-seal':{c1:'#8a6a3c',c2:'#b23a2e'},'or-cloud':{c1:'#9b2226',c2:'#b23a2e'},'kr-knot':{c1:'#2f6b4f',c2:'#b23a2e'},'co-left':{c1:'#b23a2e',c2:'#f3e7d9'},'co-label':{c1:'#b23a2e',c2:'#f3e7d9'}}; /* 디자인별 처음 색 */
 /* 추가 디자인(dvx.js) */
 Object.assign(DVS,DVX.S);Object.assign(FC,DVX.FC);Object.assign(SC,DVX.SC);
+/* 디자인의 처음 색. 판정 꾸미기의 사이버 갈래는 모두 같은 두 색을 쓴다 */
+const ROLL_CY={c1:'#6ccee7',c2:'#00ffee'};
+const colOf=(k,roll=mode==='roll')=>({...FC[DVS[k].f],...SC[k],...(roll&&DVS[k].f==='cy'?ROLL_CY:{})});
+/* 전에 처음 색 그대로 쓰던 책은 한 번만 새 색으로 옮긴다. 직접 고른 색은 두고, 뒤에 다시 고른 색도 건드리지 않는다 */
+window.rdvMig=d=>{const r=d.rdv;if(d.cyv)return;d.cyv=1;if(!r||DVS[r.st]?.f!=='cy')return;const o=colOf(r.st,false);if(okHex(r.c1)===o.c1&&okHex(r.c2)===o.c2)Object.assign(r,ROLL_CY)};
 /* 특수문자 장식(왼쪽, 오른쪽). 글이 없으면 둘을 이어 한 줄로 쓴다 */
 /* 특수문자 구분선: [왼쪽, 오른쪽, 가운데]. 가운데는 제목이 없을 때만 나온다. 종류는 not-ai.tools/ko/text-divider의 문자 조합을 참고했다 */
 const ORNG=[['장식',[['━━━━━━┓ ✠ ','┏━━━━━━'],['⊱ ──── {⋆','⋆} ──── ⊰'],['══✿══╡°˖✧','✧˖°╞══✿══'],['。☆✼★━━━━','━━━━★✼☆。'],['≿━━━━༺','༻━━━━≾'],['━─━─「','」─━─━'],
@@ -77,6 +82,7 @@ const alOf=k=>DVS[k].al||(['c','m'].includes(DVS[k].lay)?'c':'l');
    판정 줄은 이름 칸이 따로 있어 틀을 0.6배로 쓰고, 작은 판형일수록 더 줄여 글자리를 남긴다 */
 const BW=380,rkOf=()=>.6*Math.min(1,G.tw/BW)**2.2;
 const padOf=(d,w,roll)=>{const s=DVS[d.st]||{};if(s.lay==='m'){const v=`calc(${+(s.h/5.6*w/100).toFixed(2)}% + 5px)`,m=d.mp||'t';return[m!=='b'?v:0,0,m!=='t'?v:0,0]}const q=rkOf();return s.pad?s.pad.map(x=>x?roll?+(x*q).toFixed(2)+'mm':`min(${x}mm,${+(x*3.78*w/BW).toFixed(2)}%)`:0):null};
+window.dvCy=d=>!!d&&DVS[d.st]?.f==='cy';
 window.dvPl=d=>!!(d&&DVS[d.st]?.pad);
 const tcOf=window.dvTc=d=>d.tc?okHex(d.tc):DVS[d.st]?.tc==='on'?onC(okHex(d.c1)):'';
 
@@ -149,7 +155,8 @@ function art(d,W,H,tr){const s=DVS[d.st];if(!s||d.st==='ch')return'';const c1=ok
    +`<path d="M${n(a+k*.6)} ${n(Yb+3.5)}H${n(b-k*.6)}" stroke="${c1}" stroke-width="${n(th*.8)}" opacity=".8"/>`
    +`<path d="M${n(s2)} ${n(yr-4)}H${n(a-k-6)}L${n(a-k*.4)} ${n(Yt+1)}M${n(W-s2)} ${n(yr-4)}H${n(b+k+6)}L${n(b+k*.4)} ${n(Yt+1)}" fill="none" stroke="${c1}" stroke-width="${n(th*.6)}" opacity=".7"/>`
    +[0,1,2,3].map(i=>`<path d="M${n(s2+8+i*4)} ${n(yr+3)}l2 -3M${n(W-s2-8-i*4)} ${n(yr+3)}l-2 -3" stroke="${c1}" stroke-width=".9"/>`).join('')
-   +ch(Math.max(s2+30,a-k-40),1)+ch(Math.min(W-s2-30,b+k+40),-1)
+   /* 겹화살은 글과 겹치지 않을 때만 */
+   +(a-k-40>=s2+30?ch(a-k-40,1):'')+(b+k+40<=W-s2-30?ch(b+k+40,-1):'')
    +`<rect x="${n((a+b)/2-6)}" y="${n(Math.min(H-2,Yb+3))}" width="12" height="2" fill="${c2}"/>`;break}
  case'cy-plate':{/* 아래 자막판: 기운 검은 판 + 아래 밝은 조각 + 빗금 + 끝이 꺾인 가는 선 */
   const Y=Math.max(4,tr.y-3),B=Math.min(H-6,tr.y+tr.h+3),sk=(B-Y)*.55,X=Math.max(sk+14,tr.x-12),R=Math.min(W-24,tr.x+tr.w+14),k=(B-Y)*.45;
@@ -286,12 +293,12 @@ function ui_(){const sc=$d('#dv-st').scrollTop;const d=dd,f=DVS[d.st]?.f;
 /* 디자인 고르기용 작은 그림 */
 const TX={'cy-tag':50,'cy-plate':36,'co-leader':50,'co-ring':50,'co-plate':36,'co-vbar':40,'tb-num':36,'tb-chev':34,'tb-block':2,'tb-tab':20};
 const ornOn=()=>dl_().querySelectorAll('[data-orn]').forEach(b=>{const[l,r,m='']=ORN[+b.dataset.orn];b.setAttribute('aria-pressed',l===dd.ol&&r===dd.or&&m===(dd.om||''))}),dl_=()=>document.getElementById('d-dv');
-function thumb(k){const s=DVS[k];if(k==='ch')return'<i class="dvth">⊱ ─ 글 ─ ⊰</i>';const d={...D0(),...FC[s.f],...SC[k],st:k,glow:0},m=s.lay==='m',co=s.lay==='co',W=co?220:260,H=m?Math.max(16,s.h*W/560+4):co?66:s.f==='or'&&s.lay==='fr'?44:34,pd=(s.pad||[0,0,0,0]).map(x=>x*3.78),w=60,al=alOf(k),x=al==='c'?(W-w)/2:al==='r'?W-(pd[1]||6)-w:s.pad?pd[3]:TX[k]??16,y=co?Math.max(8,pd[0]):(H-14)/2+(pd[0]-pd[2])/2,tr=m?{x:0,y:0,w:0,h:0}:{x,y,w,h:14,b:y+14},on=tcOf(d);
+function thumb(k){const s=DVS[k];if(k==='ch')return'<i class="dvth">⊱ ─ 글 ─ ⊰</i>';const d={...D0(),...colOf(k),st:k,glow:0},m=s.lay==='m',co=s.lay==='co',W=co?220:260,H=m?Math.max(16,s.h*W/560+4):co?66:s.f==='or'&&s.lay==='fr'?44:34,pd=(s.pad||[0,0,0,0]).map(x=>x*3.78),w=60,al=alOf(k),x=al==='c'?(W-w)/2:al==='r'?W-(pd[1]||6)-w:s.pad?pd[3]:TX[k]??16,y=co?Math.max(8,pd[0]):(H-14)/2+(pd[0]-pd[2])/2,tr=m?{x:0,y:0,w:0,h:0}:{x,y,w,h:14,b:y+14},on=tcOf(d);
  return`<svg class="dvth" viewBox="-6 -4 ${W+12} ${H+8}" aria-hidden="true">${art(d,W,H,tr)}${m?'':`<text x="${x+w/2}" y="${y+12}" text-anchor="middle" font-size="13" font-weight="700" fill="${on||'#222'}">제목 글</text>`}${s.nb||k==='tb-num'?`<text x="${s.nb==='r'?W-24:s.nb==='l2'?46:20}" y="${H/2+5}" text-anchor="middle" font-size="14" font-weight="700" fill="${s.on?onC(okHex(d.c1)):okHex(d.c1)}">${k==='tb-solid'||s.nb==='l2'&&0?'1':'01'}</text>`:''}</svg>`}
 function col(){const tc=dd.tc?okHex(dd.tc):'';$d('#dv-col').innerHTML=[['c1','색 1 (선, 바탕)'],['c2','색 2 (보조, 그라데이션 끝)']].map(([k,n])=>`<label class="mc"><span>${n}</span><input type="color" data-dc="${k}" value="${okHex(dd[k])}" aria-label="${n}"><input type="text" data-dh="${k}" value="${okHex(dd[k])}" maxlength="7" spellcheck="false" aria-label="${n} 헥스 코드"></label>`).join('')
  +`<label class="mc"><span>글자색</span><input type="color" data-dc="tc" value="${tc||okHex(tcOf(dd))||'#222222'}" aria-label="글자색"><button data-tca ${tc?'':'aria-pressed="true"'}>자동</button></label>`}
 function ps(){const a=Object.keys(ui.dvp||{});$d('#dv-ps').innerHTML=a.length?a.map(n=>`<li><button data-dp="${esc(n)}" aria-pressed="${ui.dvl===n}">${esc(n)}</button><button data-dpd="${esc(n)}" aria-label="${esc(n)} 지우기" title="지우기">${icon('trash-2')}</button></li>`).join(''):'<li><small>저장한 스타일이 없습니다</small></li>'}
-function pv(){const p=$d('#dv-pv');p.className='bk '+document.getElementById('stage').className.replace(/\bbk\b/,'')+(mode==='roll'?' rdv'+(tcOf(dd)?' rvon':'')+(dvPl(dd)?' rvp':''):'');
+function pv(){const p=$d('#dv-pv');p.className='bk '+document.getElementById('stage').className.replace(/\bbk\b/,'')+(mode==='roll'?' rdv'+(tcOf(dd)?' rvon':'')+(dvPl(dd)?' rvp':'')+(dvCy(dd)?' rvcy':''):'');
  if(mode==='roll'){p.setAttribute('style',dvVars(dd,'rv'));p.innerHTML=`<div class="flow pvf"><p class="n">문을 밀자 오래된 경첩이 비명을 질렀다.</p><p class="r"><b class="nm">한도윤</b>CC&lt;=70 【관찰 및 탐색】<br>(1D100&lt;=70) <span class="ok">＞ 42 ＞ 성공</span></p><p class="r"><b class="nm">서이안</b>CC&lt;=55 【듣기】<br>(1D100&lt;=55) <span class="ng">＞ 88 ＞ 실패</span></p></div>`;
   fitPv();const sv=D.rdv;D.rdv=dd;p.querySelectorAll('.r').forEach(paint);D.rdv=sv;fitPv()}
  else{p.removeAttribute('style');const f=document.createElement('div');f.className='flow pvf';f.innerHTML='<p class="n">앞 문단의 마지막 줄입니다.</p>';const e=dvEl(dd);f.append(e);f.insertAdjacentHTML('beforeend','<p class="n">다음 문단이 이어집니다.</p>');p.replaceChildren(f);fitPv();paint(e)}}
@@ -306,8 +313,8 @@ function fitPv(){const p=$d('#dv-pv'),b=p.parentElement,cs=getComputedStyle(b),a
   else return;if(/^dv-o[lrm]$/.test(t.id))ornOn();pv()});
  dl.addEventListener('change',e=>{const t=e.target;if(t.id==='dv-gr')dd.gr=t.checked?1:0;else if(t.id==='dv-q'){if(!t.value)return;dd.t=t.value;$d('#dv-t').value=t.value;t.value=''}else return;pv()});
  dl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset;
-  if(x.fam){const k=Object.keys(DVS).find(s=>DVS[s].f===x.fam);Object.assign(dd,{st:k,...FC[x.fam],tc:''},SC[k]||{});dd.al=alOf(k);ui_()}
-  else if(x.st){const pd={...FC[DVS[dd.st].f],...SC[dd.st]},same=dd.c1===pd.c1&&dd.c2===pd.c2,fw=DVS[x.st].f!==DVS[dd.st].f;dd.st=x.st;if(same||fw)Object.assign(dd,FC[DVS[x.st].f],SC[x.st]||{});dd.al=alOf(x.st);ui_()}
+  if(x.fam){const k=Object.keys(DVS).find(s=>DVS[s].f===x.fam);Object.assign(dd,{st:k,tc:''},colOf(k));dd.al=alOf(k);ui_()}
+  else if(x.st){const pd=colOf(dd.st),same=dd.c1===pd.c1&&dd.c2===pd.c2,fw=DVS[x.st].f!==DVS[dd.st].f;dd.st=x.st;if(same||fw)Object.assign(dd,colOf(x.st));dd.al=alOf(x.st);ui_()}
   else if(x.mp){dd.mp=x.mp;ui_()}
   else if(x.orn!=null){[dd.ol,dd.or,dd.om='']=ORN[+x.orn];$d('#dv-ol').value=dd.ol;$d('#dv-or').value=dd.or;$d('#dv-om').value=dd.om;ornOn();pv()}
   else if(b.id==='dv-own'){dd.ol=dd.or=dd.om='';for(const k of['ol','or','om'])$d('#dv-'+k).value='';ornOn();pv();$d('#dv-ol').focus()}
