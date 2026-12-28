@@ -221,3 +221,6 @@ dialog::backdrop{background:var(--c-scrim)}
 #d-mk .act{flex-wrap:wrap}#mk-rs{margin-right:auto}
 #b-mk2{width:calc(100% - var(--sp-32));margin:var(--sp-8) var(--sp-16);justify-content:center}
 @media(max-width:599.98px){#d-mk .mpvw{height:40vh}#d-mk .mgrid{max-height:calc(100vh - var(--sp-48)*5)}#d-mk .act{display:grid;grid-template-columns:1fr 1fr}#d-mk .act>*{margin:0;width:100%;min-height:var(--ctl-touch)}}
+/* 지문으로 볼 캐릭터 */
+.nrw{display:flex;align-items:center;gap:var(--sp-8);min-height:32px;cursor:pointer}.nrw span{flex:1;min-width:0;word-break:keep-all;overflow-wrap:anywhere}.nrw small{color:var(--mut);flex:none}.nrw input{flex:none;margin:0}
+@media(max-width:839.98px){.nrw{min-height:var(--ctl-touch)}}

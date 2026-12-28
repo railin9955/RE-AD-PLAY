@@ -219,8 +219,8 @@ $('#fxpop').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 
 /* 문단 종류 */
 $('#f-kind').onchange=e=>{const k=e.target.value,f=sel();if(!f)return;const a=blockOf(lastR.startContainer),z=blockOf(lastR.endContainer)||a,bs=[];for(let b=a;b;b=b.nextElementSibling){bs.push(b);if(b===z)break}
- for(const b of bs){if(b.tagName==='FIGURE')continue;const n=document.createElement(k[0]==='h'?k:'p');const nm=b.querySelector(':scope>.nm');if(k[0]==='h'||k==='n'){nm?.remove();b.querySelector(':scope>.av')?.remove()}n.className=k[0]==='h'?'':(k==='o'?'l o':k)+(k==='n'?'':[...b.classList].filter(c=>/^(s-|c$)/.test(c)).map(c=>' '+c).join(''));
-  n.append(...b.childNodes);if((k==='l'||k==='o'||k==='r')&&!n.querySelector('.nm')){const x=document.createElement('b');x.className='nm';x.textContent='이름';n.prepend(x)}b.replaceWith(n);const r=document.createRange();r.selectNodeContents(n);r.collapse(false);lastR=r}
+ for(const b of bs){if(b.tagName==='FIGURE')continue;const n=document.createElement(k[0]==='h'?k:'p');const nm=b.querySelector(':scope>.nm');if(k[0]==='h'||k==='n'){nm?.remove();b.querySelector(':scope>.av')?.remove()}n.className=k[0]==='h'?'':(k==='o'?'l o':k)+[...b.classList].filter(c=>k==='n'?/^s-/.test(c):/^(s-|c$)/.test(c)).map(c=>' '+c).join('');
+  n.append(...b.childNodes);if((k==='l'||k==='o'||k==='r')&&!n.querySelector('.nm')){const x=document.createElement('b');x.className='nm';x.textContent=D.sp[[...n.classList].find(c=>/^s-/.test(c))?.slice(2)]?.n||'이름';n.prepend(x);if(k!=='r')n.prepend(Object.assign(document.createElement('span'),{className:'av'}))}b.replaceWith(n);const r=document.createRange();r.selectNodeContents(n);r.collapse(false);lastR=r}
  sel();sync(f);settle()};
 fontUI();$('#fontf').onchange=e=>{const f=e.target.files[0];e.target.value='';fontFile(f)};{const d=$('#fdrop');d.ondragover=e=>{e.preventDefault();d.classList.add('over')};d.ondragleave=()=>d.classList.remove('over');d.ondrop=e=>{e.preventDefault();d.classList.remove('over');fontFile(e.dataTransfer.files[0])}}$('#d-font').addEventListener('close',()=>upSel=null);
 $('#ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.fup!=null){upSel=null;$('#d-font').showModal()}if(b.dataset.fdel){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='정말 지우기';b.classList.add('on');return}dropFont(b.dataset.fdel)}});
@@ -290,7 +290,7 @@ function bookFrom(msgs,{title,sub='',author='',narr='',split='time'}){const sp={
   if(brk){cur={id:uid(),h:[`<h1>${split==='tab'&&m.tab!==prev?.tab?esc(m.tab):ch.length+1+'장'}</h1>`]};ch.push(cur);cnt=0;prev=null}
   const k=sid(m);if(m.av&&!sp[k].av)sp[k].av=m.av;const side=/雑談|잡담|other/i.test(m.tab)||m.ch==='other',same=prev&&prev.n===m.n&&!prev.nar&&prev.side===side&&!prev.roll&&!m.roll;m.nar=m.n===narr&&!m.roll;m.side=side;
   const nm=`<span class="av"></span><b class="nm">${esc(m.n)}</b>`;
-  if(m.nar)for(const t of m.t.split(/\n+/))cur.h.push(`<p class="n">${esc(t)}</p>`);
+  if(m.nar)m.t.split(/\n+/).forEach((t,i)=>cur.h.push(`<p class="n s-${k}${i?' nj':''}${side?' oz':''}">${esc(t)}</p>`));
   else if(m.roll)cur.h.push(`<p class="r s-${k}"><b class="nm">${esc(m.n)}</b>${nl(m.t)} <span class="${m.roll.bad?'ng':'ok'}">${nl(m.roll.t)}</span></p>`);
   else cur.h.push(`<p class="l s-${k}${same?' c':''}${side?' o':''}">${nm}${nl(m.t)}</p>`);
   prev=m;cnt++}
@@ -486,7 +486,23 @@ let personA=null,spK=null;
 async function personAsset(){return personA||=await shrink(new Blob([PERSON],{type:'image/svg+xml'}),256)}
 function spUI(){const e=$('#spl');if(!e)return;const s=A(),on=s.avs;
  e.innerHTML=`<p class="lh">모든 캐릭터 이름에 일괄 적용됩니다.</p>${ctlRow(NM_SZ,nzOf(s),'s-')}${ctlRow(NM_LONG,s.lnm,'s-')}<p class="lh">캐릭터별</p>`+Object.entries(D.sp).map(([k,x])=>{const u=x.a&&url(x.a);return`<div class="spr"><button class="spa" data-spa="${k}" title="스탠딩 바꾸기" aria-label="${esc(x.n)} 스탠딩 바꾸기"${u?` style="background-image:url(${u})"`:''}>${u?'':icon('image')}</button><input type="text" data-spn="${k}" value="${esc(x.n)}" aria-label="캐릭터 이름"><input type="color" data-spc="${k}" value="${okHex(x.c)}" aria-label="${esc(x.n)} 이름 색"><button data-spx="${k}" title="${x.a?'스탠딩 지우기':'기본 인물 그림 넣기'}" aria-label="${esc(x.n)} ${x.a?'스탠딩 지우기':'기본 인물 그림 넣기'}">${icon(x.a?'x':'plus')}</button></div>`}).join('')+
- `<p class="hint">스탠딩은 코코포리아 로그에 든 그림을 가져와요. 동그란 그림을 누르면 다른 그림으로 바꿀 수 있고, 이름을 고치면 책 속 이름도 모두 바뀌어요.${on?'':' 지금은 스탠딩이 꺼져 있어요. \'대사와 캐릭터\'의 \'스탠딩 이미지\'를 켜면 보여요.'}</p><input type="file" id="avf" accept="image/*" hidden>`}
+ `<p class="hint">스탠딩은 코코포리아 로그에 든 그림을 가져와요. 동그란 그림을 누르면 다른 그림으로 바꿀 수 있고, 이름을 고치면 책 속 이름도 모두 바뀌어요.${on?'':' 지금은 스탠딩이 꺼져 있어요. \'대사와 캐릭터\'의 \'스탠딩 이미지\'를 켜면 보여요.'}</p>${narUI()}<input type="file" id="avf" accept="image/*" hidden>`}
+/* 지문으로 볼 캐릭터: 불러온 뒤에도 대사와 지문을 오간다. 지문 문단은 s-번호로 누구의 글인지, nj로 앞 문단과 한 메시지였는지, oz로 잡담이었는지 기억한다.
+   이 표시가 없는 지문(전에 만든 책, 직접 쓴 지문)은 캐릭터를 골라 대사로 바꾼다 */
+const pCls=/<p\b[^>]*?\bclass="([^"]*)"[^>]*>(?!\s*(?:<br\/?>)?\s*<\/p>)/g;
+function narCnt(){const o={},free={n:0};for(const c of D.ch)for(const[,cl]of c.html.matchAll(pCls)){const a=cl.split(/\s+/),k=a.find(x=>/^s-/.test(x))?.slice(2),t=a.includes('n')?'n':a.includes('l')?'l':0;if(!t)continue;if(D.sp[k])(o[k]??={n:0,l:0})[t]++;else if(t==='n'&&!a.includes('solo'))free.n++}return{o,free:free.n}}
+function narUI(){const{o,free}=narCnt();return`<p class="lh">지문으로 볼 캐릭터</p>`+Object.keys(o).map(k=>`<label class="nrw"><input type="checkbox" data-nar="${k}"${o[k].n&&!o[k].l?' checked':''}><span>${esc(D.sp[k].n||'(이름 없음)')}</span><small>${(o[k].n+o[k].l).toLocaleString()}문단</small></label>`).join('')+
+ (free?`<div class="ct w"><label for="nar-f">캐릭터 표시가 없는 지문 ${free.toLocaleString()}문단</label><select id="nar-f"><option value="">지문으로 두기</option>${Object.entries(D.sp).map(([k,x])=>`<option value="${k}">${esc(x.n||'(이름 없음)')}의 대사로 바꾸기</option>`).join('')}</select></div>`:'')+
+ `<p class="hint">고른 캐릭터의 대사가 이름 없는 지문으로 바뀌고, 풀면 다시 대사가 됩니다. 판정은 그대로입니다.</p>`}
+function narSet(k,on,free){const x=D.sp[k],cl='s-'+k;if(!x)return;
+ for(const c of D.ch){const t=document.createElement('template');t.innerHTML=c.html;const ps=[...t.content.children].filter(p=>p.tagName==='P'&&(on?p.matches('.l')&&p.classList.contains(cl):p.matches('.n:not(.solo)')&&(free?![...p.classList].some(q=>D.sp[q.slice(2)]&&/^s-/.test(q))&&p.textContent.trim():p.classList.contains(cl))));if(!ps.length)continue;
+  for(const p of ps){if(on){p.querySelectorAll(':scope>.nm,:scope>.av').forEach(e=>e.remove());p.className=`n ${cl}${p.classList.contains('o')?' oz':''}`;
+    let q=p;for(let n=p.firstChild;n;){const nx=n.nextSibling;if(n.nodeName==='BR'&&nx){n.remove();if(q.childNodes.length){const w=p.cloneNode(false);w.classList.add('nj');q.after(w);q=w}}else if(q!==p)q.append(n);n=nx}}
+   else{const v=p.previousElementSibling;if(p.matches('.nj')&&v?.matches('.l')&&v.classList.contains(cl)){v.append(document.createElement('br'),...p.childNodes);p.remove();continue}
+    const o=p.matches('.oz'),same=v?.matches('.l')&&v.classList.contains(cl)&&v.matches('.o')===o;p.className=`l ${cl}${same?' c':''}${o?' o':''}`;p.prepend(Object.assign(document.createElement('span'),{className:'av'}),Object.assign(document.createElement('b'),{className:'nm',textContent:x.n}));
+    const w=p.nextElementSibling;if(w?.matches('.l')&&w.classList.contains(cl)&&w.matches('.o')===o)w.classList.add('c')}}
+  c.html=t.innerHTML}
+ flows.forEach(f=>f._h=null);lastR=null;spDone();toc();toast(on?`'${x.n}'의 대사를 지문으로 바꿨습니다`:`지문을 '${x.n}'의 대사로 바꿨습니다`)}
 const spDone=()=>{vars();paginate();draw();spUI();pushSoon();saveSoon()};
 function spRename(k,n){n=n.trim().slice(0,40);const o=D.sp[k];if(!n||n===o.n)return spUI();o.n=n;
  for(const c of D.ch){const t=document.createElement('template');t.innerHTML=c.html;const b=t.content.querySelectorAll(`.s-${k} .nm`);if(!b.length)continue;b.forEach(x=>x.textContent=n);c.html=t.innerHTML}
@@ -498,7 +514,8 @@ $('#ctl').addEventListener('click',async e=>{const b=e.target.closest('button');
  else if(b.id==='fr-go')frAll()});
 $('#ctl').addEventListener('change',async e=>{const t=e.target;
  if(t.id==='avf'&&t.files[0]&&spK!=null){try{const a=await shrink(t.files[0],600),id='a'+uid();D.assets[id]=a;D.sp[spK].a=id;spDone();toast('스탠딩을 바꿨어요')}catch{toast('이 그림은 열 수 없어요. PNG나 JPG로 다시 시도해 주세요')}t.value=''}
- else if(t.dataset.spn!=null)spRename(t.dataset.spn,t.value)});
+ else if(t.dataset.spn!=null)spRename(t.dataset.spn,t.value);
+ else if(t.dataset.nar!=null)narSet(t.dataset.nar,t.checked);else if(t.id==='nar-f'&&t.value)narSet(t.value,false,true)});
 $('#ctl').addEventListener('input',e=>{const t=e.target;if(t.dataset.spc!=null){D.sp[t.dataset.spc].c=t.value;vars();saveSoon()}else if(t.id==='fr-q')frFind()});
 /* ── 글 찾아 바꾸기 (오탈자 고치기) ── */
 function frUI(){const e=$('#frp');if(!e)return;e.innerHTML=`<div class="ct w"><label for="fr-q">찾을 글</label><input id="fr-q" type="text" spellcheck="false"></div><div class="ct w"><label for="fr-r">바꿀 글</label><input id="fr-r" type="text" spellcheck="false"></div><p class="hint" id="fr-n"></p><ol id="fr-l" class="frl"></ol><div><button id="fr-go" class="main">모두 바꾸기</button></div>`}
