@@ -64,7 +64,12 @@ async function build({range,bg,bleed,progress}){
    p.q.pg.drawImage(await doc.embedPng(cn.toDataURL('image/png')),{x:(p.x-s.M+BL)*K,y:PH-(p.y+s.H+s.M+BL)*K,width:(s.W+2*s.M)*K,height:(s.H+2*s.M)*K})}
   // 글자
   const w=document.createTreeWalker(f,4),rg=document.createRange();let n,cnt=0;
-  while(n=w.nextNode()){if(!n.data.trim())continue;const e=n.parentElement,v=css(e);if(v.disp==='none')continue;if(++cnt%250===0){progress((done+.5)/ids.length);await tick()}
+  /* 특수문자 장식은 책 글꼴에 없는 글자가 많아, 화면과 같은 글꼴과 너비로 그림을 만들어 넣는다 */
+  async function ornImg(e,v){const r=e.getBoundingClientRect(),c=at(r);if(!c||!r.width||!r.height)return;const k=6,m=2,cn=document.createElement('canvas');cn.width=Math.ceil((r.width+2*m)*k);cn.height=Math.ceil((r.height+2*m)*k);const x=cn.getContext('2d');x.scale(k,k);x.translate(m,m);x.beginPath();x.rect(0,-m,r.width,r.height+2*m);x.clip();
+   x.font=`${v.fontWeight} ${v.fontSize} ${v.fontFamily}`;x.fillStyle=v.s.color;const dg=parseFloat(v.s.getPropertyValue('--dvg'))||0;if(dg){x.shadowColor=okHex(v.s.getPropertyValue('--dvgc').trim())+Math.round(dg*255).toString(16).padStart(2,'0');x.shadowBlur=dg*.5*v.size*k}
+   const g=x.measureText(e.textContent),h=g.fontBoundingBoxAscent+g.fontBoundingBoxDescent;x.fillText(e.textContent,0,(r.height-h)/2+g.fontBoundingBoxAscent);
+   c.q.pg.drawImage(await doc.embedPng(cn.toDataURL('image/png')),{x:(c.x-m+BL)*K,y:PH-(c.y+r.height+m+BL)*K,width:(r.width+2*m)*K,height:(r.height+2*m)*K,opacity:v.op})}
+  while(n=w.nextNode()){if(!n.data.trim())continue;const e=n.parentElement,v=css(e);if(v.disp==='none')continue;if(e.classList.contains('dvo')){await ornImg(e,v);continue}if(++cnt%250===0){progress((done+.5)/ids.length);await tick()}
    const asc=base(v,$('#meas')),a=await chain(v.fam,v.bold),fx=e.closest('.fx'),is=k=>fx?.classList.contains(k),kk=e.classList.contains('k')?e:null,und=!!e.closest('u'),dot=is('dot'),col={c:v.col.c,a:v.col.a*v.op};
    if(is('blur')){const dk=e.closest('.dark');col.c=rgb(dk?'#f1eaee':G.ink);col.a=v.op}
    const put=async(str,r)=>{const p=at(r);if(!p)return;let x=p.x,y=p.y+asc,rot=0;if(kk){const av=+kk.style.getPropertyValue('--a')||0,bv=+kk.style.getPropertyValue('--b')||0;if(is('shake')){y+=av*S.jit*v.size;rot=bv*S.jit*120*Math.PI/180;/* 글자 가운데를 축으로 돌린다 */const cx=r.width/2,cy=-v.size*.35,c=Math.cos(rot),s=Math.sin(rot);x+=cx-(cx*c-cy*s);y+=cy-(cx*s+cy*c)}if(is('wave'))y+=av*S.wav*v.size}

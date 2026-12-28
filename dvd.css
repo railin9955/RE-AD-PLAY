@@ -33,7 +33,7 @@
 .st-ch .dvr{font-size:var(--dvfs);white-space:nowrap;display:inline-flex;gap:.3em;align-items:center;color:var(--dvtc,var(--dvc1))}
 .st-ch .dvr .d1{color:var(--dvtc,var(--ink))}
 .st-ch .dvt{max-width:100%}
-.st-ch .dvo{font-weight:400;letter-spacing:0;white-space:pre;overflow:hidden;min-width:0;flex:0 1 auto;line-height:1.2;font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Segoe UI Symbol","DejaVu Sans",sans-serif}
+.st-ch .dvo{font-weight:400;letter-spacing:0;white-space:pre;overflow:hidden;min-width:0;flex:0 1 auto;line-height:1.2;font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Segoe UI Symbol","Segoe UI Historic","DejaVu Sans",sans-serif}
 .st-ch .dvr{max-width:100%}.st-ch .d1{flex:none}
 
 /* 판정 줄 꾸미기(D.rdv) */
